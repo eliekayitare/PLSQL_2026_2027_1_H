@@ -51,9 +51,33 @@ This folder contains SQL queries as answers to Assignment 1.
 
 ---
 
+## Section C
+
+* **C1: Student Course Grades Overview**
+  * **Objective:** List each enrollment with student full name, course name, and assigned grade.
+  * **Criteria:** Uses an `INNER JOIN` across the `STUDENTS`, `COURSES`, and `ENROLLMENTS` tables.
+
+* **C2: Courses and Department Budgets**
+  * **Objective:** Display every course alongside the budget of its offering department.
+  * **Criteria:** Performs a `LEFT JOIN` matching `COURSES.department` to `DEPARTMENTS.department_name` to include courses without a matching budget.
+
+* **C3: Employee and Manager Self-Join**
+  * **Objective:** List each employee's name next to their assigned manager's name.
+  * **Criteria:** Uses a self-join on `EMPLOYEES` with `NVL()` to display `'No Manager'` for top-level staff without a manager.
+
+* **C4: Unenrolled Students List**
+  * **Objective:** Identify students who currently have zero course enrollments.
+  * **Criteria:** Uses an outer `JOIN` combined with a `WHERE e.enrollment_id IS NULL` filter instead of subqueries.
+
+* **C5: Department Managers and Staff Headcount**
+  * **Objective:** Display each department, its manager's full name, and its total headcount of employees.
+  * **Criteria:** Performs a triple join linking `DEPARTMENTS.manager_id` to `EMPLOYEES.employee_id` and grouping by department to count matching staff.
+
+---
+
 ## Execution Instructions
 
-Run the SQL script against your target database using your preferred SQL interface (Oracle SQL Developer, psql, DBeaver, etc.):
+Run the SQL script against your target database using your preferred SQL interface
 
 ```sql
 @28859_mugisha_christian_assignment1.sql
