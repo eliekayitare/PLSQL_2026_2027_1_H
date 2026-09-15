@@ -66,7 +66,8 @@ HAVING COUNT(e.course_id) > 5;
 /*
 I have used SELECT to get first_name and last_name, concatenated them to form a full_name, also calculated the average score for each student rounded to 1 decimal place. I have used a RIGHT JOIN to include all students, even if they have no enrollments. Finally, I have used a GROUP BY clause to group the results by student_id, first_name, and last_name.
 */
-SELECT s.first_name || ' ' || s.last_name AS full_name, ROUND(AVG(e.score), 1) AS average_score
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+ROUND(AVG(e.score), 1) AS average_score
 FROM students s
 RIGHT JOIN enrollments e ON s.student_id = e.student_id
 GROUP BY s.student_id, s.first_name, s.last_name;
@@ -121,6 +122,63 @@ FROM departments d
 LEFT JOIN employees mgr ON d.manager_id = mgr.employee_id
 LEFT JOIN employees emp ON d.department_name = emp.department
 GROUP BY d.department_id, d.department_name, mgr.first_name;
+-- D1
+/*
+I have used SELECT to get names of students enrolled in the course with course code 'CS202'. I have used a subquery to first get the course_id for 'CS202' from the courses table, then used that course_id to find student_ids from the enrollments table, and finally used those student_ids to get the first and last names from the students table.
+*/
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+-- D2
+/*
+The inner most SELECT returns the average score of all enrollments. The middle SELECT returns the average score for each course. The outer SELECT compares the average score of each course to the overall average score and returns the names of courses with an average score higher than the overall average.
+*/
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+    ) > (
+        SELECT AVG(score)
+        FROM enrollments
+);
+-- D3
+/*
+The inner SELECT returns the maximum salary for each department. The outer SELECT compares each employee's salary to the maximum salary of their respective department and returns the first names of employees who have the highest salary in their department.
+*/
+SELECT e.first_name
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(emp.salary)
+    FROM employees emp
+    WHERE emp.department = e.department
+);
+-- D4
+/*
+The inner SELECT returns a list of all course IDs that have at least one enrollment. The outer SELECT returns the names of courses whose IDs are NOT IN that list.
+*/
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+    WHERE course_id IS NOT NULL
+);
+
+
+
+
+
+
 
 
 

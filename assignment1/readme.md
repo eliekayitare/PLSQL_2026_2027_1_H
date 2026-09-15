@@ -75,9 +75,30 @@ This folder contains SQL queries as answers to Assignment 1.
 
 ---
 
+## Section D
+
+* **D1: Students Enrolled in CS202 (Subquery)**
+  * **Objective:** List student names enrolled in "PL/SQL Programming" (course code `CS202`).
+  * **Criteria:** Resolves dependencies using nested subqueries instead of explicit table joins. Getting course_code from courses to course_id from enrollment and finally
+  student names from students
+
+* **D2: Courses Above Global Average Score**
+  * **Objective:** Identify courses whose average student score exceeds the overall average score across all enrollments.
+  * **Criteria:** Uses a correlated subquery in the `WHERE` clause comparing course average to global average score.
+
+* **D3: Top Earner Per Department**
+  * **Objective:** Find the employee(s) receiving the highest salary in their respective department.
+  * **Criteria:** Uses a correlated subquery checking if an employee's salary equals `MAX(salary)` within their department group.
+
+* **D4: Unenrolled Courses Identification**
+  * **Objective:** Retrieve names of courses that have never registered a single student enrollment.
+  * **Criteria:** Uses `WHERE course_id NOT IN (...)` with a subquery scanning distinct enrolled course IDs.
+
+---
+
 ## Execution Instructions
 
-Run the SQL script against your target database using your preferred SQL interface
+Run the SQL script against your target database using your preferred SQL interface (Oracle SQL Developer, psql, DBeaver, etc.):
 
 ```sql
 @28859_mugisha_christian_assignment1.sql
