@@ -1,10 +1,10 @@
-# Assignment 1 - Section A Solutions
+# Assignment 1 - Solutions
 
 This folder contains SQL queries as answers to Assignment 1.
 
 ---
 
-## Overview of Queries
+## Section A querries
 
 * **A1: Students with Highest GPAs**
   * **Question:** Retrieve names and email addresses of high gpa students.
