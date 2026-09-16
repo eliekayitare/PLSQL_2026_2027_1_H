@@ -173,6 +173,56 @@ WHERE course_id NOT IN (
     FROM enrollments
     WHERE course_id IS NOT NULL
 );
+-- E1
+/*
+I have used ALTER TABLE statement to add a new column named advisor_id to the students table. I have also added a foreign key constraint named fk_students_advisor that references the employee_id column in the employees table. This makes sure that any value entered in the advisor_id column of the students table must exist in the employee_id column of the employees table.
+*/
+ALTER TABLE students
+ADD advisor_id NUMBER
+CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
+-- E2
+/*
+I used UPDATE to update employees table to. The SET clause multiplies the current salary by 1.05, and the WHERE clause filters for employees in the 'Engineering' department.
+*/
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+-- E3
+/*
+I used SELECT to get every record of enrollment, then used a WHERE clause to filter status, grade, and score then in step 2 I Deleted the records that met the same criteria.
+*/
+-- Step 1: Verification SELECT
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+-- Step 2: Target DELETE Statement
+DELETE FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+-- E4
+/*
+I created a view, which is a virtual table, named honor_roll that displays the full name, GPA, and enrollment date of students with a GPA of 3.7 or higher.
+*/
+-- Create View Statement
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+gpa,
+enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+/*
+Now here I Selected the records from the honor_roll view to verify that it was created
+*/
+-- Verification SELECT Statement
+SELECT * FROM honor_roll;
+
+DROP TABLE ENROLLMENTS;
+DROP sequence ENROLLMENTS_SEQ;
+
 
 
 

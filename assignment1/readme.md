@@ -1,104 +1,62 @@
 # Assignment 1 - Solutions
 
-This folder contains SQL queries as answers to Assignment 1.
+SQL answers for Assignment 1, covering filtering, aggregation, joins, subqueries, and DDL/DML. Each query was run and verified against the school schema (students, courses, enrollments, employees, departments) before being included here.
 
 ---
 
-## Section A
+## Section A — Filtering, Sorting, Expressions
 
-* **A1: Students with Highest GPAs**
-  * **Question:** Retrieve names and email addresses of high gpa students.
-  * **Criteria:** Filters for GPA >= 3.5 and sorts results in descending order by GPA.
-
-* **A2: Computer Science Courses**
-  * **Question:** List course details including title, code, and instructor.
-  * **Criteria:** Filters specifically for 4-credit courses offered by the Computer Science department.
-
-* **A3: Academic Standing Classification**
-  * **Question:** Categorize students into academic standings using case statement.
-  * **Criteria:**
-    * `Honors`: GPA >= 3.7
-    * `Good`: 3.0 <= GPA < 3.7
-    * `Probation`: GPA < 3.0
-
-* **A4: Student Enrollment Filtering**
-  * **Objective:** List student enrollment dates filtered by domain and date.
-  * **Criteria:** Selects students with email domains ending in `email.com` enrolled on or after January 1, 2024, ordered chronologically by enrollment date.
+* **A1: High GPA Students** — Students with GPA >= 3.5, sorted highest to lowest.
+* **A2: 4-Credit CS Courses** — Computer Science courses with exactly 4 credits (name, code, instructor).
+* **A3: Academic Standing (CASE)** — Buckets each student into `Honors` (GPA >= 3.7), `Good` (3.0–3.69), or `Probation` (< 3.0).
+* **A4: Enrollment Filter by Domain/Date** — Students with an `email.com` address who enrolled on or after 1-Jan-2024, sorted by enrollment date. Uses `enrollment_date` from `STUDENTS`, not `ENROLLMENTS`.
 
 ---
 
-## Section B
+## Section B — Aggregation & Grouping
 
-* **B1: Department Average Salary**
-  * **Objective:** Display department name and the average salary of its employees.
-  * **Criteria:** Average rounded to 2 decimal places. Ordered by average salary descending.
-
-* **B2: Course Enrollment Counts**
-  * **Objective:** Show each course name and total count of enrolled students.
-  * **Criteria:** Includes courses with zero enrollments using a `LEFT JOIN`. Ordered by enrollment count descending.
-
-* **B3: Courses with High Enrollment**
-  * **Objective:** List courses that have more than 5 student enrollments.
-  * **Criteria:** Filters aggregated group data using `HAVING COUNT(...) > 5`. Ordered by enrollment count descending.
-
-* **B4: Student Average Enrollment Scores**
-  * **Objective:** Display each student's full name and average score across enrollments.
-  * **Criteria:** Includes only students with at least one non-NULL score. Average rounded to 1 decimal place.
-
-* **B5: Overall Student GPA Summary Statistics**
-  * **Objective:** Calculate overall GPA metrics across all students in a single query.
-  * **Criteria:** Displays `MAX(gpa)`, `MIN(gpa)`, and `ROUND(AVG(gpa), 2)` in individually labeled columns.
+* **B1: Avg Salary by Department** — Grouped by department, sorted by average salary descending.
+* **B2: Enrollment Counts per Course** — Uses a `LEFT JOIN` so courses with zero enrollments still show up, sorted by count descending.
+* **B3: High-Enrollment Courses** — Same grouping as B2, filtered down with `HAVING COUNT(...) > 5`.
+* **B4: Avg Score per Student** — Only includes students with at least one non-NULL score, rounded to 1 decimal.
+* **B5: GPA Summary Stats** — `MAX`, `MIN`, and `AVG` GPA in one row, each in its own labeled column.
 
 ---
 
-## Section C
+## Section C — Joins
 
-* **C1: Student Course Grades Overview**
-  * **Objective:** List each enrollment with student full name, course name, and assigned grade.
-  * **Criteria:** Uses an `INNER JOIN` across the `STUDENTS`, `COURSES`, and `ENROLLMENTS` tables.
-
-* **C2: Courses and Department Budgets**
-  * **Objective:** Display every course alongside the budget of its offering department.
-  * **Criteria:** Performs a `LEFT JOIN` matching `COURSES.department` to `DEPARTMENTS.department_name` to include courses without a matching budget.
-
-* **C3: Employee and Manager Self-Join**
-  * **Objective:** List each employee's name next to their assigned manager's name.
-  * **Criteria:** Uses a self-join on `EMPLOYEES` with `NVL()` to display `'No Manager'` for top-level staff without a manager.
-
-* **C4: Unenrolled Students List**
-  * **Objective:** Identify students who currently have zero course enrollments.
-  * **Criteria:** Uses an outer `JOIN` combined with a `WHERE e.enrollment_id IS NULL` filter instead of subqueries.
-
-* **C5: Department Managers and Staff Headcount**
-  * **Objective:** Display each department, its manager's full name, and its total headcount of employees.
-  * **Criteria:** Performs a triple join linking `DEPARTMENTS.manager_id` to `EMPLOYEES.employee_id` and grouping by department to count matching staff.
+* **C1: Enrollment Detail** — Inner join across `STUDENTS`, `ENROLLMENTS`, `COURSES` for name, course, and grade.
+* **C2: Courses + Department Budget** — Left join matching `COURSES.department` to `DEPARTMENTS.department_name`, so courses keep showing even without a budget match.
+* **C3: Employee/Manager Self-Join** — Self-join on `EMPLOYEES`; `NVL()` swaps in `'No Manager'` where there's none.
+* **C4: Students With No Enrollments** — Outer join plus `WHERE enrollment_id IS NULL`, no subquery, per the assignment spec.
+* **C5: Department Managers + Headcount** — Joins `DEPARTMENTS.manager_id` to `EMPLOYEES.employee_id` for the manager name, and groups by department to count staff.
 
 ---
 
-## Section D
+## Section D — Subqueries
 
-* **D1: Students Enrolled in CS202 (Subquery)**
-  * **Objective:** List student names enrolled in "PL/SQL Programming" (course code `CS202`).
-  * **Criteria:** Resolves dependencies using nested subqueries instead of explicit table joins. Getting course_code from courses to course_id from enrollment and finally
-  student names from students
-
-* **D2: Courses Above Global Average Score**
-  * **Objective:** Identify courses whose average student score exceeds the overall average score across all enrollments.
-  * **Criteria:** Uses a correlated subquery in the `WHERE` clause comparing course average to global average score.
-
-* **D3: Top Earner Per Department**
-  * **Objective:** Find the employee(s) receiving the highest salary in their respective department.
-  * **Criteria:** Uses a correlated subquery checking if an employee's salary equals `MAX(salary)` within their department group.
-
-* **D4: Unenrolled Courses Identification**
-  * **Objective:** Retrieve names of courses that have never registered a single student enrollment.
-  * **Criteria:** Uses `WHERE course_id NOT IN (...)` with a subquery scanning distinct enrolled course IDs.
+* **D1: Students in CS202** — Subquery resolves the course_id for CS202 first, then filters enrollments/students off that.
+* **D2: Courses Above Average Score** — Correlated subquery comparing each course's average score to the overall average.
+* **D3: Top Earner(s) per Department** — Correlated subquery checking each employee's salary against `MAX(salary)` in their own department.
+* **D4: Courses With No Enrollments** — `NOT IN` subquery against distinct enrolled course IDs.
 
 ---
 
-## Execution Instructions
+## Section E — DDL & DML
 
-Run the SQL script against your target database using your preferred SQL interface (Oracle SQL Developer, psql, DBeaver, etc.):
+* **E1: Add advisor_id Column** — `ALTER TABLE students ADD advisor_id NUMBER REFERENCES employees(employee_id)`.
+* **E2: 5% Raise for Engineering** — `UPDATE employees SET salary = salary * 1.05 WHERE department = 'Engineering'`.
+* **E3: Delete Low-Scoring C Grades** — Run the `SELECT` first to check which rows match (`status = 'Active'`, grade `'C'`, score < 73), then the matching `DELETE`. Both are included so you can verify before/after.
+* **E4: Honor Roll View** — Creates `honor_roll` (GPA >= 3.7, ordered descending), followed by `SELECT * FROM honor_roll` to confirm it.
+
+---
+
+## How to Run
+
+Run the script against the school schema (`students`, `courses`, `enrollments`, `employees`, `departments` should already exist and be populated). Queries are laid out in order by section, so you can run the whole file top to bottom or jump to a specific question.
 
 ```sql
 @28859_mugisha_christian_assignment1.sql
+```
+
+If you want to test a single query, just copy the relevant block out — none of them depend on session state from earlier questions, except E3 (SELECT before DELETE) and E4 (view creation before the check query), which are meant to be run in sequence.
