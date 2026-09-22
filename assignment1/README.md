@@ -60,3 +60,6 @@ Run the script against the school schema (`students`, `courses`, `enrollments`, 
 ```
 
 If you want to test a single query, just copy the relevant block out — none of them depend on session state from earlier questions, except E3 (SELECT before DELETE) and E4 (view creation before the check query), which are meant to be run in sequence.
+
+
+This is for testing purpose
