@@ -1,62 +1,28 @@
-# Assignment 1 - Solutions
+# INSY 8311 -Assignment 1 : SQL Mastery 
 
-SQL answers for Assignment 1, covering filtering, aggregation, joins, subqueries, and DDL/DML. Each query was run and verified against the school schema (students, courses, enrollments, employees, departments) before being included here.
+Sql solutions covering filtering, aggreagtion,joins, subqueries, and DDL/DML ,run against the AUCA course schema (STUDENTS, COURSES,ENROLLMENTS,EMPLOYEES,DEPARTMENTS) in the XEPDB1 database.
 
----
+##  Requirements
 
-## Section A — Filtering, Sorting, Expressions
+- Oracle Database XE(21C) installed and running
+- SQL Developer installed
+- The schema already created and populated as the `lecturer` user (STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS), as the course install guide says.
 
-* **A1: High GPA Students** — Students with GPA >= 3.5, sorted highest to lowest.
-* **A2: 4-Credit CS Courses** — Computer Science courses with exactly 4 credits (name, code, instructor).
-* **A3: Academic Standing (CASE)** — Buckets each student into `Honors` (GPA >= 3.7), `Good` (3.0–3.69), or `Probation` (< 3.0).
-* **A4: Enrollment Filter by Domain/Date** — Students with an `email.com` address who enrolled on or after 1-Jan-2024, sorted by enrollment date. Uses `enrollment_date` from `STUDENTS`, not `ENROLLMENTS`.
+ ##  How To Run
 
----
+1. Open **SQL Developer**. 
+2. Connect using the `lecturer` account:
+   - Hostname:`localhost`
+   - Port: `1521`
+   - SID: `XE`
+3. Open the file  `20251SEN077_ange_iturinde_assignment1.sql` in a new SQL work sheet.
+4. You can run the whole file at once with **Run Script (F5)**, or run one question at a time by clicking inside a statement  and press **Run Statement(F9)** - Each query is separated by `;` and labeled with a comment above it (e.g.    `--A1:`).
 
-## Section B — Aggregation & Grouping
+## Notes on running order
 
-* **B1: Avg Salary by Department** — Grouped by department, sorted by average salary descending.
-* **B2: Enrollment Counts per Course** — Uses a `LEFT JOIN` so courses with zero enrollments still show up, sorted by count descending.
-* **B3: High-Enrollment Courses** — Same grouping as B2, filtered down with `HAVING COUNT(...) > 5`.
-* **B4: Avg Score per Student** — Only includes students with at least one non-NULL score, rounded to 1 decimal.
-* **B5: GPA Summary Stats** — `MAX`, `MIN`, and `AVG` GPA in one row, each in its own labeled column.
+Most queries are independent SELECT statements  and can be run in any order. Afew sections depend on running in sequence:
 
----
-
-## Section C — Joins
-
-* **C1: Enrollment Detail** — Inner join across `STUDENTS`, `ENROLLMENTS`, `COURSES` for name, course, and grade.
-* **C2: Courses + Department Budget** — Left join matching `COURSES.department` to `DEPARTMENTS.department_name`, so courses keep showing even without a budget match.
-* **C3: Employee/Manager Self-Join** — Self-join on `EMPLOYEES`; `NVL()` swaps in `'No Manager'` where there's none.
-* **C4: Students With No Enrollments** — Outer join plus `WHERE enrollment_id IS NULL`, no subquery, per the assignment spec.
-* **C5: Department Managers + Headcount** — Joins `DEPARTMENTS.manager_id` to `EMPLOYEES.employee_id` for the manager name, and groups by department to count staff.
-
----
-
-## Section D — Subqueries
-
-* **D1: Students in CS202** — Subquery resolves the course_id for CS202 first, then filters enrollments/students off that.
-* **D2: Courses Above Average Score** — Correlated subquery comparing each course's average score to the overall average.
-* **D3: Top Earner(s) per Department** — Correlated subquery checking each employee's salary against `MAX(salary)` in their own department.
-* **D4: Courses With No Enrollments** — `NOT IN` subquery against distinct enrolled course IDs.
-
----
-
-## Section E — DDL & DML
-
-* **E1: Add advisor_id Column** — `ALTER TABLE students ADD advisor_id NUMBER REFERENCES employees(employee_id)`.
-* **E2: 5% Raise for Engineering** — `UPDATE employees SET salary = salary * 1.05 WHERE department = 'Engineering'`.
-* **E3: Delete Low-Scoring C Grades** — Run the `SELECT` first to check which rows match (`status = 'Active'`, grade `'C'`, score < 73), then the matching `DELETE`. Both are included so you can verify before/after.
-* **E4: Honor Roll View** — Creates `honor_roll` (GPA >= 3.7, ordered descending), followed by `SELECT * FROM honor_roll` to confirm it.
-
----
-
-## How to Run
-
-Run the script against the school schema (`students`, `courses`, `enrollments`, `employees`, `departments` should already exist and be populated). Queries are laid out in order by section, so you can run the whole file top to bottom or jump to a specific question.
-
-```sql
-@28859_mugisha_christian_assignment1.sql
-```
-
-If you want to test a single query, just copy the relevant block out — none of them depend on session state from earlier questions, except E3 (SELECT before DELETE) and E4 (view creation before the check query), which are meant to be run in sequence.
+- **Section  E1-E4** should be run in order,top to bottom, since they modify the database(ALTER TABLE,UPDATE,DELETE,CREATE VIEW) rather than just reading it.
+- **E3** includes  `SELECT` before the `DELETE`, run the SELECT  first to preview affected rows,then the DELETE.
+- **E4** creates the `honor_roll` view, then immediately selects from it to confirm it works, then run both lines together.
+- If you re-run the whole script a second time , note that E1(ALTER TABLE) AND E4(CREATE VIEW) will throw an "already exists" error unless you drop them first, and E2/E3 will not have anything left to update /delete a second time since those changes are already applied to the data. 
