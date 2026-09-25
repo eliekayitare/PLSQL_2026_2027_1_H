@@ -1,0 +1,104 @@
+--A1:selecting first_name, last_name and email from table students where the gpa is less or equal to 3.5 and order gpa in desceding order
+select first_name, last_name, email from students where GPA >= 3.5 ORDER BY GPA DESC;
+--A2: listing all courses in the computer science department that carry 4 credits it will be showing course name, course code and instructor.
+select course_name, course_code, instructor from courses where DEPARTMENT = 'Computer Science' AND CREDITS = 4;
+--A3: showing student's grades by using CASE command
+select first_name, last_name, gpa,
+CASE
+when gpa >= 3.7 then 'Honors'
+when gpa > 3.0 and gpa < 3.69 then 'Good'
+when gpa < 3.0 then 'Probation'
+else 'Invalid grade'
+end as students_gades
+from students;
+--A4: listing all students having emails ending with email.com and enrolled on or after 1st january 2024 and I used the 
+-- command LIKE with % symbol to show where the email.com will be located
+select first_name, last_name, email, enrollment_date from students
+where email like '%email.com' AND enrollment_date >= DATE '2024-01-01' ORDER BY enrollment_date ASC;
+-- section B
+--B1: showing each department with its average salary rounded by 2 and I First used AVG to first find the average and ROUND to 
+-- show number of decimal places I wanted
+Select d.department_name, ROUND(AVG(e.salary),2)AS average_salary from departments d
+JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_name
+ORDER BY average_salary DESC
+-- B2: counting students enrolled in each course and even in those with zero enrollments by arranging them in desceding order
+-- I used LEFT JOIN to keep all courses including courses with zero enrollments.
+select c.course_name, COUNT(e.course_id) AS enrollment_count from courses c LEFT JOIN enrollments e
+ON c.course_id = e.course_id GROUP BY c.course_name 
+ORDER BY enrollment_count DESC
+-- B3: listing only the courses that have more than 5 enrollments by using HAVING
+select c.course_name, COUNT(e.course_id) AS enrollment_count FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id 
+GROUP BY c.course_name 
+HAVING COUNT(e.course_id) > 5;
+-- B4: showing average score per student and I used having count(e.score) > 0 to not include students whose scores are NULL
+SELECT s.first_name ||' '|| s.last_name AS full_name, ROUND(AVG(e.score),1) AS average_score FROM students s 
+JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.first_name, s.last_name HAVING COUNT (e.score) > 0;
+--B5: Displaying the highest, lowest and average of gpa in one row and I used MAX,MIN AND AVG as the commands 
+Select MAX(gpa) AS highest_gpa,
+MIN(gpa) AS lowest_gpa,
+AVG(gpa) AS average_gpa FROM students
+-- SECTION C
+-- C1: listing each enrollment as student full name, course name and grade and I used two inner joins because 
+-- there are three tables being used
+select s.first_name ||' '|| s.last_name AS student_name, c.course_name, e.grade FROM students s JOIN enrollments e 
+ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id;
+-- C2: listing every course together with the derpartment's budget for the department that offers it and including also courses with no
+-- matching department budget that is why I used LEFT JOIN
+Select c.course_name, d.budget FROM courses c LEFT JOIN departments d ON c.department = d.department_name;
+-- C3: listing employee's full name next to their manager's name and I used NVL to remove null values and input No Manager instead
+Select e.first_name ||' '|| e.last_name AS employee_name, NVL(p.first_name ||' '|| p.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees p
+ON e.manager_id = p.employee_id;
+-- C4: listing all students and also who have no enrollments at all and I also used LEFT JOIN 
+select s.first_name ||' '|| s.last_name AS student_names FROM students s 
+LEFT JOIN enrollments e
+ON s.student_id = e.student_id WHERE e.enrollment_id IS NULL;
+--C5: listing departments and thier managers and counting employees using COUNT as command and ofcourse usong Left JOIN 
+--since we want to display all of them 
+select d.department_name, p.first_name ||' '|| p.last_name AS manager_names, 
+COUNT(e.employee_id) AS employee_count 
+FROM departments d
+LEFT JOIN employees p ON p.employee_id = d.manager_id
+LEFT JOIN employees e ON  e.department = d.department_name
+GROUP BY d.department_name, p.first_name, p.last_name;
+-- Section D:
+--D1: selecting student names as one form and I used IN () to take the student_ids that showed up
+-- enrolled in CS202 and use them to filter the students table, so I only get
+-- the names of students who are actually in that course.
+select first_name ||' '|| last_name AS student_names from students where student_id 
+IN (select student_id from enrollments where course_id = 
+(select course_id from courses where course_code = 'CS202'));
+-- D2: listing all courses with average score above the overall average using AVG command to find averages of all
+select c.course_name FROM courses c 
+WHERE ( select AVG(e.score) from enrollments e where e.course_id = c.course_id) >
+( select AVG(score) from enrollments);
+--D3: this query is for listing or indentifying employees who have the highest salary within their own department 
+select e.first_name || ' '|| e.last_name AS employee_names, e.department, e.salary
+FROM employees e WHERE e.salary = 
+(select MAX(p.salary) FROM employees p
+WHERE p.department = e.department);
+--D4: I used a subquery to get the course IDs that already have enrollments, NOT IN command display the courses that are not 
+--included in those enrollment records
+select course_name from courses where course_id NOT IN (select course_id from enrollments where course_id IS NOT NULL);
+-- Section E
+-- E1: I added advisor_id to the students table and connected it to employee_id in the employees table using a foreign key.
+ALTER TABLE students ADD advisor_id NUMBER 
+CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
+-- E2: the task was to increase the salary of employees in the Engineering department by 5% using UPDATE and a WHERE condition.
+update employees SET salary = salary * 1.05
+WHERE department = 'Engineering';
+-- E3: Before making a delete statement I used select to see which rows would be affected by the statement 
+select * FROM enrollments WHERE status = 'Active' AND grade = 'C' AND score < 73;
+DELETE from enrollments WHERE status = 'Active' and grade = 'C' and score < 73;
+-- E4: I used this statement to check the honor_roll view and see the students included in it.
+create VIEW honor_roll AS select first_name || ' '|| last_name AS full_names, gpa, enrollment_date FROM students WHERE
+gpa >= 3.7 ORDER BY gpa DESC;
+SELECT * FROM honor_roll;
+-- BONUS POINTT 
+-- F1: I used RANK to rank students by GPA within each enrollment date, I used PARTITION BY condition which creates a 
+-- separate ranking for each date and ORDER BY gpa DESC to put the highest gpa first. 
+select first_name ||' '|| last_name AS student_name, enrollment_date, gpa, RANK() OVER (PARTITION BY enrollment_date 
+ORDER BY gpa DESC NULLS LAST) AS gpa_rank FROM students ORDER BY enrollment_date, gpa_rank;
