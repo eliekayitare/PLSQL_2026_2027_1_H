@@ -483,5 +483,22 @@ DBMS_OUTPUT.PUT_LINE('==========================================================
 END;
 /
 
+-- ====================================================
+--TASK G1:Same figures as E2 
+--student : ITURINDE Ange | ID:20251SEN077
+-- =====================================================
+--COUNT , SUM  and AVG give the totals in one pass.
+--COUNT(CASE WHEN ... THEN 1 END ) counts only the rows that match a condition, which gives me the high and low earners.
+-- to get the name of the highest-paid person I used KEEP (DENSE_RANK LAST ORDER BY salary),
+--which picks the name from the row with the top salary.
+SELECT COUNT(*) AS total_employees,
+SUM(salary) AS total_salary_bill,
+ROUND(AVG(salary),2) AS average_salary,
+COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+MAX(first_name || ' ' || last_name) KEEP(DENSE_RANK LAST ORDER BY salary) AS highest_paid_name,
+MAX(salary) AS highest_paid_salary
+FROM employees
+WHERE department = 'Computer Science';
 
 
