@@ -94,5 +94,91 @@ DBMS_OUTPUT.PUT_LINE('Hire year: ' || EXTRACT(YEAR FROM v_emp.hire_date));
 DBMS_OUTPUT.PUT_LINE('Complete years worked: ' || v_years);
 END;
 /
+-- ===========================================================================
+--TASK C1: IF/ ELSIF/ ELSE(Commission checker)
+--student:ITURINDE Ange |ID:20251SEN077
+-- ============================================================================
+--One IF/ ELSEIF/ ELSE chain, so only the first true condition runs and ELSE is the default message. I used is NULL
+--and is NOT NULL because "= NULL" does not work. NVL changes a NULL commission to 0, otherwise the earnings would also become NULL.
+DECLARE
+v_emp employees%ROWTYPE;
+v_total NUMBER;
+BEGIN
+SELECT * INTO v_emp FROM employees WHERE employee_id = 1;
+IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+DBMS_OUTPUT.PUT_LINE('High-value manager with commission');
+ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN 
+DBMS_OUTPUT.PUT_LINE('Manager with commission, standard tier');
+ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 90000 THEN 
+DBMS_OUTPUT.PUT_LINE('Senior employee, consider adding a commission incentive');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Standard employee profile');
+END IF;
+v_total := v_emp.salary +(v_emp.salary * NVL(v_emp.commission_pct,0));
+DBMS_OUTPUT.PUT_LINE('Total potential earnings: RWF ' || TO_CHAR(v_total, 'FM999,999,990.00'));
+END;
+/
+-- ===============================================================================
+--TASK C2: Course availability(IF/ ELSIF)
+--STUDENT: ITURINDE Ange | ID:20251SEN077
+-- ================================================================================
+-- I counted enrollemnts with COUNT(*) instead of typing a number. In the IF chain I check FULL first and then go downwards, so
+--the ranges never overlap and each number matches only one status.
+DECLARE
+v_name courses.course_name%TYPE;
+v_max  courses.max_students%TYPE;
+v_enrolled NUMBER;
+v_status  VARCHAR2(60);
+BEGIN
+SELECT course_name, max_students INTO v_name, v_max
+FROM courses WHERE course_id =103;
+SELECT COUNT(*)INTO v_enrolled
+FROM enrollments WHERE course_id = 103;
+IF v_enrolled >= v_max THEN v_status := 'Full, enrollment closed';
+ELSIF v_enrolled > v_max * 0.8 THEN 
+v_status := 'Almost full, enroll soon';
+ELSIF v_enrolled >= v_max * 0.5 THEN 
+v_status :='Filling up, limited seats';
+ELSE
+v_status := 'Open, plenty of seats available';
+END IF;
+DBMS_OUTPUT.PUT_LINE('Course: ' || v_name);
+DBMS_OUTPUT.PUT_LINE('Maximum capacity: ' || v_max);
+DBMS_OUTPUT.PUT_LINE('Current enrollment: ' || v_enrolled);
+DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
+END;
+/
+-- ==============================================================================
+--TASK C3: Student age check
+--student: ITURINDE Ange | ID:20251SEN077
+-- =============================================================================
+--I calculated the age in whole years with TRUNC and MONTHS_BETWEEN. The age group uses IF/ ELSIF/ ELSE. The joining year is
+--in a separate IF because both messages must print; if I used ELSIF only one of them would show.
+DECLARE
+v_first students.first_name%TYPE;
+v_last students.last_name%TYPE;
+v_dob students.date_of_birth%TYPE;
+v_enr students.enrollment_date%TYPE;
+v_age NUMBER;
+BEGIN
+SELECT first_name, last_name, date_of_birth, enrollment_date
+INTO v_first, v_last, v_dob, v_enr
+FROM students WHERE student_id = 1020;
+v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_dob)/ 12);
+DBMS_OUTPUT.PUT_LINE('Student: ' || v_first || ' ' || v_last || ' | Age: ' || v_age);
+IF v_age < 18 THEN 
+DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+ELSIF v_age <= 25 THEN
+DBMS_OUTPUT.PUT_LINE('Traditional student age');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+END IF;
+IF EXTRACT(YEAR FROM v_enr)= 2023 THEN 
+DBMS_OUTPUT.PUT_LINE('First-year cohort(2023)');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Joined in ' || EXTRACT(YEAR FROM v_enr));
+END IF;
+END;
+/
 
 
