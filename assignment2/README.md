@@ -37,6 +37,3 @@ For a reliable comparison, run E2 and G1 against the same database state. Their 
 4. Run plain SQL statements and inspect the query result grid.
 5. Compare E2 and G1, and capture screenshots of the actual results for the report.
 
-## Submission reminder
-
-Submit from the assignment's required branch. The assignment states that submissions outside the correct branch, including `main`, receive no credit. Confirm the exact branch name and submission method with the course instructions.
