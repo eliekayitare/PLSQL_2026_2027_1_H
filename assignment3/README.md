@@ -98,6 +98,28 @@
 - Printed each student's ID, name, GPA, enrollment date, and the total rows returned.
 - Printed an error message for an unsupported report type.
 
+### F1: Score Curve Using FOR UPDATE and WHERE CURRENT OF
+
+- Declared a `FOR UPDATE` cursor for graded enrollments in course `101` with scores below `80`.
+- Used `FOR UPDATE OF score, grade` to lock the selected columns while processing rows.
+- Added `3` points to each selected score with `LEAST` to prevent scores from exceeding `100`.
+- Used `CASE` to calculate the new letter grade from each curved score.
+- Used `WHERE CURRENT OF` to update the row currently fetched by the cursor.
+- Printed the original and updated score and grade for each student.
+- Used `ROLLBACK` to undo the demonstration changes and release the row locks.
+
+### G1: Computer Science Course Performance Report
+
+- Declared an explicit outer cursor for courses in the Computer Science department.
+- Used a parameterized inner cursor to retrieve each course's enrolled students and scores.
+- Processed the outer cursor with `OPEN`, `FETCH`, and `CLOSE`.
+- Counted enrolled students, graded students, and scores below the course average while fetching rows.
+- Calculated each course's minimum, maximum, and average score without using an aggregate query.
+- Classified courses as `Strong`, `Satisfactory`, `Needs Attention`, or `No results yet`.
+- Performed a second cursor pass to print students whose scores were below their course average.
+- Tracked the course with the highest average and the total below-average students across all courses.
+- Closed the outer cursor in the exception handler before re-raising errors.
+
 ## 3. Lessons Learned
 
 - SQL queries need correct joins, grouping, and filter placement.
