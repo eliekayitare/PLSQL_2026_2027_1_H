@@ -1,7 +1,7 @@
-# Assignment 4: The AUCA Registrar Module - Phase 0
+# Assignment 4 (Project): The AUCA Registrar Module – Procedures and Functions
 **Author:** Mugisha Adore Christian  
 **Student ID:** 28859  
-**Course Code & Name:** INSY 8311 - Database Development with PL/SQL  
+**Course Code & Name:** INSY 8311 - Database Development with PL/SQL
 
 ---
 
