@@ -22,6 +22,7 @@ This section documents the initial database setup and the baseline SQL queries e
   1. **Capacity Overview**: Uses a `LEFT JOIN` on the `courses` and `enrollments` tables to compute active student counts, remaining seats, and fill rates. Ensuring a `LEFT JOIN` was critical so that courses with zero enrollments still correctly show up in the snapshot.
   2. **GPA Check**: Evaluates current student GPAs against Rule R7's formula ($\text{average score} / 25$, capped at 4.00) using graded scores (`score IS NOT NULL`) to detect historical discrepancies greater than 0.5.
   3. **Waiting for Grades**: Employs an `EXISTS` subquery (strictly avoiding joins as instructed) to isolate students with pending coursework and counts their ungraded courses.
+<<<<<<< HEAD
 
 ---
 
@@ -41,3 +42,5 @@ This section documents the reusable PL/SQL functions implemented for registrar r
 
 ### 3. Verification Query
 The script includes a reporting query that combines the functions with enrollment data to display student names, course codes, letter grades, seats remaining, student averages, and enrollment eligibility.
+=======
+>>>>>>> ac421bd55ba89d0159c2101fd41edd38e2ecfbed
