@@ -22,8 +22,6 @@ This section documents the initial database setup and the baseline SQL queries e
   1. **Capacity Overview**: Uses a `LEFT JOIN` on the `courses` and `enrollments` tables to compute active student counts, remaining seats, and fill rates. Ensuring a `LEFT JOIN` was critical so that courses with zero enrollments still correctly show up in the snapshot.
   2. **GPA Check**: Evaluates current student GPAs against Rule R7's formula ($\text{average score} / 25$, capped at 4.00) using graded scores (`score IS NOT NULL`) to detect historical discrepancies greater than 0.5.
   3. **Waiting for Grades**: Employs an `EXISTS` subquery (strictly avoiding joins as instructed) to isolate students with pending coursework and counts their ungraded courses.
-<<<<<<< HEAD
-
 ---
 
 ## Phase 1: Helper Functions
@@ -42,5 +40,22 @@ This section documents the reusable PL/SQL functions implemented for registrar r
 
 ### 3. Verification Query
 The script includes a reporting query that combines the functions with enrollment data to display student names, course codes, letter grades, seats remaining, student averages, and enrollment eligibility.
-=======
->>>>>>> ac421bd55ba89d0159c2101fd41edd38e2ecfbed
+
+---
+
+## Phase 2: Core Procedures
+
+This section documents the core PL/SQL procedures implemented for audit logging, enrollment, score recording, and GPA maintenance.
+
+### 1. Script File
+* **`03_procedures.sql`**: Contains the procedures that enforce registrar business rules and update related student, enrollment, and audit records.
+
+### 2. Implemented Procedures
+* **`PR_LOG_ACTION`**: Records registrar actions in `REGISTRAR_LOG` using the `REGISTRAR_LOG_SEQ` sequence.
+* **`PR_ROUND_SCORE`**: Rounds scores to the nearest 0.5 while preserving `NULL` values.
+* **`PR_ENROLL_STUDENT`**: Validates enrollment through `FN_CAN_ENROLL`, creates an active enrollment when permitted, and logs accepted or rejected enrollment attempts.
+* **`PR_RECORD_SCORE`**: Rejects scores outside the range 0 to 100; otherwise, rounds the score, derives its letter grade, updates the enrollment, and records the result in the audit log.
+* **`PR_RECALCULATE_GPA`**: Recalculates a student's GPA from graded enrollments using the capped GPA formula and logs changes when the stored GPA is updated.
+
+### 3. Verification Block
+The script includes an anonymous PL/SQL block that tests score rounding, student enrollment, and GPA recalculation. It displays the results with `DBMS_OUTPUT` and uses `ROLLBACK` so the test changes are not persisted.

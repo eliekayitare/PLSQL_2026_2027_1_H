@@ -165,3 +165,4 @@ from enrollments e
 join courses c ON c.course_id = e.course_id
 WHERE e.student_id BETWEEN 1001 AND 1005
 ORDER BY e.student_id, c.course_code;
+

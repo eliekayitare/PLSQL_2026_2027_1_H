@@ -6,8 +6,9 @@
 -- =========================================== 
 
 -- Create the sequence starting at 1
-CREATE SEQUENCE registrar_log_seq 
-    START WITH 1 
+CREATE SEQUENCE registrar_log_seq
+
+    START WITH 1
     INCREMENT BY 1;
 
 CREATE TABLE registrar_log (
@@ -71,3 +72,4 @@ where s.student_id IN (
     FROM enrollments 
     WHERE score IS NULL
 );
+
