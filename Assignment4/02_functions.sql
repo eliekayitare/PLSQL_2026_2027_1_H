@@ -155,7 +155,7 @@ select
     e.enrollment_id,
     e.student_id,
     fn_student_name(e.student_id) AS student_name,
-    courses.course_code,
+    c.course_code,
     e.score,
     fn_letter_grade(e.score) AS letter_grade,
     fn_seats_left(e.course_id) AS seats_left,
