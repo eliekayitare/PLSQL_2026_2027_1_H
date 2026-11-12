@@ -1,4 +1,49 @@
+SET SERVEROUTPUT ON
+-- ===========================================
+-- PROCEDURE: pr_recalculate_all_gpas
+-- Purpose  : recalculates GPA for all Active students who have
+--            at least p_min_graded graded courses
+-- Params   : p_min_graded IN NUMBER DEFAULT 1,
+--            p_changed OUT NUMBER, p_unchanged OUT NUMBER
+-- Rules    : R7, R8, R9 (logging done by pr_recalculate_gpa)
+-- Author   : Fiacre Mugisha | ID: 26854
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_recalculate_all_gpas (
+  p_min_graded IN  NUMBER DEFAULT 1,
+  p_changed    OUT NUMBER,
+  p_unchanged  OUT NUMBER)
+IS
+  v_old    students.gpa%TYPE;
+  v_new    students.gpa%TYPE;
+  v_graded NUMBER;
+BEGIN
+  p_changed   := 0;
+  p_unchanged := 0;
+  FOR s IN (SELECT student_id FROM students WHERE status = 'Active') LOOP
+    SELECT COUNT(*) INTO v_graded
+    FROM   enrollments
+    WHERE  student_id = s.student_id AND score IS NOT NULL;
 
+    IF v_graded >= p_min_graded THEN
+      pr_recalculate_gpa(s.student_id, v_old, v_new);
+      IF NVL(v_old, -1) <> NVL(v_new, -1) THEN
+        p_changed := p_changed + 1;
+      ELSE
+        p_unchanged := p_unchanged + 1;
+      END IF;
+    END IF;
+  END LOOP;
+END pr_recalculate_all_gpas;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_course_report
+-- Purpose  : prints a per-course report (instructor, seats left,
+--            graded count, average, A-F distribution) and a total
+-- Params   : p_department IN VARCHAR2 DEFAULT NULL (NULL = all)
+-- Rules    : none (read-only; uses fn_seats_left)
+-- Author   : Fiacre Mugisha | ID: 26854
+-- ===========================================
 CREATE OR REPLACE PROCEDURE pr_course_report (p_department IN VARCHAR2 DEFAULT NULL)
 IS
   CURSOR c_courses IS
