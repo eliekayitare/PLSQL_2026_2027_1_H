@@ -36,7 +36,7 @@ END;
 --          p_course_id IN courses.course_id%TYPE,
 --          p_message OUT VARCHAR2
 -- Rules : R1-R4 (via fn_can_enroll), R8, R9
--- Author : [Your Name] | ID: [Your ID]
+-- Author : Fiacre Mugisha | ID:26854
 -- ===========================================
 CREATE OR REPLACE PROCEDURE pr_enroll_student (
   p_student_id IN  students.student_id%TYPE,
