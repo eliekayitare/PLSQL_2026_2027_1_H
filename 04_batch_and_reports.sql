@@ -1,4 +1,11 @@
-
+SET SERVEROUTPUT ON
+-- ===========================================
+-- PROCEDURE: pr_recalculate_all_gpas
+-- Purpose : recalculates GPA for all Active students with enough graded courses
+-- Params : p_min_graded IN NUMBER DEFAULT 1,
+--          p_changed OUT NUMBER, p_unchanged OUT NUMBER
+-- Rules : R7, R8, R9
+-- Author : Fiacre Mugisha | ID: 26854
 CREATE OR REPLACE PROCEDURE pr_course_report (p_department IN VARCHAR2 DEFAULT NULL)
 IS
   CURSOR c_courses IS
