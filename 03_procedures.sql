@@ -105,14 +105,7 @@ BEGIN
 END pr_record_score;
 /
 
--- ===========================================
--- PROCEDURE: pr_recalculate_gpa
--- Purpose : recalculates a student's GPA from graded scores
--- Params : p_student_id IN students.student_id%TYPE,
---          p_old_gpa OUT students.gpa%TYPE, p_new_gpa OUT students.gpa%TYPE
--- Rules : R7, R8, R9
--- Author : [Your Name] | ID: [Your ID]
--- ===========================================
+
 CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
   p_student_id IN  students.student_id%TYPE,
   p_old_gpa    OUT students.gpa%TYPE,
