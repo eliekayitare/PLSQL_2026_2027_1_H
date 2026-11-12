@@ -1,7 +1,7 @@
 SET SERVEROUTPUT ON
 -- ===========================================
 -- PHASE 4: Registration Day integration test (single transaction, ends in ROLLBACK)
--- Author : [Your Name] | ID: [Your ID]
+-- Author : Fiacre Mugisha | ID: 26854
 -- ===========================================
 DECLARE
   v_msg  VARCHAR2(200);
