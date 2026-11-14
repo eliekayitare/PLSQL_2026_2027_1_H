@@ -1,75 +1,74 @@
--- =========================================== 
--- SCRIPT: 01_setup_and_baseline.sql
--- Purpose: Creates REGISTRAR_LOG table, sequence, 
--- and provides baseline SQL queries.
--- Author: Mugisha Adore Christian  ID: 28859
--- =========================================== 
+-- ===========================================
+-- script: 01_setup_and_baseline.sql
+-- purpose: creates registrar_log table, sequence,
+-- and provides baseline sql queries.
+-- author: mugisha adore christian  id: 28859
+-- ===========================================
 
--- Create the sequence starting at 1
-CREATE SEQUENCE registrar_log_seq
+-- create the sequence starting at 1
+create sequence registrar_log_seq
+    start with 1
+    increment by 1;
 
-    START WITH 1
-    INCREMENT BY 1;
-
-CREATE TABLE registrar_log (
-    log_id      NUMBER PRIMARY KEY,
-    action      VARCHAR2(30) NOT NULL
-                CHECK (action IN ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE')),
-    student_id  NUMBER,
-    course_id   NUMBER,
-    details     VARCHAR2(400),
-    logged_by   VARCHAR2(30) DEFAULT USER,
-    logged_at   DATE DEFAULT SYSDATE
+create table registrar_log (
+    log_id      number primary key,
+    action      varchar2(30) not null
+                check (action in ('enroll', 'enroll_rejected', 'score', 'score_rejected', 'gpa_update')),
+    student_id  number,
+    course_id   number,
+    details     varchar2(400),
+    logged_by   varchar2(30) default user,
+    logged_at   date default sysdate
 );
 
---Capacity overview:
+--capacity overview:
 
 select
     c.course_code,
     c.course_name,
     c.max_students,
-    COUNT(CASE WHEN e.status = 'Active' THEN 1 END) AS active_enrollments,
-    c.max_students - COUNT(CASE WHEN e.status = 'Active' THEN 1 END) AS seats_left,
-    ROUND((COUNT(CASE WHEN e.status = 'Active' THEN 1 END) / NULLIF(c.max_students, 0)) * 100, 1) AS fill_rate_percent
+    count(case when e.status = 'active' then 1 end) as active_enrollments,
+    c.max_students - count(case when e.status = 'active' then 1 end) as seats_left,
+    round((count(case when e.status = 'active' then 1 end) / nullif(c.max_students, 0)) * 100, 1) as fill_rate_percent
 from courses c
-left join enrollments e ON c.course_id = e.course_id
+left join enrollments e on c.course_id = e.course_id
 group by c.course_id, c.course_code, c.course_name, c.max_students
 order by fill_rate_percent desc;
 
--- GPA check:
+-- gpa check:
 
 select
     s.student_id,
     s.first_name,
-    s.last_name, 
-    s.gpa AS stored_gpa, 
-    LEAST(ROUND(AVG(e.score)/25, 2), 4) AS calculated_gpa
-FROM students s
-JOIN enrollments e ON e.student_id = s.student_id
-WHERE e.score IS NOT NULL
-GROUP BY
+    s.last_name,
+    s.gpa as stored_gpa,
+    least(round(avg(e.score)/25, 2), 4) as calculated_gpa
+from students s
+join enrollments e on e.student_id = s.student_id
+where e.score is not null
+group by
     s.student_id,
     s.first_name,
     s.last_name,
     s.gpa
-HAVING ABS(s.gpa - LEAST(ROUND(AVG(e.score)/25, 2), 4)) > 0.5;
+having abs(s.gpa - least(round(avg(e.score)/25, 2), 4)) > 0.5;
 
--- Waiting for grades:
+-- waiting for grades:
 
 select
     s.student_id,
     s.first_name,
     s.last_name,
     (
-        select COUNT(*) 
-        from enrollments e 
-        where e.student_id = s.student_id 
-        and e.score IS NULL
-    ) AS ungraded_count
+        select count(*)
+        from enrollments e
+        where e.student_id = s.student_id
+        and e.score is null
+    ) as ungraded_count
 from students s
-where s.student_id IN (
-    SELECT student_id 
-    FROM enrollments 
-    WHERE score IS NULL
+where s.student_id in (
+    select student_id
+    from enrollments
+    where score is null
 );
 
