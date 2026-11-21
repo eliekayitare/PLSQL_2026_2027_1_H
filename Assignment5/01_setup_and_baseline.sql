@@ -4,6 +4,49 @@
 -- Author  : Mugisha Adore Christian | ID: 28859
 -- =====================================================
 
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_cnt NUMBER;
+BEGIN
+  -- Sequence
+  SELECT COUNT(*) INTO v_cnt
+    FROM user_sequences
+   WHERE sequence_name = 'REGISTRAR_LOG_SEQ';
+
+  IF v_cnt = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE SEQUENCE registrar_log_seq START WITH 1 INCREMENT BY 1';
+    DBMS_OUTPUT.PUT_LINE('Created REGISTRAR_LOG_SEQ');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ already exists - kept');
+  END IF;
+
+  -- Table
+  SELECT COUNT(*) INTO v_cnt
+    FROM user_tables
+   WHERE table_name = 'REGISTRAR_LOG';
+
+  IF v_cnt = 0 THEN
+    EXECUTE IMMEDIATE '
+      CREATE TABLE registrar_log (
+        log_id     NUMBER PRIMARY KEY,
+        action     VARCHAR2(30) NOT NULL
+                   CONSTRAINT chk_reglog_action CHECK (action IN
+                     (''ENROLL'',''ENROLL_REJECTED'',''SCORE'',
+                      ''SCORE_REJECTED'',''GPA_UPDATE'')),
+        student_id NUMBER,
+        course_id  NUMBER,
+        details    VARCHAR2(400),
+        logged_by  VARCHAR2(50) DEFAULT USER,
+        logged_at  DATE DEFAULT SYSDATE
+      )';
+    DBMS_OUTPUT.PUT_LINE('Created REGISTRAR_LOG');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG already exists - kept');
+  END IF;
+END;
+/
+
 -- BASELINE 1: Tuition Baseline (Students 1001 to 1010)
 SELECT 
     s.student_id,
