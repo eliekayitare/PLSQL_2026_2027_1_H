@@ -1,0 +1,18 @@
+Lake-Burera-System/.env
+Lake-Burera-System/__pycache__/
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+*.py[cod]
+
+# Local tools and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local logs and database exports
+*.log
+*.dmp
