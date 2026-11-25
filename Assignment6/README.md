@@ -1,4 +1,4 @@
-# Assignment 6 (Project): The AUCA Registrar Module - Triggers and Audit
+# Assignment 6: The AUCA Registrar Module - Triggers and Audit
 **Author:** Mugisha Adore Christian<br>
 **Student ID:** 28859<br>
 **Course Code & Name:** INSY 8311 - Database Development with PL/SQL
@@ -188,6 +188,7 @@ The dependency relationships are:
 - I learned that package variables such as the maintenance flag are
   session-specific; enabling or disabling maintenance must happen in the same
   database session that performs the enrollment DML.
+- I also learned of `INITCAP`, it's existence and use cases.
 
 ## Challenges
 
