@@ -1,10 +1,7 @@
 -- =====================================================================
--- FILE: 05_report_pkg.sql
--- PACKAGE: report_pkg
--- Purpose: Tuition calculations, student transcripts, and course reports
--- Public:  tuition_for_credits, tuition_for_student, student_transcript,
---  course_report
--- AUTHOR: Mugisha Adore Christian | ID: 28859
+-- file: 05_report_pkg_audit.sql
+-- purpose: phase 4 - add audit_report to report_pkg (r7)
+-- author: mugisha adore christian | id: 28859
 -- =====================================================================
 
 create or replace package report_pkg as
@@ -15,15 +12,20 @@ create or replace package report_pkg as
   procedure student_transcript(p_student_id in number);
 
   procedure course_report(p_department in varchar2 default null);
+
+  procedure audit_report(p_since in timestamp default trunc(systimestamp));
 end report_pkg;
 /
 
 create or replace package body report_pkg as
+
+-- routine: tuition_for_credits, params: p_credits for rules: r10
   function tuition_for_credits(p_credits number) return number is
   begin
     return nvl(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;
   end tuition_for_credits;
 
+-- routine: tuition_for_student, params: p_student_id for rules: r1, r10
   function tuition_for_student(p_student_id number) return number is
     v_total_credits number := 0;
   begin
@@ -37,6 +39,7 @@ create or replace package body report_pkg as
     return tuition_for_credits(v_total_credits);
   end tuition_for_student;
 
+-- routine: student_transcript, params: p_student_id for rules: r6, r10
   procedure student_transcript(p_student_id in number) is
     v_student_name  varchar2(200);
     v_gpa           students.gpa%type;
@@ -86,6 +89,7 @@ create or replace package body report_pkg as
     dbms_output.put_line('Tuition: ' || reg_util_pkg.format_rwf(v_tuition));
   end student_transcript;
 
+-- routine: course_report, params: p_department with default null for rules: r3, r6
   procedure course_report(p_department in varchar2 default null) is
     cursor c_courses is
       select course_id, course_code, course_name, department
@@ -154,21 +158,105 @@ create or replace package body report_pkg as
     close c_courses;
   end course_report;
 
+-- routine: audit_report, params: p_since with default trunc(systimestamp) for rules: r7
+  procedure audit_report(p_since in timestamp default trunc(systimestamp)) is
+    cursor c_enrollments is
+      select distinct a.enrollment_id,
+                      a.student_id,
+                      a.course_id
+        from enrollment_audit a
+       where a.changed_at >= p_since
+       order by a.enrollment_id;
+
+    cursor c_changes(p_enr_id number) is
+      select action,
+             old_status,
+             new_status,
+             old_score,
+             new_score,
+             old_grade,
+             new_grade,
+             changed_by,
+             changed_at
+        from enrollment_audit
+       where enrollment_id = p_enr_id
+         and changed_at >= p_since
+       order by audit_id;
+
+    v_enr         c_enrollments%rowtype;
+    v_course_code courses.course_code%type;
+    v_ins_cnt     number := 0;
+    v_upd_cnt     number := 0;
+    v_del_cnt     number := 0;
+    v_detail      varchar2(300);
+  begin
+    open c_enrollments;
+    loop
+      fetch c_enrollments into v_enr;
+      exit when c_enrollments%notfound;
+
+      begin
+        select course_code
+          into v_course_code
+          from courses
+         where course_id = v_enr.course_id;
+      exception
+        when no_data_found then
+          v_course_code := 'Course ' || v_enr.course_id;
+      end;
+
+      dbms_output.put_line(
+        'Enrollment ' || v_enr.enrollment_id || ' | ' ||
+        reg_util_pkg.student_name(v_enr.student_id) || ' | ' ||
+        v_course_code
+      );
+
+      for chg in c_changes(v_enr.enrollment_id) loop
+        case chg.action
+          when 'I' then v_ins_cnt := v_ins_cnt + 1;
+          when 'U' then v_upd_cnt := v_upd_cnt + 1;
+          when 'D' then v_del_cnt := v_del_cnt + 1;
+          else null;
+        end case;
+
+        v_detail := '';
+        if chg.action = 'I' then
+          v_detail := 'status ' || nvl(chg.new_status, 'NULL') ||
+                      case when chg.new_score is not null then ' score ' || chg.new_score else '' end ||
+                      case when chg.new_grade is not null then ' grade ' || chg.new_grade else '' end;
+        elsif chg.action = 'D' then
+          v_detail := 'status ' || nvl(chg.old_status, 'NULL') ||
+                      case when chg.old_score is not null then ' score ' || chg.old_score else '' end ||
+                      case when chg.old_grade is not null then ' grade ' || chg.old_grade else '' end;
+        else
+          if nvl(chg.old_status, 'X') <> nvl(chg.new_status, 'X') then
+            v_detail := v_detail || 'status ' || nvl(chg.old_status, 'NULL') || ' -> ' || nvl(chg.new_status, 'NULL') || ' ';
+          end if;
+          if nvl(chg.old_score, -1) <> nvl(chg.new_score, -1) or chg.action = 'U' then
+            v_detail := v_detail || 'score ' || nvl(to_char(chg.old_score), 'NULL') || ' -> ' || nvl(to_char(chg.new_score), 'NULL') || ' ';
+          end if;
+          if nvl(chg.old_grade, 'X') <> nvl(chg.new_grade, 'X') or chg.action = 'U' then
+            v_detail := v_detail || 'grade ' || nvl(chg.old_grade, 'NULL') || ' -> ' || nvl(chg.new_grade, 'NULL');
+          end if;
+        end if;
+
+        dbms_output.put_line(
+          '  ' || chg.action || ' ' || trim(v_detail) ||
+          ' | by ' || chg.changed_by ||
+          ' at ' || to_char(chg.changed_at, 'HH24:MI:SS')
+        );
+      end loop;
+    end loop;
+    close c_enrollments;
+
+    dbms_output.put_line(
+      'Summary: ' || v_ins_cnt || ' insert(s), ' ||
+      v_upd_cnt || ' update(s), ' ||
+      v_del_cnt || ' delete(s).'
+    );
+  end audit_report;
+
 end report_pkg;
 /
 
-select
-  s.student_id,
-  reg_util_pkg.student_name(s.student_id) as full_name,
-  report_pkg.tuition_for_student(s.student_id) as pkg_tuition,
-  reg_util_pkg.format_rwf(report_pkg.tuition_for_student(s.student_id)) as formatted_tuition
-from students s
-where s.student_id between 1001 and 1010
-order by s.student_id;
 
-SET SERVEROUTPUT ON;
-BEGIN
-  report_pkg.student_transcript(1001);
-  report_pkg.course_report('Computer Science');
-END;
-/
