@@ -7,111 +7,111 @@
 -- AUTHOR: Mugisha Adore Christian | ID: 28859
 -- =====================================================================
 
-CREATE OR REPLACE PACKAGE report_pkg AS
-  FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER;
+create or replace package report_pkg as
+  function tuition_for_credits(p_credits number) return number;
 
-  FUNCTION tuition_for_student(p_student_id NUMBER) RETURN NUMBER;
+  function tuition_for_student(p_student_id number) return number;
 
-  PROCEDURE student_transcript(p_student_id IN NUMBER);
+  procedure student_transcript(p_student_id in number);
 
-  PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL);
-END report_pkg;
+  procedure course_report(p_department in varchar2 default null);
+end report_pkg;
 /
 
-CREATE OR REPLACE PACKAGE BODY report_pkg AS
-  FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER IS
-  BEGIN
-    RETURN NVL(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;
-  END tuition_for_credits;
+create or replace package body report_pkg as
+  function tuition_for_credits(p_credits number) return number is
+  begin
+    return nvl(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;
+  end tuition_for_credits;
 
-  FUNCTION tuition_for_student(p_student_id NUMBER) RETURN NUMBER IS
-    v_total_credits NUMBER := 0;
-  BEGIN
-    SELECT NVL(SUM(c.credits), 0)
-      INTO v_total_credits
-      FROM enrollments e
-      JOIN courses c ON c.course_id = e.course_id
-     WHERE e.student_id = p_student_id
-       AND e.status = reg_constants_pkg.c_status_active;
+  function tuition_for_student(p_student_id number) return number is
+    v_total_credits number := 0;
+  begin
+    select nvl(sum(c.credits), 0)
+      into v_total_credits
+      from enrollments e
+      join courses c on c.course_id = e.course_id
+     where e.student_id = p_student_id
+       and e.status = reg_constants_pkg.c_status_active;
 
-    RETURN tuition_for_credits(v_total_credits);
-  END tuition_for_student;
+    return tuition_for_credits(v_total_credits);
+  end tuition_for_student;
 
-  PROCEDURE student_transcript(p_student_id IN NUMBER) IS
-    v_student_name  VARCHAR2(200);
-    v_gpa           students.gpa%TYPE;
-    v_total_credits NUMBER := 0;
-    v_tuition       NUMBER := 0;
-  BEGIN
+  procedure student_transcript(p_student_id in number) is
+    v_student_name  varchar2(200);
+    v_gpa           students.gpa%type;
+    v_total_credits number := 0;
+    v_tuition       number := 0;
+  begin
     v_student_name := reg_util_pkg.student_name(p_student_id);
 
-    BEGIN
-      SELECT NVL(gpa, 0)
-        INTO v_gpa
-        FROM students
-       WHERE student_id = p_student_id;
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
+    begin
+      select nvl(gpa, 0)
+        into v_gpa
+        from students
+       where student_id = p_student_id;
+    exception
+      when no_data_found then
         v_gpa := 0;
-    END;
+    end;
 
-    DBMS_OUTPUT.PUT_LINE('Student: ' || v_student_name || ' (ID: ' || p_student_id || ')');
+    dbms_output.put_line('Student: ' || v_student_name || ' (ID: ' || p_student_id || ')');
 
-    FOR r IN (
-      SELECT c.course_code,
+    for r in (
+      select c.course_code,
              c.course_name,
              c.credits,
              e.score
-        FROM enrollments e
-        JOIN courses c ON c.course_id = e.course_id
-       WHERE e.student_id = p_student_id
-       ORDER BY c.course_code
-    ) LOOP
-      DBMS_OUTPUT.PUT_LINE(
+        from enrollments e
+        join courses c on c.course_id = e.course_id
+       where e.student_id = p_student_id
+       order by c.course_code
+    ) loop
+      dbms_output.put_line(
         r.course_code || ' | ' ||
         r.course_name || ' | ' ||
         r.credits || ' cr | ' ||
-        CASE
-          WHEN r.score IS NULL THEN 'Not graded | -'
-          ELSE TO_CHAR(r.score) || ' | ' || NVL(reg_util_pkg.letter_grade(r.score), '-')
-        END
+        case
+          when r.score is null then 'Not graded | -'
+          else to_char(r.score) || ' | ' || nvl(reg_util_pkg.letter_grade(r.score), '-')
+        end
       );
-      v_total_credits := v_total_credits + NVL(r.credits, 0);
-    END LOOP;
+      v_total_credits := v_total_credits + nvl(r.credits, 0);
+    end loop;
 
     v_tuition := tuition_for_student(p_student_id);
 
-    DBMS_OUTPUT.PUT_LINE('GPA: ' || TO_CHAR(v_gpa, 'FM90.00'));
-    DBMS_OUTPUT.PUT_LINE('Total credits: ' || v_total_credits);
-    DBMS_OUTPUT.PUT_LINE('Tuition: ' || reg_util_pkg.format_rwf(v_tuition));
-  END student_transcript;
+    dbms_output.put_line('GPA: ' || to_char(v_gpa, 'FM90.00'));
+    dbms_output.put_line('Total credits: ' || v_total_credits);
+    dbms_output.put_line('Tuition: ' || reg_util_pkg.format_rwf(v_tuition));
+  end student_transcript;
 
-  PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL) IS
-    CURSOR c_courses IS
-      SELECT course_id, course_code, course_name, department
-        FROM courses
-       WHERE p_department IS NULL OR department = p_department
-       ORDER BY course_code;
+  procedure course_report(p_department in varchar2 default null) is
+    cursor c_courses is
+      select course_id, course_code, course_name, department
+        from courses
+       where p_department is null or department = p_department
+       order by course_code;
 
-    CURSOR c_enrollments(p_cid NUMBER) IS
-      SELECT score
-        FROM enrollments
-       WHERE course_id = p_cid;
+    cursor c_enrollments(p_cid number) is
+      select score
+        from enrollments
+       where course_id = p_cid;
 
-    v_course   c_courses%ROWTYPE;
-    v_enr      c_enrollments%ROWTYPE;
-    v_grade    VARCHAR2(2);
-    v_cnt_a    NUMBER;
-    v_cnt_b    NUMBER;
-    v_cnt_c    NUMBER;
-    v_cnt_d    NUMBER;
-    v_cnt_f    NUMBER;
-    v_cnt_ungr NUMBER;
-  BEGIN
-    OPEN c_courses;
-    LOOP
-      FETCH c_courses INTO v_course;
-      EXIT WHEN c_courses%NOTFOUND;
+    v_course   c_courses%rowtype;
+    v_enr      c_enrollments%rowtype;
+    v_grade    varchar2(2);
+    v_cnt_a    number;
+    v_cnt_b    number;
+    v_cnt_c    number;
+    v_cnt_d    number;
+    v_cnt_f    number;
+    v_cnt_ungr number;
+  begin
+    open c_courses;
+    loop
+      fetch c_courses into v_course;
+      exit when c_courses%notfound;
 
       v_cnt_a    := 0;
       v_cnt_b    := 0;
@@ -120,49 +120,55 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
       v_cnt_f    := 0;
       v_cnt_ungr := 0;
 
-      OPEN c_enrollments(v_course.course_id);
-      LOOP
-        FETCH c_enrollments INTO v_enr;
-        EXIT WHEN c_enrollments%NOTFOUND;
+      open c_enrollments(v_course.course_id);
+      loop
+        fetch c_enrollments into v_enr;
+        exit when c_enrollments%notfound;
 
-        IF v_enr.score IS NULL THEN
+        if v_enr.score is null then
           v_cnt_ungr := v_cnt_ungr + 1;
-        ELSE
+        else
           v_grade := reg_util_pkg.letter_grade(v_enr.score);
-          IF v_grade = 'A' THEN
+          if v_grade = 'A' then
             v_cnt_a := v_cnt_a + 1;
-          ELSIF v_grade = 'B' THEN
+          elsif v_grade = 'B' then
             v_cnt_b := v_cnt_b + 1;
-          ELSIF v_grade = 'C' THEN
+          elsif v_grade = 'C' then
             v_cnt_c := v_cnt_c + 1;
-          ELSIF v_grade = 'D' THEN
+          elsif v_grade = 'D' then
             v_cnt_d := v_cnt_d + 1;
-          ELSE
+          else
             v_cnt_f := v_cnt_f + 1;
-          END IF;
-        END IF;
-      END LOOP;
-      CLOSE c_enrollments;
+          end if;
+        end if;
+      end loop;
+      close c_enrollments;
 
-      DBMS_OUTPUT.PUT_LINE(
+      dbms_output.put_line(
         v_course.course_code || ' (' || v_course.course_name || ') - ' ||
-        'Seats left: ' || NVL(TO_CHAR(reg_util_pkg.seats_left(v_course.course_id)), 'N/A') || ' | ' ||
+        'Seats left: ' || nvl(to_char(reg_util_pkg.seats_left(v_course.course_id)), 'N/A') || ' | ' ||
         'A:' || v_cnt_a || ' B:' || v_cnt_b || ' C:' || v_cnt_c ||
         ' D:' || v_cnt_d || ' F:' || v_cnt_f || ' Ungraded:' || v_cnt_ungr
       );
-    END LOOP;
-    CLOSE c_courses;
-  END course_report;
+    end loop;
+    close c_courses;
+  end course_report;
 
-END report_pkg;
+end report_pkg;
 /
 
-SELECT
+select
   s.student_id,
-  reg_util_pkg.student_name(s.student_id) AS full_name,
-  report_pkg.tuition_for_student(s.student_id) AS pkg_tuition,
-  reg_util_pkg.format_rwf(report_pkg.tuition_for_student(s.student_id)) AS formatted_tuition
-FROM students s
-WHERE s.student_id BETWEEN 1001 AND 1010
-ORDER BY s.student_id;
+  reg_util_pkg.student_name(s.student_id) as full_name,
+  report_pkg.tuition_for_student(s.student_id) as pkg_tuition,
+  reg_util_pkg.format_rwf(report_pkg.tuition_for_student(s.student_id)) as formatted_tuition
+from students s
+where s.student_id between 1001 and 1010
+order by s.student_id;
 
+SET SERVEROUTPUT ON;
+BEGIN
+  report_pkg.student_transcript(1001);
+  report_pkg.course_report('Computer Science');
+END;
+/

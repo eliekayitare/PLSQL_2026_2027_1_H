@@ -8,155 +8,155 @@
 -- AUTHOR: Mugisha Adore Christian | ID: 28859
 -- =====================================================================
 
-CREATE OR REPLACE PACKAGE registrar_pkg AS
+create or replace package registrar_pkg as
 
-  PROCEDURE enroll_student(
-    p_student_id IN NUMBER,
-    p_course_id  IN NUMBER,
-    p_message    OUT VARCHAR2
+  procedure enroll_student(
+    p_student_id in number,
+    p_course_id  in number,
+    p_message    out varchar2
   );
 
-  PROCEDURE enroll_student(
-    p_student_id  IN NUMBER,
-    p_course_code IN VARCHAR2,
-    p_message     OUT VARCHAR2
+  procedure enroll_student(
+    p_student_id  in number,
+    p_course_code in varchar2,
+    p_message     out varchar2
   );
 
-  PROCEDURE record_score(
-    p_enrollment_id IN NUMBER,
-    p_score         IN NUMBER,
-    p_message       OUT VARCHAR2
+  procedure record_score(
+    p_enrollment_id in number,
+    p_score         in number,
+    p_message       out varchar2
   );
 
-  PROCEDURE recalculate_gpa(
-    p_student_id IN NUMBER,
-    p_old_gpa    OUT NUMBER,
-    p_new_gpa    OUT NUMBER
+  procedure recalculate_gpa(
+    p_student_id in number,
+    p_old_gpa    out number,
+    p_new_gpa    out number
   );
 
-  PROCEDURE print_session_summary;
+  procedure print_session_summary;
 
-  PROCEDURE reset_session;
-END registrar_pkg;
+  procedure reset_session;
+end registrar_pkg;
 /
 
-CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
+create or replace package body registrar_pkg as
 
   -- Private session state
-  g_started_at         TIMESTAMP;
-  g_semester           VARCHAR2(50);
-  g_enrolled_cnt       NUMBER := 0;
-  g_rejected_cnt       NUMBER := 0;
-  g_scores_saved_cnt   NUMBER := 0;
-  g_scores_rej_cnt     NUMBER := 0;
-  g_gpa_updated_cnt    NUMBER := 0;
+  g_started_at         timestamp;
+  g_semester           varchar2(50);
+  g_enrolled_cnt       number := 0;
+  g_rejected_cnt       number := 0;
+  g_scores_saved_cnt   number := 0;
+  g_scores_rej_cnt     number := 0;
+  g_gpa_updated_cnt    number := 0;
 
   -- Forward declaration for private eligibility check
-  FUNCTION can_enroll(
-    p_student_id IN NUMBER,
-    p_course_id  IN NUMBER
-  ) RETURN VARCHAR2;
+  function can_enroll(
+    p_student_id in number,
+    p_course_id  in number
+  ) return varchar2;
 
-  PROCEDURE log_action(
-    p_action     IN VARCHAR2,
-    p_student_id IN NUMBER,
-    p_course_id  IN NUMBER,
-    p_details    IN VARCHAR2
-  ) IS
-  BEGIN
-    INSERT INTO registrar_log (
+  procedure log_action(
+    p_action     in varchar2,
+    p_student_id in number,
+    p_course_id  in number,
+    p_details    in varchar2
+  ) is
+  begin
+    insert into registrar_log (
       log_id, action, student_id, course_id, details, logged_by, logged_at
-    ) VALUES (
-      registrar_log_seq.NEXTVAL, p_action, p_student_id, p_course_id, p_details, USER, SYSDATE
+    ) values (
+      registrar_log_seq.nextval, p_action, p_student_id, p_course_id, p_details, user, sysdate
     );
-  END log_action;
+  end log_action;
 
-  FUNCTION can_enroll(
-    p_student_id IN NUMBER,
-    p_course_id  IN NUMBER
-  ) RETURN VARCHAR2 IS
-    v_status      students.status%TYPE;
-    v_gpa         students.gpa%TYPE;
-    v_course_code courses.course_code%TYPE;
-    v_dup_cnt     NUMBER;
-    v_seats       NUMBER;
-  BEGIN
-    BEGIN
-      SELECT status, NVL(gpa, 0)
-        INTO v_status, v_gpa
-        FROM students
-       WHERE student_id = p_student_id;
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
-        RETURN 'STUDENT NOT FOUND';
-    END;
+  function can_enroll(
+    p_student_id in number,
+    p_course_id  in number
+  ) return varchar2 is
+    v_status      students.status%type;
+    v_gpa         students.gpa%type;
+    v_course_code courses.course_code%type;
+    v_dup_cnt     number;
+    v_seats       number;
+  begin
+    begin
+      select status, nvl(gpa, 0)
+        into v_status, v_gpa
+        from students
+       where student_id = p_student_id;
+    exception
+      when no_data_found then
+        return 'STUDENT NOT FOUND';
+    end;
 
-    IF v_status <> reg_constants_pkg.c_status_active THEN
-      RETURN 'STUDENT NOT ACTIVE';
-    END IF;
+    if v_status <> reg_constants_pkg.c_status_active then
+      return 'STUDENT NOT ACTIVE';
+    end if;
 
-    BEGIN
-      SELECT course_code
-        INTO v_course_code
-        FROM courses
-       WHERE course_id = p_course_id;
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
-        RETURN 'COURSE NOT FOUND';
-    END;
+    begin
+      select course_code
+        into v_course_code
+        from courses
+       where course_id = p_course_id;
+    exception
+      when no_data_found then
+        return 'COURSE NOT FOUND';
+    end;
 
-    SELECT COUNT(*)
-      INTO v_dup_cnt
-      FROM enrollments
-     WHERE student_id = p_student_id
-       AND course_id = p_course_id;
+    select count(*)
+      into v_dup_cnt
+      from enrollments
+     where student_id = p_student_id
+       and course_id = p_course_id;
 
-    IF v_dup_cnt > 0 THEN
-      RETURN 'ALREADY ENROLLED';
-    END IF;
+    if v_dup_cnt > 0 then
+      return 'ALREADY ENROLLED';
+    end if;
 
     v_seats := reg_util_pkg.seats_left(p_course_id);
-    IF v_seats IS NULL OR v_seats <= 0 THEN
-      RETURN 'COURSE FULL';
-    END IF;
+    if v_seats is null or v_seats <= 0 then
+      return 'COURSE FULL';
+    end if;
 
-    IF v_course_code LIKE '___5%' THEN
-      IF v_gpa < reg_constants_pkg.c_gpa_min_500 THEN
-        RETURN 'GPA TOO LOW';
-      END IF;
-    END IF;
+    if v_course_code like '___5%' then
+      if v_gpa < reg_constants_pkg.c_gpa_min_500 then
+        return 'GPA TOO LOW';
+      end if;
+    end if;
 
-    RETURN 'OK';
-  END can_enroll;
+    return 'OK';
+  end can_enroll;
 
-  PROCEDURE enroll_student(
-    p_student_id IN NUMBER,
-    p_course_id  IN NUMBER,
-    p_message    OUT VARCHAR2
-  ) IS
-    v_check       VARCHAR2(50);
-    v_name        VARCHAR2(200);
-    v_course_code courses.course_code%TYPE;
-    v_next_id     NUMBER;
-  BEGIN
+  procedure enroll_student(
+    p_student_id in number,
+    p_course_id  in number,
+    p_message    out varchar2
+  ) is
+    v_check       varchar2(50);
+    v_name        varchar2(200);
+    v_course_code courses.course_code%type;
+    v_next_id     number;
+  begin
     v_check := can_enroll(p_student_id, p_course_id);
 
-    IF v_check = 'OK' THEN
-      SELECT NVL(MAX(enrollment_id), 0) + 1
-        INTO v_next_id
-        FROM enrollments;
+    if v_check = 'OK' then
+      select nvl(max(enrollment_id), 0) + 1
+        into v_next_id
+        from enrollments;
 
-      INSERT INTO enrollments (
+      insert into enrollments (
         enrollment_id, student_id, course_id, status
-      ) VALUES (
+      ) values (
         v_next_id, p_student_id, p_course_id, reg_constants_pkg.c_status_active
       );
 
       v_name := reg_util_pkg.student_name(p_student_id);
-      SELECT course_code
-        INTO v_course_code
-        FROM courses
-       WHERE course_id = p_course_id;
+      select course_code
+        into v_course_code
+        from courses
+       where course_id = p_course_id;
 
       p_message := 'Enrolled: ' || v_name || ' in ' || v_course_code || ' (' || g_semester || ')';
       g_enrolled_cnt := g_enrolled_cnt + 1;
@@ -167,7 +167,7 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
         p_course_id,
         p_message
       );
-    ELSE
+    else
       p_message := 'Rejected: ' || v_check;
       g_rejected_cnt := g_rejected_cnt + 1;
 
@@ -177,66 +177,66 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
         p_course_id,
         p_message
       );
-    END IF;
-  END enroll_student;
+    end if;
+  end enroll_student;
 
-  PROCEDURE enroll_student(
-    p_student_id  IN NUMBER,
-    p_course_code IN VARCHAR2,
-    p_message     OUT VARCHAR2
-  ) IS
-    v_course_id courses.course_id%TYPE;
-  BEGIN
-    SELECT course_id
-      INTO v_course_id
-      FROM courses
-     WHERE course_code = p_course_code;
+  procedure enroll_student(
+    p_student_id  in number,
+    p_course_code in varchar2,
+    p_message     out varchar2
+  ) is
+    v_course_id courses.course_id%type;
+  begin
+    select course_id
+      into v_course_id
+      from courses
+     where course_code = p_course_code;
 
     enroll_student(p_student_id, v_course_id, p_message);
-  EXCEPTION
-    WHEN NO_DATA_FOUND THEN
+  exception
+    when no_data_found then
       p_message := 'Rejected: COURSE NOT FOUND';
       g_rejected_cnt := g_rejected_cnt + 1;
 
       log_action(
         reg_constants_pkg.c_action_enroll_reject,
         p_student_id,
-        NULL,
+        null,
         p_message
       );
-  END enroll_student;
+  end enroll_student;
 
-  PROCEDURE record_score(
-    p_enrollment_id IN NUMBER,
-    p_score         IN NUMBER,
-    p_message       OUT VARCHAR2
-  ) IS
-    v_student_id NUMBER;
-    v_course_id  NUMBER;
-    v_rounded    NUMBER;
-    v_grade      VARCHAR2(2);
-  BEGIN
-    BEGIN
-      SELECT student_id, course_id
-        INTO v_student_id, v_course_id
-        FROM enrollments
-       WHERE enrollment_id = p_enrollment_id;
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
+  procedure record_score(
+    p_enrollment_id in number,
+    p_score         in number,
+    p_message       out varchar2
+  ) is
+    v_student_id number;
+    v_course_id  number;
+    v_rounded    number;
+    v_grade      varchar2(2);
+  begin
+    begin
+      select student_id, course_id
+        into v_student_id, v_course_id
+        from enrollments
+       where enrollment_id = p_enrollment_id;
+    exception
+      when no_data_found then
         p_message := 'rejected, score unchanged';
         g_scores_rej_cnt := g_scores_rej_cnt + 1;
         log_action(
           reg_constants_pkg.c_action_score_reject,
-          NULL,
-          NULL,
+          null,
+          null,
           'rejected, score unchanged (enrollment ' || p_enrollment_id || ' not found)'
         );
-        RETURN;
-    END;
+        return;
+    end;
 
-    IF p_score IS NULL
-       OR p_score < reg_constants_pkg.c_score_min
-       OR p_score > reg_constants_pkg.c_score_max THEN
+    if p_score is null
+       or p_score < reg_constants_pkg.c_score_min
+       or p_score > reg_constants_pkg.c_score_max then
       p_message := 'rejected, score unchanged';
       g_scores_rej_cnt := g_scores_rej_cnt + 1;
 
@@ -244,19 +244,19 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
         reg_constants_pkg.c_action_score_reject,
         v_student_id,
         v_course_id,
-        p_message || ' (score=' || NVL(TO_CHAR(p_score), 'NULL') || ')'
+        p_message || ' (score=' || nvl(to_char(p_score), 'NULL') || ')'
       );
-      RETURN;
-    END IF;
+      return;
+    end if;
 
     v_rounded := reg_util_pkg.round_score(p_score);
     v_grade   := reg_util_pkg.letter_grade(v_rounded);
 
-    UPDATE enrollments
-       SET score = v_rounded
-     WHERE enrollment_id = p_enrollment_id;
+    update enrollments
+       set score = v_rounded
+     where enrollment_id = p_enrollment_id;
 
-    p_message := 'Score saved: ' || TO_CHAR(v_rounded, 'FM990.0') || ' (' || v_grade || ')';
+    p_message := 'Score saved: ' || to_char(v_rounded, 'FM990.0') || ' (' || v_grade || ')';
     g_scores_saved_cnt := g_scores_saved_cnt + 1;
 
     log_action(
@@ -265,85 +265,93 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
       v_course_id,
       p_message
     );
-  END record_score;
+  end record_score;
 
-  PROCEDURE recalculate_gpa(
-    p_student_id IN NUMBER,
-    p_old_gpa    OUT NUMBER,
-    p_new_gpa    OUT NUMBER
-  ) IS
-    v_avg_score NUMBER;
-  BEGIN
-    SELECT NVL(gpa, 0)
-      INTO p_old_gpa
-      FROM students
-     WHERE student_id = p_student_id;
+  procedure recalculate_gpa(
+    p_student_id in number,
+    p_old_gpa    out number,
+    p_new_gpa    out number
+  ) is
+    v_avg_score number;
+  begin
+    select nvl(gpa, 0)
+      into p_old_gpa
+      from students
+     where student_id = p_student_id;
 
-    SELECT AVG(score)
-      INTO v_avg_score
-      FROM enrollments
-     WHERE student_id = p_student_id
-       AND score IS NOT NULL;
+    select avg(score)
+      into v_avg_score
+      from enrollments
+     where student_id = p_student_id
+       and score is not null;
 
-    IF v_avg_score IS NULL THEN
+    if v_avg_score is null then
       p_new_gpa := p_old_gpa;
-    ELSE
-      p_new_gpa := LEAST(
-        ROUND(v_avg_score / reg_constants_pkg.c_gpa_divisor, 2),
+    else
+      p_new_gpa := least(
+        round(v_avg_score / reg_constants_pkg.c_gpa_divisor, 2),
         reg_constants_pkg.c_gpa_max
       );
-    END IF;
+    end if;
 
-    UPDATE students
-       SET gpa = p_new_gpa
-     WHERE student_id = p_student_id;
+    update students
+       set gpa = p_new_gpa
+     where student_id = p_student_id;
 
     g_gpa_updated_cnt := g_gpa_updated_cnt + 1;
 
     log_action(
       reg_constants_pkg.c_action_gpa_update,
       p_student_id,
-      NULL,
-      'GPA ' || TO_CHAR(p_old_gpa, 'FM90.00') || ' -> ' || TO_CHAR(p_new_gpa, 'FM90.00')
+      null,
+      'GPA ' || to_char(p_old_gpa, 'FM90.00') || ' -> ' || to_char(p_new_gpa, 'FM90.00')
     );
-  END recalculate_gpa;
+  end recalculate_gpa;
 
-  PROCEDURE print_session_summary IS
-  BEGIN
-    DBMS_OUTPUT.PUT_LINE('Session started: ' || TO_CHAR(g_started_at, 'YYYY-MM-DD HH24:MI:SS'));
-    DBMS_OUTPUT.PUT_LINE(
+  procedure print_session_summary is
+  begin
+    dbms_output.put_line('Session started: ' || to_char(g_started_at, 'YYYY-MM-DD HH24:MI:SS'));
+    dbms_output.put_line(
       'Enrolled ' || g_enrolled_cnt ||
       ', Rejected ' || g_rejected_cnt ||
       ', Scores saved ' || g_scores_saved_cnt ||
       ', Scores rejected ' || g_scores_rej_cnt ||
       ', GPA updates ' || g_gpa_updated_cnt
     );
-  END print_session_summary;
+  end print_session_summary;
 
-  PROCEDURE reset_session IS
-  BEGIN
+  procedure reset_session is
+  begin
     g_enrolled_cnt     := 0;
     g_rejected_cnt     := 0;
     g_scores_saved_cnt := 0;
     g_scores_rej_cnt   := 0;
     g_gpa_updated_cnt  := 0;
-  END reset_session;
+  end reset_session;
 
-BEGIN
-  g_started_at := SYSTIMESTAMP;
+begin
+  g_started_at := systimestamp;
 
-  BEGIN
-    SELECT semester
-      INTO g_semester
-      FROM courses
-     WHERE semester IS NOT NULL
-       AND ROWNUM = 1;
-  EXCEPTION
-    WHEN NO_DATA_FOUND THEN
+  begin
+    select semester
+      into g_semester
+      from courses
+     where semester is not null
+       and rownum = 1;
+  exception
+    when no_data_found then
       g_semester := 'Current';
-  END;
+  end;
 
-  DBMS_OUTPUT.PUT_LINE('registrar_pkg loaded for ' || g_semester);
-END registrar_pkg;
+  dbms_output.put_line('registrar_pkg loaded for ' || g_semester);
+end registrar_pkg;
 /
+
+
+-- SET SERVEROUTPUT ON;
+
+-- BEGIN
+--   registrar_pkg.print_session_summary;
+-- END;
+-- /
 
