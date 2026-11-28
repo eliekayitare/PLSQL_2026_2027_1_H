@@ -4,14 +4,11 @@
 -- AUTHOR: Mugisha Adore Christian | ID: 28859
 -- =====================================================================
 
--- ===========================================
--- TRIGGER : trg_students_validate
+
 -- Table   : STUDENTS
 -- Timing : BEFORE | Level: ROW
 -- Events : INSERT OR UPDATE
 -- Rules   : R1
--- Author : Mugisha Adore Christian | ID: 28859
--- ===========================================
 create or replace trigger trg_students_validate
 before insert or update on students
 for each row
@@ -57,14 +54,11 @@ begin
 end;
 /
 
--- ===========================================
--- TRIGGER : trg_enrollments_before_insert
+
 -- Table   : ENROLLMENTS
 -- Timing : BEFORE | Level: ROW
 -- Events : INSERT
 -- Rules   : R2, R3, R11
--- Author : Mugisha Adore Christian | ID: 28859
--- ===========================================
 create or replace trigger trg_enrollments_before_insert
 before insert on enrollments
 for each row
@@ -122,14 +116,11 @@ begin
 end;
 /
 
--- =====================================================================
--- TRIGGER: trg_enrollments_score
+
 -- Table  : ENROLLMENTS
 -- Timing : BEFORE  Level: ROW
 -- Events : INSERT OR UPDATE OF score, grade
 -- Rules  : R5, R6
--- Author : Mugisha Adore Christian | ID: 28859
--- =====================================================================
 create or replace trigger trg_enrollments_score
 before insert or update of score, grade on enrollments
 for each row
@@ -160,14 +151,11 @@ begin
 end;
 /
 
--- =====================================================================
--- TRIGGER: trg_courses_protect
+
 -- Table  : COURSES
 -- Timing : BEFORE  Level: ROW
 -- Events : DELETE OR UPDATE OF max_students
 -- Rules  : R9
--- Author : Mugisha Adore Christian | ID: 28859
--- =====================================================================
 create or replace trigger trg_courses_protect
 before delete or update of max_students on courses
 for each row

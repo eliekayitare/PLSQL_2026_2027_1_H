@@ -4,11 +4,10 @@
 -- author: mugisha adore christian | id: 28859
 -- =====================================================================
 
-
--- table  : enrollments
--- timing : after  level: row
--- events : insert or update or delete
--- rules  : r7
+-- Table   : ENROLLMENTS
+-- Timing : AFTER | Level: ROW
+-- Events : INSERT OR UPDATE OR DELETE
+-- Rules   : R7
 create or replace trigger trg_enrollments_audit
 after insert or update or delete on enrollments
 for each row
@@ -53,10 +52,10 @@ end;
 /
 
 
--- table  : students
--- timing : after  level: row (with when)
--- events : update of status
--- rules  : r8
+-- Table   : STUDENTS
+-- Timing : AFTER | Level: ROW
+-- Events : UPDATE OF status
+-- Rules   : R8
 create or replace trigger trg_students_status_cascade
 after update of status on students
 for each row
@@ -75,10 +74,10 @@ end;
 /
 
 
--- table  : enrollments
--- timing : after  level: statement
--- events : insert or update of status
--- rules  : r4
+-- Table   : ENROLLMENTS
+-- Timing : AFTER | Level: STATEMENT
+-- Events : INSERT OR UPDATE OF status
+-- Rules   : R4
 create or replace trigger trg_enrollments_capacity
 after insert or update of status on enrollments
 declare
@@ -86,15 +85,20 @@ declare
   v_active_cnt  number;
   v_max_seats   courses.max_students%type;
 begin
-  select c.course_code, count(e.enrollment_id), c.max_students
+  select course_code, active_cnt, max_students
     into v_course_code, v_active_cnt, v_max_seats
-    from courses c
-    join enrollments e
-      on e.course_id = c.course_id
-     and e.status = reg_constants_pkg.c_status_active
-   group by c.course_id, c.course_code, c.max_students
-  having count(e.enrollment_id) > c.max_students
-     and rownum = 1;
+    from (
+      select c.course_code,
+             count(e.enrollment_id) as active_cnt,
+             c.max_students
+        from courses c
+        join enrollments e
+          on e.course_id = c.course_id
+         and e.status = reg_constants_pkg.c_status_active
+       group by c.course_id, c.course_code, c.max_students
+      having count(e.enrollment_id) > c.max_students
+    )
+   where rownum = 1;
 
   trg_support_pkg.raise_error(
     trg_support_pkg.c_err_course_full,
@@ -107,10 +111,10 @@ end;
 /
 
 
--- table  : enrollments
--- timing : before  level: statement
--- events : insert or update or delete
--- rules  : r10
+-- Table   : ENROLLMENTS
+-- Timing : BEFORE | Level: STATEMENT
+-- Events : INSERT OR UPDATE OR DELETE
+-- Rules   : R10
 create or replace trigger trg_enrollments_maintenance
 before insert or update or delete on enrollments
 begin
