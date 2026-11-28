@@ -101,6 +101,17 @@ begin
 
   dbms_output.put_line('round_score(87.3) = ' || reg_util_pkg.round_score(87.3));
   dbms_output.put_line('letter_grade(87.5) = ' || reg_util_pkg.letter_grade(87.5));
+
+  trg_support_pkg.set_maintenance_mode(true);
+  dbms_output.put_line(
+    'maintenance_mode(on) = ' ||
+    case when trg_support_pkg.is_maintenance_mode then 'TRUE' else 'FALSE' end
+  );
+  trg_support_pkg.set_maintenance_mode(false);
+  dbms_output.put_line(
+    'maintenance_mode(off) = ' ||
+    case when trg_support_pkg.is_maintenance_mode then 'TRUE' else 'FALSE' end
+  );
 end;
 /
 
