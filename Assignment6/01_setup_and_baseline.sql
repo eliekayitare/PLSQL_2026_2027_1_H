@@ -85,16 +85,16 @@ select c.course_id,
 having count(e.enrollment_id) > c.max_students
  order by c.course_id;
 
--- 0.2 SQL Baseline 3: Formatting check (email not lower case or names not INITCAP?)
+-- 0.2 SQL Baseline 3: Formatting check (trimmed/proper names or lowercase email)
 prompt === BASELINE 3: STUDENT FORMATTING CHECK ===
 select student_id,
        first_name,
        last_name,
        email
   from students
- where email <> lower(email)
-    or first_name <> initcap(first_name)
-    or last_name <> initcap(last_name)
+ where email <> lower(trim(email))
+    or first_name <> initcap(trim(first_name))
+    or last_name <> initcap(trim(last_name))
  order by student_id;
 
 
