@@ -4,11 +4,14 @@
 -- AUTHOR: Mugisha Adore Christian | ID: 28859
 -- =====================================================================
 
-
--- Table  : STUDENTS
--- Timing : BEFORE  Level: ROW
+-- ===========================================
+-- TRIGGER : trg_students_validate
+-- Table   : STUDENTS
+-- Timing : BEFORE | Level: ROW
 -- Events : INSERT OR UPDATE
--- Rules  : R1
+-- Rules   : R1
+-- Author : Mugisha Adore Christian | ID: 28859
+-- ===========================================
 create or replace trigger trg_students_validate
 before insert or update on students
 for each row
@@ -54,11 +57,14 @@ begin
 end;
 /
 
-
--- Table  : ENROLLMENTS
--- Timing : BEFORE  Level: ROW
+-- ===========================================
+-- TRIGGER : trg_enrollments_before_insert
+-- Table   : ENROLLMENTS
+-- Timing : BEFORE | Level: ROW
 -- Events : INSERT
--- Rules  : R2, R3, R11
+-- Rules   : R2, R3, R11
+-- Author : Mugisha Adore Christian | ID: 28859
+-- ===========================================
 create or replace trigger trg_enrollments_before_insert
 before insert on enrollments
 for each row
@@ -101,7 +107,7 @@ begin
       from courses
      where course_id = :new.course_id;
 
-    if v_course_code like '___5%' and v_student_gpa < reg_constants_pkg.c_gpa_min_500 then
+    if v_course_code like '%5__' and v_student_gpa < reg_constants_pkg.c_gpa_min_500 then
       trg_support_pkg.raise_error(
         trg_support_pkg.c_err_gpa_too_low,
         v_course_code || ' requires GPA >= ' ||
