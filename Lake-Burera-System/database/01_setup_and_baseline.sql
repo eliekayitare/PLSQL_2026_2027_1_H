@@ -43,6 +43,7 @@ CREATE TABLE APP_USERS (
     username VARCHAR2(50) NOT NULL,
     email VARCHAR2(150) NOT NULL,
     password_hash VARCHAR2(255) NOT NULL,
+    password_salt VARCHAR2(32),
     role_id NUMBER NOT NULL,
     account_status VARCHAR2(10) DEFAULT 'ACTIVE' NOT NULL,
     created_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
@@ -68,7 +69,7 @@ SELECT
     'admin@burera.local',
     'TEMPORARY_HASH_TO_REPLACE',
     role_id,
-    'ACTIVE'
+    'INACTIVE'
 FROM APP_ROLES
 WHERE role_name = 'ADMIN';
 
@@ -120,6 +121,7 @@ CREATE TABLE DATA_SOURCES (
 
     CONSTRAINT pk_data_sources PRIMARY KEY (source_id),
     CONSTRAINT uq_data_sources_code UNIQUE (source_code),
+    CONSTRAINT uq_data_sources_type UNIQUE (source_type),
     CONSTRAINT ck_data_sources_type
         CHECK (source_type IN ('HISTORICAL', 'OBSERVERS', 'TELEMETRY')),
     CONSTRAINT ck_data_sources_dates
@@ -158,15 +160,3 @@ VALUES (
 
 COMMIT;
 
-
-
-SELECT
-    batch_id,
-    COUNT(*) AS invalid_timestamps
-FROM STAGING_WATER_LEVELS
-WHERE VALIDATE_CONVERSION(
-    observed_at_raw AS TIMESTAMP WITH TIME ZONE,
-    'YYYY-MM-DD"T"HH24:MI:SS.FF7TZH:TZM'
-) = 0
-GROUP BY batch_id
-ORDER BY batch_id;

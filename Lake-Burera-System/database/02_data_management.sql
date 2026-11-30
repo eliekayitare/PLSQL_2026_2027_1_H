@@ -1,7 +1,7 @@
 -- ============================================================
 -- File: 02_data_management.sql
 -- Purpose:
---     Manages data imports, observations, and rejected records.
+--    create tables Manages data imports, observations, and rejected records.
 -- Author: Mugisha Adore Christian Student ID: 28859
 -- ============================================================
 
@@ -112,5 +112,8 @@ CREATE TABLE IMPORT_REPORTS (
         missing_value_records <= rejected_records
     )
 );
+
+
+
 
 

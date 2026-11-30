@@ -1,6 +1,6 @@
 -- =====================================================
 -- File: 03_analytics_and_monitoring.sql
--- Purpose: Forecasting, risk alerts and audit history
+-- Purpose: create tables Forecasting, risk alerts and audit history
 -- Author: Mugisha Adore Christian Student ID: 28859
 -- =====================================================
 
@@ -18,6 +18,23 @@ CREATE TABLE FORECAST_METHODS (
     CONSTRAINT ck_forecast_method_active
         CHECK (is_active IN ('Y', 'N'))
 );
+
+MERGE INTO FORECAST_METHODS target
+USING (
+    SELECT 'SEASONAL_AVERAGE' AS method_code,
+           'Seasonal monthly average' AS method_name,
+           'Uses the average of prior monthly readings from the same calendar month.' AS description
+    FROM dual
+    UNION ALL
+    SELECT 'LINEAR_TREND',
+           'Linear trend regression',
+           'Fits a least-squares line to historical monthly average readings.'
+    FROM dual
+) source
+ON (target.method_code = source.method_code)
+WHEN NOT MATCHED THEN
+    INSERT (method_code, method_name, description, is_active)
+    VALUES (source.method_code, source.method_name, source.description, 'Y');
 
 
 -- 2. FORECAST RUNS
@@ -69,9 +86,9 @@ CREATE TABLE FORECASTS (
     forecast_id NUMBER GENERATED ALWAYS AS IDENTITY,
     run_id NUMBER NOT NULL,
     target_at TIMESTAMP NOT NULL,
-    predicted_level_m NUMBER(12,4) NOT NULL,
-    lower_bound_m NUMBER(12,4),
-    upper_bound_m NUMBER(12,4),
+    predicted_level_m NUMBER(16,8) NOT NULL,
+    lower_bound_m NUMBER(16,8),
+    upper_bound_m NUMBER(16,8),
     confidence_level NUMBER(5,2),
     created_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
 
@@ -98,7 +115,37 @@ CREATE TABLE FORECASTS (
 );
 
 
--- 4. RISK ALERTS
+-- 4. WATER-LEVEL ALERT THRESHOLDS
+CREATE TABLE WATER_LEVEL_THRESHOLDS (
+    threshold_id NUMBER GENERATED ALWAYS AS IDENTITY,
+    station_id NUMBER NOT NULL,
+    source_batch_id NUMBER,
+    low_critical_m NUMBER(12,4) NOT NULL,
+    low_warning_m NUMBER(12,4) NOT NULL,
+    high_warning_m NUMBER(12,4) NOT NULL,
+    high_critical_m NUMBER(12,4) NOT NULL,
+    is_active CHAR(1) DEFAULT 'Y' NOT NULL,
+    configured_by_user_id NUMBER,
+    configured_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
+
+    CONSTRAINT pk_water_level_thresholds PRIMARY KEY (threshold_id),
+    CONSTRAINT uq_water_threshold_station UNIQUE (station_id),
+    CONSTRAINT fk_threshold_station
+        FOREIGN KEY (station_id) REFERENCES STATIONS(station_id),
+    CONSTRAINT fk_threshold_batch
+        FOREIGN KEY (source_batch_id) REFERENCES IMPORT_BATCHES(batch_id),
+    CONSTRAINT fk_threshold_user
+        FOREIGN KEY (configured_by_user_id) REFERENCES APP_USERS(user_id),
+    CONSTRAINT ck_threshold_active CHECK (is_active IN ('Y', 'N')),
+    CONSTRAINT ck_threshold_order CHECK (
+        low_critical_m < low_warning_m
+        AND low_warning_m < high_warning_m
+        AND high_warning_m < high_critical_m
+    )
+);
+
+
+-- 5. RISK ALERTS
 CREATE TABLE RISK_ALERTS (
     alert_id NUMBER GENERATED ALWAYS AS IDENTITY,
     station_id NUMBER NOT NULL,
@@ -129,6 +176,9 @@ CREATE TABLE RISK_ALERTS (
         FOREIGN KEY (resolved_by_user_id)
         REFERENCES APP_USERS(user_id),
 
+    CONSTRAINT uq_alert_reading UNIQUE (reading_id),
+    CONSTRAINT uq_alert_forecast UNIQUE (forecast_id),
+
     CONSTRAINT ck_alert_severity
         CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
 
@@ -136,7 +186,10 @@ CREATE TABLE RISK_ALERTS (
         CHECK (alert_status IN ('OPEN', 'ACKNOWLEDGED', 'RESOLVED')),
 
     CONSTRAINT ck_alert_reference
-        CHECK (reading_id IS NOT NULL OR forecast_id IS NOT NULL),
+        CHECK (
+            (reading_id IS NOT NULL AND forecast_id IS NULL)
+            OR (reading_id IS NULL AND forecast_id IS NOT NULL)
+        ),
 
     CONSTRAINT ck_alert_resolution
         CHECK (
@@ -147,7 +200,7 @@ CREATE TABLE RISK_ALERTS (
 );
 
 
--- 5. AUDIT LOG
+-- 6. AUDIT LOG
 CREATE TABLE AUDIT_LOG (
     audit_id NUMBER GENERATED ALWAYS AS IDENTITY,
     user_id NUMBER,
@@ -170,5 +223,23 @@ CREATE TABLE AUDIT_LOG (
             'LOGOUT', 'IMPORT', 'FORECAST', 'OTHER'
         ))
 );
+
+CREATE INDEX ix_import_batches_source_file_status
+    ON IMPORT_BATCHES (source_id, file_name, batch_status);
+
+CREATE INDEX ix_rejected_records_time
+    ON REJECTED_RECORDS (rejected_at, batch_id);
+
+CREATE INDEX ix_risk_alerts_station_status_time
+    ON RISK_ALERTS (station_id, alert_status, created_at);
+
+CREATE UNIQUE INDEX uq_active_risk_alert_station_type
+    ON RISK_ALERTS (
+        CASE WHEN alert_status IN ('OPEN', 'ACKNOWLEDGED') THEN station_id END,
+        CASE WHEN alert_status IN ('OPEN', 'ACKNOWLEDGED') THEN alert_type END
+    );
+
+CREATE INDEX ix_audit_log_performed_at
+    ON AUDIT_LOG (performed_at);
 
 
