@@ -211,6 +211,24 @@ still runs from top to bottom without an error.
 
 ---
 
+### Baseline verification
+
+The end of script 05 compares the packages against the Phase 0 baseline
+mechanically instead of by eye:
+
+* **V1** - the Computer Science grade distribution worked out twice, once with
+  the Phase 0 `CASE` boundaries and once with `reg_util_pkg.letter_grade`, side
+  by side with a `SAME` / `DIFF` verdict per course (this is what Phase 4.3
+  asks for).
+* **V2** - Phase 0 tuition arithmetic against `report_pkg.tuition_for_student`,
+  over every student in the table, not only 1001-1010.
+* **V3** - raw seat arithmetic against both `seats_left` overloads, over every
+  course.
+
+V1 must read `SAME` on every row; V2 and V3 must read `ALL AGREE`.
+
+---
+
 ## 11. Rule coverage
 
 | Rule | Where it is enforced |

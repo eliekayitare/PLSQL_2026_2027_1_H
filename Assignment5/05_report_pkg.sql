@@ -362,3 +362,108 @@ BEGIN
    report_pkg.course_report;
 END;
 /
+
+PROMPT
+PROMPT ============================================================
+PROMPT VERIFICATION AGAINST THE PHASE 0 BASELINE
+PROMPT ------------------------------------------------------------
+PROMPT Phase 0 worked the rules out in plain SQL. The packages work
+PROMPT them out in PL/SQL. These three queries compare the two
+PROMPT mechanically, so the agreement is proved and not eyeballed.
+PROMPT ============================================================
+
+PROMPT
+PROMPT ---- V1. grade distribution: Phase 0 CASE vs letter_grade ----
+PROMPT      (required by 4.3: the Computer Science figures must agree)
+
+COLUMN course_code FORMAT A10
+COLUMN verdict     FORMAT A8
+
+WITH baseline AS (
+   -- exactly the Phase 0 query: boundaries written out in CASE
+   SELECT c.course_code,
+          COUNT(CASE WHEN e.score >= 90                  THEN 1 END) AS a_cnt,
+          COUNT(CASE WHEN e.score >= 80 AND e.score < 90 THEN 1 END) AS b_cnt,
+          COUNT(CASE WHEN e.score >= 70 AND e.score < 80 THEN 1 END) AS c_cnt,
+          COUNT(CASE WHEN e.score >= 60 AND e.score < 70 THEN 1 END) AS d_cnt,
+          COUNT(CASE WHEN e.score <  60                  THEN 1 END) AS f_cnt,
+          COUNT(CASE WHEN e.enrollment_id IS NOT NULL
+                      AND e.score IS NULL                THEN 1 END) AS ungraded
+     FROM courses c
+          LEFT JOIN enrollments e ON e.course_id = c.course_id
+    WHERE c.department = 'Computer Science'
+    GROUP BY c.course_code
+), via_package AS (
+   -- the same counts, but R6 applied by reg_util_pkg.letter_grade
+   SELECT c.course_code,
+          COUNT(CASE WHEN reg_util_pkg.letter_grade(e.score) = 'A' THEN 1 END) AS a_cnt,
+          COUNT(CASE WHEN reg_util_pkg.letter_grade(e.score) = 'B' THEN 1 END) AS b_cnt,
+          COUNT(CASE WHEN reg_util_pkg.letter_grade(e.score) = 'C' THEN 1 END) AS c_cnt,
+          COUNT(CASE WHEN reg_util_pkg.letter_grade(e.score) = 'D' THEN 1 END) AS d_cnt,
+          COUNT(CASE WHEN reg_util_pkg.letter_grade(e.score) = 'F' THEN 1 END) AS f_cnt,
+          COUNT(CASE WHEN e.enrollment_id IS NOT NULL
+                      AND reg_util_pkg.letter_grade(e.score) IS NULL
+                                                               THEN 1 END) AS ungraded
+     FROM courses c
+          LEFT JOIN enrollments e ON e.course_id = c.course_id
+    WHERE c.department = 'Computer Science'
+    GROUP BY c.course_code
+)
+SELECT b.course_code,
+       b.a_cnt || '/' || p.a_cnt AS a_sql_pkg,
+       b.b_cnt || '/' || p.b_cnt AS b_sql_pkg,
+       b.c_cnt || '/' || p.c_cnt AS c_sql_pkg,
+       b.d_cnt || '/' || p.d_cnt AS d_sql_pkg,
+       b.f_cnt || '/' || p.f_cnt AS f_sql_pkg,
+       b.ungraded || '/' || p.ungraded AS ungraded_sql_pkg,
+       CASE WHEN b.a_cnt = p.a_cnt AND b.b_cnt = p.b_cnt
+             AND b.c_cnt = p.c_cnt AND b.d_cnt = p.d_cnt
+             AND b.f_cnt = p.f_cnt AND b.ungraded = p.ungraded
+            THEN 'SAME' ELSE 'DIFF' END AS verdict
+  FROM baseline b
+       JOIN via_package p ON p.course_code = b.course_code
+ ORDER BY b.course_code;
+
+PROMPT
+PROMPT ---- V2. tuition: Phase 0 arithmetic vs tuition_for_student ----
+PROMPT      checked over EVERY student, not only 1001-1010
+
+SELECT COUNT(*)                                   AS students_checked,
+       SUM(CASE WHEN sql_tuition = pkg_tuition
+                THEN 0 ELSE 1 END)                AS mismatches,
+       CASE WHEN SUM(CASE WHEN sql_tuition = pkg_tuition
+                          THEN 0 ELSE 1 END) = 0
+            THEN 'ALL AGREE' ELSE 'MISMATCH FOUND' END AS verdict
+  FROM (SELECT s.student_id,
+               NVL(SUM(c.credits), 0) * 150000            AS sql_tuition,
+               report_pkg.tuition_for_student(s.student_id) AS pkg_tuition
+          FROM students s
+               LEFT JOIN enrollments e
+                      ON e.student_id = s.student_id
+                     AND e.status     = 'Active'
+               LEFT JOIN courses c
+                      ON c.course_id  = e.course_id
+         GROUP BY s.student_id);
+
+PROMPT
+PROMPT ---- V3. seats_left: raw SQL vs both overloads ----
+
+SELECT COUNT(*)                            AS courses_checked,
+       SUM(CASE WHEN sql_seats = by_id AND sql_seats = by_code
+                THEN 0 ELSE 1 END)         AS mismatches,
+       CASE WHEN SUM(CASE WHEN sql_seats = by_id AND sql_seats = by_code
+                          THEN 0 ELSE 1 END) = 0
+            THEN 'ALL AGREE' ELSE 'MISMATCH FOUND' END AS verdict
+  FROM (SELECT c.course_id,
+               c.max_students
+                 - (SELECT COUNT(*)
+                      FROM enrollments e
+                     WHERE e.course_id = c.course_id
+                       AND e.status    = 'Active')        AS sql_seats,
+               reg_util_pkg.seats_left(c.course_id)       AS by_id,
+               reg_util_pkg.seats_left(c.course_code)     AS by_code
+          FROM courses c);
+
+PROMPT
+PROMPT V1 must read SAME on every row, V2 and V3 must read ALL AGREE.
+PROMPT Any other result means a package has drifted from the rules.
