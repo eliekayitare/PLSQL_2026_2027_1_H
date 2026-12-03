@@ -35,17 +35,17 @@ PROMPT ============================================================
 
 UPDATE students
    SET status = 'Suspended'
- WHERE student_id = 1060;
+ WHERE student_id = 1049;
 
 UPDATE courses
-   SET max_students = 1
- WHERE course_id = 175;
+   SET max_students = 3
+ WHERE course_id = 115;
 
--- the tests assume course 175 is ENG101; this shows whether it is
+-- the tests assume course 115 is ENG101; this shows whether it is
 SELECT course_id, course_code, max_students,
        reg_util_pkg.seats_left(course_id) AS seats_left
   FROM courses
- WHERE course_id IN (161, 175)
+ WHERE course_id IN (103, 115)
     OR UPPER(course_code) IN ('CS202', 'ENG101', 'CS101', 'CS501');
 
 PROMPT
@@ -62,8 +62,8 @@ DECLARE
    l_seats_cd  NUMBER;
    l_score_before enrollments.score%TYPE;
    l_score_after  enrollments.score%TYPE;
-   l_t1022     NUMBER;
-   l_t1025     NUMBER;
+   l_t1001     NUMBER;
+   l_t1010     NUMBER;
 
    -- small helper so every test is reported the same way
    PROCEDURE show(p_test     IN VARCHAR2,
@@ -80,36 +80,36 @@ BEGIN
    ---------------------------------------------------------------
    -- P1  a clean enrollment by course id
    ---------------------------------------------------------------
-   registrar_pkg.enroll_student(1025, 161, l_msg);
-   show('P1', 'enroll_student(1025, 161, ...)',
+   registrar_pkg.enroll_student(1010, 103, l_msg);
+   show('P1', 'enroll_student(1010, 103, ...)',
         'Enrolled', l_msg);
 
    ---------------------------------------------------------------
    -- P2  R2 - the student already has that course
    ---------------------------------------------------------------
-   registrar_pkg.enroll_student(1022, 'CS101', l_msg);
-   show('P2', 'enroll_student(1022, ''CS101'', ...)',
+   registrar_pkg.enroll_student(1001, 'CS101', l_msg);
+   show('P2', 'enroll_student(1001, ''CS101'', ...)',
         'Rejected: ALREADY ENROLLED', l_msg);
 
    ---------------------------------------------------------------
    -- P3  R4 - 500-level course, GPA below 3.0
    ---------------------------------------------------------------
-   registrar_pkg.enroll_student(1036, 'CS501', l_msg);
-   show('P3', 'enroll_student(1036, ''CS501'', ...)',
+   registrar_pkg.enroll_student(1016, 'CS501', l_msg);
+   show('P3', 'enroll_student(1016, ''CS501'', ...)',
         'Rejected: GPA TOO LOW', l_msg);
 
    ---------------------------------------------------------------
    -- P4  R1 - the student is Suspended
    ---------------------------------------------------------------
-   registrar_pkg.enroll_student(1060, 164, l_msg);
-   show('P4', 'enroll_student(1060, 164, ...)',
+   registrar_pkg.enroll_student(1049, 104, l_msg);
+   show('P4', 'enroll_student(1049, 104, ...)',
         'Rejected: STUDENT NOT ACTIVE', l_msg);
 
    ---------------------------------------------------------------
    -- P5  R3 - capacity reached (max_students set to 3 above)
    ---------------------------------------------------------------
-   registrar_pkg.enroll_student(1030, 'ENG101', l_msg);
-   show('P5', 'enroll_student(1030, ''ENG101'', ...)',
+   registrar_pkg.enroll_student(1020, 'ENG101', l_msg);
+   show('P5', 'enroll_student(1020, ''ENG101'', ...)',
         'Rejected: COURSE FULL', l_msg);
 
    ---------------------------------------------------------------
@@ -122,10 +122,10 @@ BEGIN
    ---------------------------------------------------------------
    -- P7  both overloads of seats_left agree
    ---------------------------------------------------------------
-   l_seats_id := reg_util_pkg.seats_left(163);
+   l_seats_id := reg_util_pkg.seats_left(103);
    l_seats_cd := reg_util_pkg.seats_left('CS202');
-   show('P7', 'seats_left(163) / seats_left(''CS202'')',
-        'both return 16',
+   show('P7', 'seats_left(103) / seats_left(''CS202'')',
+        'both return 14',
         'by id = ' || l_seats_id || ', by code = ' || l_seats_cd
         || CASE WHEN l_seats_id = l_seats_cd
                 THEN '  (they agree)' ELSE '  (THEY DIFFER)' END);
@@ -136,8 +136,8 @@ BEGIN
    SELECT enrollment_id
      INTO l_p1_enr
      FROM enrollments
-    WHERE student_id = 1025
-      AND course_id  = 161;
+    WHERE student_id = 1010
+      AND course_id  = 103;
 
    registrar_pkg.record_score(l_p1_enr, 87.3, l_msg);
    show('P8', 'record_score(' || l_p1_enr || ' = P1 enrollment, 87.3, ...)',
@@ -172,21 +172,21 @@ BEGIN
    ---------------------------------------------------------------
    -- P10 R7 - GPA recalculated after the new score
    ---------------------------------------------------------------
-   registrar_pkg.recalculate_gpa(1025, l_old_gpa, l_new_gpa);
-   show('P10', 'recalculate_gpa(1025, ...)',
-        '3.90 -> 3.41',
+   registrar_pkg.recalculate_gpa(1010, l_old_gpa, l_new_gpa);
+   show('P10', 'recalculate_gpa(1010, ...)',
+        '2.80 -> 3.05',
         NVL(TO_CHAR(l_old_gpa, 'FM90.00'), 'NULL') || ' -> '
         || NVL(TO_CHAR(l_new_gpa, 'FM90.00'), 'NULL'));
 
    ---------------------------------------------------------------
    -- P11 R10 - tuition from report_pkg
    ---------------------------------------------------------------
-   l_t1022 := report_pkg.tuition_for_student(1022);
-   l_t1025 := report_pkg.tuition_for_student(1025);
-   show('P11', 'tuition_for_student(1022) / (1025)',
-        'RWF 1,950,000 and RWF 1,350,000',
-        reg_util_pkg.format_rwf(l_t1022) || ' and '
-        || reg_util_pkg.format_rwf(l_t1025));
+   l_t1001 := report_pkg.tuition_for_student(1001);
+   l_t1010 := report_pkg.tuition_for_student(1010);
+   show('P11', 'tuition_for_student(1001) / (1010)',
+        'RWF 2,100,000 and RWF 1,500,000',
+        reg_util_pkg.format_rwf(l_t1001) || ' and '
+        || reg_util_pkg.format_rwf(l_t1010));
 
    ---------------------------------------------------------------
    -- P12 the session counters
@@ -254,7 +254,7 @@ PROMPT ============================================================
 -- DECLARE
 --    l_verdict VARCHAR2(30);
 -- BEGIN
---    l_verdict := registrar_pkg.can_enroll(1025, 161);
+--    l_verdict := registrar_pkg.can_enroll(1010, 103);
 --    DBMS_OUTPUT.PUT_LINE(l_verdict);
 -- END;
 -- /
@@ -281,15 +281,15 @@ SELECT COUNT(*) AS test_log_rows_left,
 PROMPT ---- the P1 enrollment is gone ----
 SELECT COUNT(*) AS p1_rows_left
   FROM enrollments
- WHERE student_id = 1025
-   AND course_id  = 161;
+ WHERE student_id = 1010
+   AND course_id  = 103;
 
 PROMPT ---- the prepared conditions were rolled back too ----
-SELECT student_id, status FROM students WHERE student_id = 1060;
-SELECT course_id, course_code, max_students FROM courses WHERE course_id = 175;
+SELECT student_id, status FROM students WHERE student_id = 1049;
+SELECT course_id, course_code, max_students FROM courses WHERE course_id = 115;
 
-PROMPT ---- student 1025's GPA is the original value again ----
-SELECT student_id, gpa FROM students WHERE student_id = 1025;
+PROMPT ---- student 1010's GPA is the original value again ----
+SELECT student_id, gpa FROM students WHERE student_id = 1010;
 
 PROMPT
 PROMPT Integration test finished. Nothing was committed.
