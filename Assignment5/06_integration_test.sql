@@ -264,31 +264,31 @@ PROMPT ============================================================
 PROMPT P15 - proof that the database is back where it started
 PROMPT ============================================================
 
-PROMPT ---- ENROLLMENTS must be back to 75 rows ----
+PROMPT ==== ENROLLMENTS must be back to 75 rows ====
 SELECT COUNT(*)                        AS enrollments_now,
        :b_enr_before                   AS enrollments_before,
        CASE WHEN COUNT(*) = :b_enr_before
             THEN 'RESTORED' ELSE 'NOT RESTORED' END AS verdict
   FROM enrollments;
 
-PROMPT ---- no REGISTRAR_LOG row from this test survived ----
+PROMPT ==== no REGISTRAR_LOG row from this test survived ====
 SELECT COUNT(*) AS test_log_rows_left,
        CASE WHEN COUNT(*) = 0
             THEN 'CLEAN' ELSE 'ROWS LEFT BEHIND' END AS verdict
   FROM registrar_log
  WHERE log_id > :b_log_before;
 
-PROMPT ---- the P1 enrollment is gone ----
+PROMPT ==== the P1 enrollment is gone ====
 SELECT COUNT(*) AS p1_rows_left
   FROM enrollments
  WHERE student_id = 1010
    AND course_id  = 103;
 
-PROMPT ---- the prepared conditions were rolled back too ----
+PROMPT ==== the prepared conditions were rolled back too ====
 SELECT student_id, status FROM students WHERE student_id = 1049;
 SELECT course_id, course_code, max_students FROM courses WHERE course_id = 115;
 
-PROMPT ---- student 1010's GPA is the original value again ----
+PROMPT ==== student 1010's GPA is the original value again ====
 SELECT student_id, gpa FROM students WHERE student_id = 1010;
 
 PROMPT

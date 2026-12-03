@@ -42,7 +42,7 @@ SELECT o.object_name,
  ORDER BY o.object_name, o.object_type;
 
 PROMPT
-PROMPT ---- any package that is not VALID (the list must be empty) ----
+PROMPT ==== any package that is not VALID (the list must be empty) ====
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_type IN ('PACKAGE', 'PACKAGE BODY')
@@ -55,19 +55,19 @@ PROMPT 2. DEPENDENCIES - who depends on reg_constants_pkg and
 PROMPT    reg_util_pkg
 PROMPT ============================================================
 
-PROMPT ---- dependents of REG_CONSTANTS_PKG ----
+PROMPT ==== dependents of REG_CONSTANTS_PKG ====
 SELECT name, type, referenced_name, referenced_type
   FROM user_dependencies
  WHERE referenced_name = 'REG_CONSTANTS_PKG'
  ORDER BY type, name;
 
-PROMPT ---- dependents of REG_UTIL_PKG ----
+PROMPT ==== dependents of REG_UTIL_PKG ====
 SELECT name, type, referenced_name, referenced_type
   FROM user_dependencies
  WHERE referenced_name = 'REG_UTIL_PKG'
  ORDER BY type, name;
 
-PROMPT ---- the whole dependency map of the module ----
+PROMPT ==== the whole dependency map of the module ====
 SELECT name, type, referenced_name, referenced_type
   FROM user_dependencies
  WHERE referenced_name IN ('REG_CONSTANTS_PKG', 'REG_UTIL_PKG',
@@ -80,7 +80,7 @@ PROMPT ============================================================
 PROMPT 3. RECOMPILE registrar_pkg's body and prove it stays VALID
 PROMPT ============================================================
 
-PROMPT ---- status before ----
+PROMPT ==== status before ====
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_name = 'REGISTRAR_PKG'
@@ -90,7 +90,7 @@ ALTER PACKAGE registrar_pkg COMPILE BODY;
 
 SHOW ERRORS PACKAGE BODY registrar_pkg
 
-PROMPT ---- status after ----
+PROMPT ==== status after ====
 SELECT object_name, object_type, status,
        TO_CHAR(last_ddl_time, 'DD-MON-YYYY HH24:MI:SS') AS recompiled_at
   FROM user_objects
@@ -98,7 +98,7 @@ SELECT object_name, object_type, status,
  ORDER BY object_type;
 
 PROMPT
-PROMPT ---- recompiling every package at once, for completeness ----
+PROMPT ==== recompiling every package at once, for completeness ====
 ALTER PACKAGE reg_constants_pkg COMPILE PACKAGE;
 ALTER PACKAGE reg_util_pkg      COMPILE PACKAGE;
 ALTER PACKAGE reg_util_pkg      COMPILE BODY;
@@ -119,14 +119,14 @@ PROMPT ============================================================
 PROMPT 4. RETIRE THE ASSIGNMENT 4 STANDALONE OBJECTS
 PROMPT ============================================================
 
-PROMPT ---- 4a. the standalone objects still in the schema ----
+PROMPT ==== 4a. the standalone objects still in the schema ====
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_type IN ('FUNCTION', 'PROCEDURE')
  ORDER BY object_type, object_name;
 
 PROMPT
-PROMPT ---- 4b. does anything still depend on them? ----
+PROMPT ==== 4b. does anything still depend on them? ====
 PROMPT      (an empty result means the packages are self-contained)
 SELECT d.referenced_name AS old_object,
        d.referenced_type AS old_type,
@@ -141,7 +141,7 @@ SELECT d.referenced_name AS old_object,
  ORDER BY d.referenced_name, d.name;
 
 PROMPT
-PROMPT ---- 4c. drop every standalone routine nothing depends on ----
+PROMPT ==== 4c. drop every standalone routine nothing depends on ====
 PROMPT      CAUTION: this loop retires EVERY standalone FUNCTION and
 PROMPT      PROCEDURE listed in 4a. Check that list first - if your
 PROMPT      schema holds standalone code from another course, name the
@@ -189,14 +189,14 @@ END;
 /
 
 PROMPT
-PROMPT ---- 4d. USER_OBJECTS again: only packages should remain ----
+PROMPT ==== 4d. USER_OBJECTS again: only packages should remain ====
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_type IN ('FUNCTION', 'PROCEDURE', 'PACKAGE', 'PACKAGE BODY')
  ORDER BY object_type, object_name;
 
 PROMPT
-PROMPT ---- 4e. the packages are still VALID after the drops ----
+PROMPT ==== 4e. the packages are still VALID after the drops ====
 SELECT COUNT(*) AS invalid_objects
   FROM user_objects
  WHERE object_type IN ('PACKAGE', 'PACKAGE BODY')

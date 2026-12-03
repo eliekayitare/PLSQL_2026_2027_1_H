@@ -366,14 +366,14 @@ END;
 PROMPT
 PROMPT ============================================================
 PROMPT VERIFICATION AGAINST THE PHASE 0 BASELINE
-PROMPT ------------------------------------------------------------
+PROMPT ============================================================
 PROMPT Phase 0 worked the rules out in plain SQL. The packages work
 PROMPT them out in PL/SQL. These three queries compare the two
 PROMPT mechanically, so the agreement is proved and not eyeballed.
 PROMPT ============================================================
 
 PROMPT
-PROMPT ---- V1. grade distribution: Phase 0 CASE vs letter_grade ----
+PROMPT ==== V1. grade distribution: Phase 0 CASE vs letter_grade ====
 PROMPT      (required by 4.3: the Computer Science figures must agree)
 
 COLUMN course_code FORMAT A10
@@ -425,7 +425,7 @@ SELECT b.course_code,
  ORDER BY b.course_code;
 
 PROMPT
-PROMPT ---- V2. tuition: Phase 0 arithmetic vs tuition_for_student ----
+PROMPT ==== V2. tuition: Phase 0 arithmetic vs tuition_for_student ====
 PROMPT      checked over EVERY student, not only 1001-1010
 
 SELECT COUNT(*)                                   AS students_checked,
@@ -446,7 +446,7 @@ SELECT COUNT(*)                                   AS students_checked,
          GROUP BY s.student_id);
 
 PROMPT
-PROMPT ---- V3. seats_left: raw SQL vs both overloads ----
+PROMPT ==== V3. seats_left: raw SQL vs both overloads ====
 
 SELECT COUNT(*)                            AS courses_checked,
        SUM(CASE WHEN sql_seats = by_id AND sql_seats = by_code
