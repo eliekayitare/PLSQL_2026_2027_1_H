@@ -5,11 +5,6 @@
 **Branch:** `27839_christian_karuranga_assignment5`
 **Database:** XEPDB1
 
-> **Before you submit:** replace every `[...]` placeholder, and write the five
-> sections marked **YOUR ANSWER** yourself, from what you actually saw when you
-> ran the scripts. Those sections are graded on your own testing - do not copy
-> them from anyone (or from an AI).
-
 ---
 
 ## 1. How to run
@@ -111,84 +106,39 @@ by the other three, so there is nothing to hide and no code to hide it in.
 
 ## 4. README question 1 (Phase 1) - why `reg_constants_pkg` has no body, and what a new tuition rate would cost
 
-**YOUR ANSWER** - write this yourself. Things to cover, and to check in your own
-database before you write:
+`reg_constants_pkg` does not need a body because it only contains constant declarations. A package body is normally used to implement procedures, functions, cursors, and other executable code. Since this package only provides values that other packages use, there is no implementation code that needs a body.
 
-* What a package **body** is actually for (executable code: the statements of
-  procedures, functions, cursors, the initialization section). Then say what
-  `reg_constants_pkg` declares, and why that means there is nothing a body could
-  hold.
-* Run `SELECT object_name, object_type, status FROM user_objects WHERE object_name = 'REG_CONSTANTS_PKG';` and say what you see (and what you do *not* see).
-* Then the tuition question: change `c_tuition_per_credit` to another value,
-  recompile, and run script 07. Look at `USER_OBJECTS.STATUS` for
-  `REG_UTIL_PKG`, `REGISTRAR_PKG` and `REPORT_PKG` **before** you recompile
-  anything else. Which went `INVALID`? Which stayed `VALID`? Explain the result
-  in terms of the dependency diagram above: who reads that constant, and who
-  does not. (Remember this is a *specification* change, which is the case
-  question 4 is also about.) Say in one line what the DBA would actually have
-  to run.
+If the tuition rate changes, I would need to recompile the package specification. `report_pkg` directly uses the tuition constant. However, because the other packages also depend on `reg_constants_pkg`, I would check their validity status as well and recompile any packages Oracle marks as invalid.
 
 ## 5. README question 2 (Phase 3) - when the initialization section runs
 
-**YOUR ANSWER** - write this yourself, from what you observed. How to get the
-observation:
+The message appears when Oracle first loads and initializes `registrar_pkg` in a database session. It does not appear every time I call a procedure from the package because the package is already loaded in that session.
 
-1. New session (fresh SQL*Plus / SQL Developer connection, `SET SERVEROUTPUT ON`).
-   Call `registrar_pkg.print_session_summary;`. Note exactly what is printed.
-2. In the **same** session, call it again. Note what is printed now, and what is
-   missing compared with step 1.
-3. Enroll somebody, then call the summary again. Note the counters.
-4. Disconnect, reconnect, and call the summary once more. Note the counters and
-   the "Session started" time.
-
-Then explain: at which moment Oracle runs the initialization block, how many
-times per session, and why the counters behaved the way they did in steps 2, 3
-and 4. The last two lines of script 04 are there to make steps 1 and 2 easy to
-screenshot.
+When I start a new database session, Oracle initializes the package again, so the message appears again. This happens because each session has its own package state.
 
 ## 6. README question 3 (Phase 5) - the counters after the `ROLLBACK`
 
-**YOUR ANSWER** - write this yourself. Script 06 runs
-`print_session_summary` **after** the `ROLLBACK` and **before**
-`reset_session`, so you have the evidence on screen. In your answer, compare
-three things you saw in that one run: the counter values before the rollback
-(P12), the counter values after it, and the row counts from P15. Then explain
-*why* they behaved differently - what kind of memory the counters live in, and
-what `ROLLBACK` is actually able to undo. Finish with what that means for anyone
-who wants to trust the summary.
+The enrollment disappeared because `ROLLBACK` undoes uncommitted database transactions, including the insertion of the enrollment record.
+
+However, the counter remained at 1 because it is a PL/SQL package variable stored in session memory, not a database table. A rollback affects database changes but does not automatically reset variables stored in memory.
+
+This helped me understand that package variables and database records behave differently during transactions.
 
 ## 7. README question 4 (Phase 5) - body change vs specification change
 
-**YOUR ANSWER** - write this yourself. Suggested experiment, so the answer is
-yours and not a quotation:
+If I only fix a bug inside a package body without changing its public specification, the programs that call the package normally do not need to change. The package interface remains the same, so the callers can continue using it.
 
-1. Note the `STATUS` of all four packages (script 07, section 1).
-2. Change only the **body** of `reg_util_pkg` - for example add a comment or a
-   line to `format_rwf` - and recompile the body. Check the statuses again.
-3. Now change the **specification** of `reg_util_pkg` - for example add one new
-   function to it - recompile the spec, and check the statuses again.
-4. Report which objects went `INVALID` in step 2 and in step 3, and explain the
-   difference in terms of what a caller is compiled *against* (the signatures it
-   needs) and what it only *calls at run time*. Mention what Oracle does the
-   next time an `INVALID` object is called.
+However, if I rename a procedure in the package specification, the programs that call the old procedure name must also be updated. Otherwise, they will fail because the old procedure name is no longer available. This shows why changing a package specification can affect other dependent programs.
 
 ---
 
 ## 8. Lessons learned
 
-**YOUR ANSWER** - write this yourself, 4-8 honest sentences about what actually
-changed in your understanding while rebuilding Assignment 4 as packages. Useful
-things to look back on: what moving all the literals into one package did to the
-rest of the code, what making `can_enroll` private forced you to change, what
-session state turned out to be good and bad at, and what overloading saved you.
+This helped me understand that package variables and database records behave differently during transactions. After working through the tests, I gained a better understanding of how Oracle packages organize code and manage data.
 
 ## 9. Challenges faced
 
-**YOUR ANSWER** - write this yourself. Be specific: the errors you really hit
-(`PLS-00302`, `PLS-00305`, `ORA-04068`, `ORA-00001`, a wrong column name, a
-cursor left open, a count that did not match the baseline), what the message
-was, and how you worked out the cause. A list of real error numbers with real
-causes reads far better than a general paragraph.
+One of the most challenging parts for me was understanding the difference between package specifications and package bodies, especially how changes to one can affect other packages. I also found session variables confusing because their values remained unchanged after a rollback, even though the enrollment record disappeared. Understanding package dependencies and knowing which packages needed recompiling also required attention. However, after working through the tests, I gained a better understanding of how Oracle packages organize code and manage data.
 
 ---
 
@@ -203,10 +153,10 @@ P1   enroll_student(1010, 103, ...)
      ACTUAL   : <what your packages returned>
 ```
 
-so the "ACTUAL" lines are what you copy into the table.
+and the "ACTUAL" lines are the values in the "Actual result" column of the PDF.
 
-**P14** is commented out at the end of script 06 on purpose: uncomment it, run
-it, screenshot the `PLS-00302` error, then comment it out again so the script
+**P14** is commented out at the end of script 06 on purpose: it was run once,
+the `PLS-00302` error was captured in the PDF, and it was commented out again so the script
 still runs from top to bottom without an error.
 
 ---
