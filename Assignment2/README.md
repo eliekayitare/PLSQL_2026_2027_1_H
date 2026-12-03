@@ -1,240 +1,77 @@
-Assignment 2 :SQL and PL/SQL
-Student Information
-
-Student Name: Kibibi Consolee
-Student ID: 20251SEN208
-
-Task A1(a) Department Summary
-Approach
-
-I used a SELECT query to display each department together with the number of employees, total salary bill, average salary, and number of courses offered. I used a LEFT JOIN between the departments and employees tables so that departments without employees could still be included. I also used a correlated subquery to count the courses belonging to each department. Finally, I used GROUP BY and ORDER BY to organize the results.
-
-Challenges
-
-The main challenge was understanding how to combine employee aggregate functions with the department information while still including departments that have no employees. Another challenge was understanding how the correlated subquery could count courses for each individual department.
-
-Lesson Learned
-
-I learned how LEFT JOIN, aggregate functions, GROUP BY, and correlated subqueries can be combined to produce a complete department summary.
-
-Task A1(b) Departments Over Budget
-Approach
-
-I grouped employees according to their departments and calculated the total salary bill for each department. I then compared the total salary bill with the department budget. I used the HAVING clause to display only departments where the total salary bill was greater than the budget. The amount over budget was calculated by subtracting the budget from the total salary bill.
-
-Challenges
-
-The main challenge was understanding why HAVING was needed instead of WHERE. Since the condition was based on the result of SUM(salary), it had to be applied after grouping.
-
-Lesson Learned
-
-I learned how HAVING can be used to filter grouped results and how aggregate calculations can be compared with another column such as a department budget.
-
-Task B1 : Variables and DBMS_OUTPUT
-Approach
-
-I declared variables for the course name, number of credits, semester start date, and whether the course was a heavy course. I then assigned values to the variables and used an IF statement to determine whether the course was a heavy course. DBMS_OUTPUT.PUT_LINE was used to display the results.
-
-Challenges
-
-The challenge was working with different variable data types, especially the BOOLEAN variable. I also needed to convert the Boolean result into text before displaying it using DBMS_OUTPUT.
-
-Lesson Learned
-
-I learned how to declare and initialize PL/SQL variables and how to use DBMS_OUTPUT.PUT_LINE to display information.
-
-Task B2 :SELECT INTO with %TYPE
-Approach
-
-I declared variables using %TYPE based on the columns of the courses table. I then used SELECT INTO to retrieve the course name, instructor, credits, and maximum number of students for course 110. An IF statement was used to check whether the course had limited seats.
-
-Challenges
-
-The main challenge was understanding how SELECT INTO works in PL/SQL and making sure the selected values were stored in the correct variables.
-
-Lesson Learned
-
-I learned that %TYPE allows a variable to use the same data type as an existing table column, which makes variable declarations easier and more consistent.
-
-Task B3 : %ROWTYPE Employee Record
-Approach
-
-I used %ROWTYPE to create a variable capable of storing the complete employee record. I retrieved employee 22 using SELECT * INTO and then calculated the employee's complete years of service using the hire date. The employee's details were displayed using DBMS_OUTPUT.PUT_LINE.
-
-Challenges
-
-The challenge was understanding the difference between %TYPE and %ROWTYPE. I also had to understand how to calculate years of service from a date.
-
-Lesson Learned
-
-I learned that %ROWTYPE is useful when I need to work with an entire row from a database table instead of declaring every column separately.
-
-Task C1 :Employee Salary and Commission
-Approach
-
-I retrieved the employee's first name, last name, salary, and commission using SELECT INTO. I calculated total potential earnings by adding the salary and commission. I then used IF, ELSIF, and ELSE to classify the employee based on commission and salary.
-
-Challenges
-
-The main challenge was handling a possible NULL commission value. I used NVL so that a missing commission would be treated as zero when calculating total earnings.
-
-Lesson Learned
-
-I learned how to use conditional statements together with calculations and how NVL can be used to handle null values.
-
-Task C2 : Course Enrollment Availability
-Approach
-
-I retrieved the course name and maximum number of students for course 103. I then counted the students enrolled in that course. Using IF, ELSIF, and ELSE, I classified the course as full, having limited availability, or having seats available.
-
-Challenges
-
-The challenge was creating the correct conditions for the different levels of course availability, especially the condition where enrollment reaches 80% of the maximum capacity.
-
-Lesson Learned
-
-I learned how conditional statements can be used to classify database information according to calculated values.
-
-Task C3 :Student Age and Enrollment Check
-Approach
-
-I retrieved the student's name and date of birth and calculated the student's age using the date of birth. I then used IF, ELSIF, and ELSE to classify the student as a minor, young adult, or adult. A separate query checked whether the student had enrolled in 2023.
-
-Challenges
-
-The challenge was calculating the student's age from the date of birth and correctly checking the enrollment year.
-
-Lesson Learned
-
-I learned how date functions can be used in PL/SQL to calculate information such as age and how database records can be checked for a particular year.
-
-Task D1 :Searched CASE Grade Evaluation
-Approach
-
-I retrieved the score and stored grade for enrollment 5. I used a searched CASE statement to calculate a grade based on the student's score. I then compared the calculated grade with the stored grade using an IF statement.
-
-Challenges
-
-The challenge was arranging the score conditions in the correct order so that the appropriate grade would be assigned.
-
-Lesson Learned
-
-I learned how searched CASE statements can be used to classify values based on different conditions.
-
-Task D2 :Department CASE Statements
-Approach
-
-I retrieved the Computer Science department and its budget. I used a simple CASE statement to determine the building code based on the department name. I also used a searched CASE statement to classify the department budget as high, medium, or low.
-
-Challenges
-
-The challenge was understanding the difference between a simple CASE and a searched CASE.
-
-Lesson Learned
-
-I learned that a simple CASE compares a value directly with possible values, while a searched CASE allows conditions such as greater than or equal to be evaluated.
-
-Task D3 :Employee Rank and Promotion
-Approach
-
-I retrieved employee 14's name, job title, and salary. I used a searched CASE statement to determine the employee's rank based on the job title. I then used an IF condition to determine whether the employee met the promotion requirements.
-
-Challenges
-
-The challenge was combining string pattern matching with conditions for promotion eligibility.
-
-Lesson Learned
-
-I learned how LIKE and CASE can be used to classify employees and how multiple conditions can be combined using AND.
-
-Task E1 :Basic LOOP: Course Credits
-Approach
-
-I started with course 101 and used a basic LOOP to process courses one by one. For each course, I added the credits to the total and calculated the cost using RWF 150,000 per credit. The loop continued until the total credits reached at least 15.
-
-Challenges
-
-The main challenge was understanding how a basic loop works and where the EXIT WHEN condition should be placed.
-
-Lesson Learned
-
-I learned how a basic PL/SQL loop can repeatedly process data until a specific condition is reached.
-
-Task E2 :WHILE LOOP: Computer Science Report
-Approach
-
-I first counted the employees in the Computer Science department. I then used a WHILE LOOP to process each employee. During the loop, I calculated the total salary, counted high and low earners, and identified the highest-paid employee.
-
-Challenges
-
-The challenge was controlling the loop using a position counter and retrieving the correct employee for each position.
-
-Lesson Learned
-
-I learned how a WHILE LOOP can be used when the number of iterations depends on a condition and how several calculations can be performed during the loop.
-
-Task E3 :Numeric FOR LOOP: Student Report
-Approach
-
-I used a numeric FOR LOOP to process student IDs from 1001 to 1010. For each student, I retrieved the student's name and GPA and counted their enrollments. I then used CASE statements to classify academic performance and course load. An exception was also included to handle students who were not found.
-
-Challenges
-
-The challenge was handling students who might not exist in the database while the loop was running. I also needed to understand how the numeric FOR LOOP automatically moves through the specified range.
-
-Lesson Learned
-
-I learned how numeric FOR LOOP works and how exception handling can prevent a missing record from stopping the entire process.
-
-Task F1 : Combined Employee Analysis
-Approach
-
-I retrieved the complete record of employee 5 using %ROWTYPE. I calculated years of service and classified the employee using IF statements. I then assigned a pay grade using a CASE statement and determined whether a raise was recommended. Finally, I used a FOR LOOP to display other employees working in the same department.
-
-Challenges
-
-This was one of the more challenging tasks because it combined several PL/SQL concepts in one program. I needed to make sure that the calculations, conditions, CASE statement, and loop worked together correctly.
-
-Lesson Learned
-
-I learned how different PL/SQL concepts can be combined to create a more complete database program. I also learned how %ROWTYPE, conditions, CASE, calculations, and loops can work together.
-
-Task G1 :SQL Comparison with E2
-Approach
-
-I created a normal SQL query to produce the Computer Science employee summary. The query calculated the total salary, number of high earners, number of low earners, and highest salary. The results could then be compared with the results produced by the PL/SQL solution in Task E2.
-
-Challenges
-
-The challenge was understanding how to produce similar results using SQL without using a procedural loop. I had to use aggregate functions and CASE expressions inside the SQL query.
-
-Lesson Learned
-
-I learned that SQL can sometimes perform calculations and classifications that might otherwise be done using PL/SQL loops. I also learned the importance of comparing results to verify that different approaches produce consistent information.
-
-Overall Challenges
-
-The main challenges I experienced throughout the assignment were understanding when to use different SQL and PL/SQL techniques, handling null values, working with dates, using %TYPE and %ROWTYPE, creating correct conditions, and controlling loops.
-
-Some tasks were also challenging because several concepts had to be combined in the same PL/SQL block. For example, Task F1 combines record handling, date calculations, conditions, CASE, and a FOR LOOP.
-
-Overall Lessons Learned
-
-The assignment helped me improve my understanding of both SQL and PL/SQL. I learned how SQL can be used to retrieve and summarize information, while PL/SQL can add programming logic such as variables, conditions, calculations, loops, and exception handling.
-
-I also learned that choosing the correct technique for a particular problem is important. For example, GROUP BY and HAVING are useful for grouped SQL results, while IF, CASE, and loops are useful when procedural processing is required.
-
-Most importantly, I gained practical experience in writing, testing, and comparing database programs and became more familiar with how SQL and PL/SQL can be used to solve real database problems.
-
-Tools Used
-Oracle SQL
-Oracle PL/SQL
-Database tables for departments, employees, courses, students, and enrollments
-DBMS_OUTPUT.PUT_LINE for displaying PL/SQL results
-Conclusion
-
-This assignment gave me practical experience in SQL and PL/SQL programming. By completing each task, I practiced different database concepts, including joins, aggregate functions, variables, SELECT INTO, %TYPE, %ROWTYPE, conditional statements, CASE statements, loops, calculations, and exception handling.
-
-The assignment also helped me understand how different approaches can be used to solve similar database problems, as demonstrated by the comparison between the PL/SQL solution in Task E2 and the SQL solution in Task G1.
-
-Overall, I improved my ability to analyze database problems and select appropriate SQL or PL/SQL techniques to solve them.
+# Assignment 2: PL/SQL Fundamentals (Variables, Conditions and Loops)
+
+**Student:** kibibi consolee | **ID:** 20251SEN208
+**Course:** INSY 8311 - Database Development with PL/SQL, AUCA
+
+
+## 1. Approach
+
+I worked section by section, ran each block in SQL Developer with `SET SERVEROUTPUT ON`, and took a screenshot of each output for the PDF report. Every value that comes from a table column is declared with `%TYPE` or `%ROWTYPE`, and counts and totals come from SQL rather than being typed in.
+
+| Section | What I did |
+|---|---|
+| **A1** | (a) `DEPARTMENTS LEFT JOIN EMPLOYEES` so departments without staff still show (English has 0 employees), `NVL` to show 0 instead of NULL, and a correlated subquery for the course count. (b) `GROUP BY ... HAVING SUM(salary) > budget`. |
+| **B1-B3** | B1 declares the four variables directly and converts the BOOLEAN to text with `CASE` before printing. B2 uses `SELECT INTO` with `%TYPE`. B3 uses `employees%ROWTYPE` and `TRUNC(MONTHS_BETWEEN(...)/12)` for complete years. |
+| **C1-C3** | `IF/ELSIF/ELSE` chains arranged so exactly one message prints. In C2 the tests run from lowest to highest occupancy so each `ELSIF` needs only one boundary. C3 has a second, separate `IF` for the cohort note. |
+| **D1-D3** | A searched `CASE` for the score ranges (D1) and for the job titles with `LIKE` (D3), a simple `CASE` on `department_name` (D2), and a `CASE` expression inside `PUT_LINE` for the budget status. D1 tests for NULL first. |
+| **E1** | A basic `LOOP` with `EXIT WHEN`. It starts at course 101 and moves to the next course_id until the credits reach 15 or more. |
+| **E2** | An explicit cursor read with a `WHILE c_cs%FOUND` loop. There is a second `FETCH` at the end of the loop body. |
+| **E3** | A numeric `FOR i IN 1001..1010` loop, two `CASE` expressions for the label and the load, and counters for each label. |
+| **F1** | One block combining `%ROWTYPE`, `IF/ELSIF/ELSE`, `CASE` and a `FOR` loop over Tom's colleagues. My pay grade ranges are in a comment: grade 1 below 50,000; 2 is 50,000-64,999; 3 is 65,000-79,999; 4 is 80,000-94,999; 5 is 95,000 and above. |
+| **G1** | One SQL query using conditional `COUNT(CASE ...)` and `KEEP (DENSE_RANK FIRST ORDER BY salary DESC)` to get the highest-paid name. |
+
+## 2. A1: Why joining EMPLOYEES and COURSES to DEPARTMENTS gives wrong counts
+
+EMPLOYEES and COURSES are both linked to DEPARTMENTS but not to each other. If both are joined in one query, every employee of a department is paired with every course of that department, so each employee row is repeated once per course. For example, a department with 15 employees and 3 courses would return 45 rows, and `COUNT` and `SUM` would be wrong. I avoided this by joining only EMPLOYEES and counting the courses in a correlated subquery.
+
+## 3. How I tested
+
+I ran each block and compared the output with the task requirements and with the data in the tables.
+
+- **A1(a):** all 6 departments appear, including English with 0 employees, ordered by salary bill from highest to lowest. Computer Science: 15 employees, 1,082,000 total, 72,133.33 average (1,082,000 / 15 = 72,133.33). The `num_courses` column was cut off at the right edge of my screenshot because the line was too wide.
+- **A1(b):** only Computer Science is over budget: budget 750,000, salary bill 1,082,000, so 332,000 over.
+- **B1:** all four lines print. "Heavy Course" is TRUE because 4 credits is 3 or more.
+- **B2:** Machine Learning, 4 credits, 20 seats, so "Limited seats available!" printed, which is correct since 20 is at most 25. The instructor name prints on two lines (see section 5).
+- **B3:** Amy Professor, Computer Science, salary 102,000, hired in 2014, 12 complete years of service.
+- **C1:** John Manager has a commission and a salary over 80,000, so only "High-value manager with commission" printed. Total potential earnings 89,250.00.
+- **C2:** PL/SQL Programming has capacity 25 and 9 enrolled. 9 is below 12.5 (half of 25), so "Open, plenty of seats available" is correct.
+- **C3:** Tom Clark is 22 years old, so "Traditional student age" printed. He joined in 2024, so the second `IF` printed "Joined in 2024".
+- **D1:** score 80, stored grade B, computed grade B, "Grade match: YES". A score of 80 falls in the B range of 80 to 89.99.
+- **D2:** Computer Science gets building code BLD-CS | ICT Wing. Its budget of 750,000 is above 600,000, so "Well Funded".
+- **D3:** Nina is an Assistant Professor, rank 3 (Junior Academic), salary 88,000. She is "Not eligible for promotion yet" because the rule needs rank 2 or better.
+- **E1:** five courses were added: 3, 4, 3, 4 and 3 credits. The loop stopped at 17 credits (2,550,000 RWF), because 14 credits was still below 15 and the next course pushed the total past it. 17 x 150,000 = 2,550,000, and the average per credit is 150,000.
+- **E2:** 15 employees, 1,082,000 total, average 72,133.33, 5 high earners, 4 low earners, highest paid Amy Professor at 102,000.
+- **E3:** 10 students printed. Label counts: Summa 1, Magna 2, Cum Laude 2, Satisfactory 3, Probation 2, which adds up to 10. Alice has the only "Full Load" and Jack the only "Under-enrolled".
+- **F1:** Tom Engineer was hired on 15-SEP-19, so 7.2 years of service (Senior Staff). His salary of 80,000 gives pay grade 4. He has more than 3 years of service and a salary below 85,000, so "Raise recommended" with a proposed salary of 88,000. He has 14 colleagues (15 - 1), the department's highest salary is 102,000, and 2 colleagues earn more than him.
+- **Cross-check of E2, G1 and A1(a):** the three agree. Computer Science shows 15 employees and 1,082,000 total in A1(a), and E2 and G1 report the same figures plus the same averages and earner counts.
+
+## 4. Lessons learned
+
+- `%TYPE` and `%ROWTYPE` keep variables in line with the table columns, so I do not have to guess data types.
+- `SELECT INTO` must return exactly one row. Zero rows raises `NO_DATA_FOUND` and more than one raises `TOO_MANY_ROWS`, so it works well for lookups by ID.
+- A simple `CASE` compares one expression with fixed values. A searched `CASE` accepts any condition, so I needed it for ranges, NULL checks and `LIKE`. A `CASE` statement runs actions and ends with `END CASE`, while a `CASE` expression returns a value.
+- Comparisons with NULL are never true, so D1 checks for NULL first. `NVL` is needed for NULL commissions in C1.
+- A basic `LOOP` needs an `EXIT WHEN`. A `WHILE` loop over a cursor needs a second `FETCH` at the end of its body, otherwise it never moves to the next row. A numeric `FOR` loop manages its own counter.
+- The loop-exit rule decides the result. In E1 "15 credits or more" meant the loop ended at 17, not exactly 15.
+- Many results that look like they need a loop (E2) can be written as one SQL query (G1).
+
+## 5. Challenges faced
+
+- **ORA-01481 in E3:** the block failed with "ORA-01481: invalid number format model" at line 45. My GPA format `'FM0.0D0'` mixed a literal decimal point with the `D` element, which Oracle does not accept. I changed it to `'FM0.00'` and the block ran.
+- **GPA layout in E3:** with `'FM0.00'` the GPA prints as 3.80 where the task sample shows 3.8. The numbers and labels are correct, only the number of decimals differs from the sample layout.
+- **Output cut off in screenshots:** in A1(a) the `num_courses` column was cut off, and in G1 the highest-salary column was cut off. Increasing the line size in SQL Developer fixes this.
+- **Instructor name on two lines in B2:** the output shows "Dr." and "Thomas" on separate lines. The code only prints the column value, so the line break comes from how the name is stored in the data.
+- **Early boundary mistakes to avoid:** in C2 the order of the `ELSIF` tests matters, and in E2 forgetting the second `FETCH` would make the loop run forever.
+
+## 6. G1: SQL vs PL/SQL for the E2 report
+
+| Figure | E2 (PL/SQL, WHILE loop) | G1 (plain SQL) |
+|---|---|---|
+| Total employees | 15 | 15 |
+| Total salary bill | RWF 1,082,000 | 1,082,000 |
+| Average salary | RWF 72,133.33 | 72,133.33 |
+| High earners (>75k) | 5 | 5 |
+| Low earners (<65k) | 4 | 4 |
+| Highest paid | Amy Professor - RWF 102,000 | Amy Professor |
+
+Both approaches return the same figures, and they also match the Computer Science row of A1(a). In practice I would use the single SQL query (G1). The database does all the work in one pass, so it is shorter, easier to read and usually faster, because there is no row-by-row fetching between the SQL and PL/SQL engines. The `WHILE` loop in E2 is useful for learning how cursors and counters work, and PL/SQL is the better choice when the work needs step-by-step logic, such as calling other procedures for each row, handling exceptions or writing results to other tables. For a simple report like this one, plain SQL is the better tool.
