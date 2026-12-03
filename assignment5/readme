@@ -1,0 +1,22 @@
+Registrar Module 2.0 – Packages
+
+**Course:** INSY 8311 – Database Development with PL/SQL
+**Student Name:** IRABIZI Yannick Noah
+**Student ID:** 20252SEN113
+**Branch Name:** `20252SEN113_IRABIZI_Yannick_Noah_assignment5`
+
+## 1. Files and run order
+
+Run the scripts in this order as the `lecturer` user on XEPDB1:
+
+| Script | Phase | Content |
+|---|---|---|
+| `01_setup_and_baseline.sql` | 0 | `REGISTRAR_LOG` + `REGISTRAR_LOG_SEQ` (created only if missing), tuition baseline, CS grade distribution, current standalone objects |
+| `02_reg_constants_pkg.sql` | 1 | `reg_constants_pkg` (specification only) |
+| `03_reg_util_pkg.sql` | 2 | `reg_util_pkg` + one SELECT that calls every function |
+| `04_registrar_pkg.sql` | 3 | `registrar_pkg` + initialization proof + smoke test (rolled back) |
+| `05_report_pkg.sql` | 4 | `report_pkg` + tuition comparison with the baseline, transcripts, course reports |
+| `06_integration_test.sql` | 5 | Tests P1–P15 in one transaction, ends with `ROLLBACK` |
+| `07_package_management.sql` | 5 | Package status and source lines, dependencies, `COMPILE BODY`, retiring the Assignment 4 objects |
+| `20252SEN113_IRABIZI_Yannick_Noah_assignment5.pdf` | – | Report: package code, screenshots, test table |
+
