@@ -1,28 +1,5 @@
 -- ============================================================
 -- FILE    : 02_reg_constants_pkg.sql
--- PHASE   : 1 - Constants package (10 pts)
--- ============================================================
--- PACKAGE : reg_constants_pkg
--- Purpose : the single place where every fixed value of the
---           Registrar Module is written down (R5-R10).
---           Specification only - it declares no code, so it
---           needs no body.
--- Public  : grade boundaries   c_grade_a_min .. c_grade_d_min
---           pass mark          c_pass_mark
---           score range        c_score_min, c_score_max
---           rounding step      c_round_step
---           GPA rules          c_gpa_divisor, c_gpa_max,
---                              c_min_gpa_500, c_course_level_500
---           money              c_tuition_per_credit, c_currency
---           status values      c_student_active,
---                              c_enrollment_active
---           log actions        c_action_enroll,
---                              c_action_enroll_rejected,
---                              c_action_score,
---                              c_action_score_rejected,
---                              c_action_gpa_update
--- Author  : Christian KARURANGA | ID: 27839
--- ============================================================
 
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
