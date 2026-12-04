@@ -1,3 +1,6 @@
+=========================================================================
+   ------Phase 0 ----
+   
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
 SET PAGESIZE 100
