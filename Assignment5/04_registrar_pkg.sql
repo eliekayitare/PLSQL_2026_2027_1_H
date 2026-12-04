@@ -1,22 +1,6 @@
 -- ============================================================
 -- FILE    : 04_registrar_pkg.sql
 -- PHASE   : 3 - Private routines, session state, initialization
---               (30 pts)
--- ============================================================
--- PACKAGE : registrar_pkg
--- Purpose : enrollment, scores and GPA (R1-R9)
--- Public  : enroll_student (2 versions), record_score,
---           recalculate_gpa, print_session_summary,
---           reset_session
--- Private : can_enroll, log_action, course_id_for_code,
---           course_level, the five session counters,
---           g_session_start, g_semester
--- Depends : reg_constants_pkg (all fixed values),
---           reg_util_pkg      (names, rounding, grades, seats)
--- Note    : R9 - nothing in this package COMMITs or ROLLBACKs,
---           the caller owns the transaction.
--- Author  : Christian KARURANGA | ID: 27839
--- ============================================================
 
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
