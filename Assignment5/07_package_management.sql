@@ -1,12 +1,5 @@
 -- ============================================================
 -- FILE    : 07_package_management.sql
--- PHASE   : 5.2 - Package management for the DBA (7 pts)
--- PURPOSE : inventory, dependencies, recompilation, and the
---           safe retirement of the Assignment 4 standalone
---           functions and procedures.
--- Author  : Christian KARURANGA | ID: 27839
--- ============================================================
-
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
 SET PAGESIZE 200
