@@ -1,24 +1,3 @@
--- ============================================================
--- FILE    : 01_setup_and_baseline.sql
--- PHASE   : 0 - Setup and SQL baseline (10 pts)
--- PURPOSE : Make sure REGISTRAR_LOG and the sequences exist,
---           then capture the plain-SQL baseline that Registrar
---           Module 2.0 must reproduce (tuition, grade
---           distribution, current standalone objects).
--- Author  : Christian KARURANGA | ID: 27839
--- ============================================================
--- SCHEMA ASSUMED BY EVERY SCRIPT IN THIS FOLDER
---   STUDENTS   (student_id, first_name, last_name, status, gpa)
---   COURSES    (course_id, course_code, course_name, credits,
---               max_students, semester, department)
---   ENROLLMENTS(enrollment_id, student_id, course_id,
---               enrollment_date, score, grade, status)
---   REGISTRAR_LOG (log_id, action, student_id, course_id,
---               details, logged_by, logged_at)
--- If a column in your database has a different name, change it
--- here and in the packages - nothing else is hard-coded.
--- ============================================================
-
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
 SET PAGESIZE 100
