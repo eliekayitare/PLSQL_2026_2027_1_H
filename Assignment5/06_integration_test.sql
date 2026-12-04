@@ -1,15 +1,5 @@
 -- ============================================================
 -- FILE    : 06_integration_test.sql
--- PHASE   : 5.1 - Integration test (13 pts)
--- PURPOSE : prove that Registrar Module 2.0 still obeys every
---           business rule, inside ONE transaction that is rolled
---           back at the end, so the database is left untouched.
--- Author  : Christian KARURANGA | ID: 27839
--- ------------------------------------------------------------
--- R9 reminder: no package COMMITs or ROLLBACKs. This script is
--- the caller, so the single ROLLBACK below belongs here.
--- ============================================================
-
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 220
 SET PAGESIZE 200
