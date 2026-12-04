@@ -1,21 +1,6 @@
 -- ============================================================
 -- FILE    : 05_report_pkg.sql
--- PHASE   : 4 - Reports and tuition
--- ============================================================
--- PACKAGE : report_pkg
--- Purpose : the read-only face of the module: tuition for the
---           Finance Office, a student transcript and a course
---           report (R6, R10)
--- Public  : tuition_for_credits, tuition_for_student,
---           student_transcript, course_report
--- Private : print_line, dashes (layout helpers only)
--- Depends : reg_constants_pkg (rate, statuses),
---           reg_util_pkg      (names, grades, seats, money)
--- Note    : the two functions change nothing, so they can be
---           called from SQL. R9 - no COMMIT anywhere.
--- Author  : Christian KARURANGA | ID: 27839
--- ============================================================
-
+-- PHASE   : 4 
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
 SET PAGESIZE 200
