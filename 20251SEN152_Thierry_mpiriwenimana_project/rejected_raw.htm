@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "REJECT_ID"; }
+td:nth-of-type(2):before { content: "LOAD_ID"; }
+td:nth-of-type(3):before { content: "SOURCE_NAME"; }
+td:nth-of-type(4):before { content: "SOURCE_ROW_ID"; }
+td:nth-of-type(5):before { content: "REASON"; }
+td:nth-of-type(6):before { content: "RAW_DATA"; }
+td:nth-of-type(7):before { content: "REJECTED_AT"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>REJECT_ID</th>
+	<th>LOAD_ID</th>
+	<th>SOURCE_NAME</th>
+	<th>SOURCE_ROW_ID</th>
+	<th>REASON</th>
+	<th>RAW_DATA</th>
+	<th>REJECTED_AT</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td align="right">17281</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>284</td>
+<td>Unit price must be greater than 0</td>
+<td>284|Rwanda|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|31-Jan-08|31-Jan-08|1500|0|0.75</td>
+<td>02-DEC-26 11.57.04.723000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17282</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>305</td>
+<td>Unit price must be greater than 0</td>
+<td>305|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|05-Feb-08|05-Feb-08|650|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.725000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17283</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>398</td>
+<td>Unit price must be greater than 0</td>
+<td>398|Guyana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|09-Apr-08|01-Apr-08|240|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.726000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17284</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>399</td>
+<td>Unit price must be greater than 0</td>
+<td>399|Guyana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|28-Jul-08|28-Jul-08|213|0|360</td>
+<td>02-DEC-26 11.57.04.726000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17285</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>465</td>
+<td>Unit price must be greater than 0</td>
+<td>465|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|09-Jul-08|04-Jul-08|5498|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.728000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17286</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1634</td>
+<td>Unit price must be greater than 0</td>
+<td>1634|Zambia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|06-Jun-08|30-May-08|4300|0|Freight Included in Commodity Cost</td>
+<td>02-DEC-26 11.57.04.743000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17287</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1643</td>
+<td>Unit price must be greater than 0</td>
+<td>1643|C̫te d'Ivoire|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|08-Apr-08|04-Apr-08|70|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.744000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17288</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1660</td>
+<td>Unit price must be greater than 0</td>
+<td>1660|Zimbabwe|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|17-Nov-08|21-Oct-08|1634|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.744000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17289</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1719</td>
+<td>Unit price must be greater than 0</td>
+<td>1719|C̫te d'Ivoire|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|09-May-08|09-May-08|250|0|Freight Included in Commodity Cost</td>
+<td>02-DEC-26 11.57.04.745000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17290</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1730</td>
+<td>Unit price must be greater than 0</td>
+<td>1730|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|28-May-08|28-May-08|1130|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.746000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17291</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1939</td>
+<td>Unit price must be greater than 0</td>
+<td>1939|Zambia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|22-Sept-08|22-Sept-08|3000|0|7303.52</td>
+<td>02-DEC-26 11.57.04.748000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17292</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>1941</td>
+<td>Unit price must be greater than 0</td>
+<td>1941|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|15-Oct-08|15-Oct-08|6502|0|24870.05</td>
+<td>02-DEC-26 11.57.04.748000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17293</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>3039</td>
+<td>Unit price must be greater than 0</td>
+<td>3039|Mozambique|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|13-Jun-08|13-Jun-08|4200|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.764000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17294</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>3153</td>
+<td>Unit price must be greater than 0</td>
+<td>3153|Botswana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|31-Jul-08|07-Jul-08|100|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.766000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17295</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>3313</td>
+<td>Unit price must be greater than 0</td>
+<td>3313|Zambia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|20-Oct-08|20-Oct-08|4500|0|See ASN-2641 (ID#:670)</td>
+<td>02-DEC-26 11.57.04.768000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17296</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>4023</td>
+<td>Unit price must be greater than 0</td>
+<td>4023|Guyana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|09-Aug-07|09-Aug-07|300|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.779000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17297</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>4085</td>
+<td>Unit price must be greater than 0</td>
+<td>4085|Guyana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|21-Sept-07|21-Sept-07|442|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.780000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17298</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>4321</td>
+<td>Unit price must be greater than 0</td>
+<td>4321|Botswana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|23-Jun-08|23-Jun-08|200|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.781000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17299</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>4333</td>
+<td>Unit price must be greater than 0</td>
+<td>4333|Namibia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|04-Jun-08|04-Jun-08|142|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.783000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17300</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>4650</td>
+<td>Unit price must be greater than 0</td>
+<td>4650|Mozambique|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|01-Nov-08|01-Nov-08|7690|0|23743.01</td>
+<td>02-DEC-26 11.57.04.786000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17301</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5365</td>
+<td>Unit price must be greater than 0</td>
+<td>5365|Haiti|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|13-Aug-07|13-Aug-07|450|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.795000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17302</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5366</td>
+<td>Unit price must be greater than 0</td>
+<td>5366|Haiti|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|13-Aug-07|07-Aug-07|300|0|240</td>
+<td>02-DEC-26 11.57.04.795000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17303</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5595</td>
+<td>Unit price must be greater than 0</td>
+<td>5595|Benin|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|10-Mar-08|10-Mar-08|1436|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.797000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17304</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5622</td>
+<td>Unit price must be greater than 0</td>
+<td>5622|Zambia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|22-Apr-08|22-Apr-08|2000|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.798000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17305</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5646</td>
+<td>Unit price must be greater than 0</td>
+<td>5646|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|08-May-08|07-Apr-08|285|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.798000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17306</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5647</td>
+<td>Unit price must be greater than 0</td>
+<td>5647|Uganda|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|22-May-08|22-May-08|850|0|360</td>
+<td>02-DEC-26 11.57.04.798000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17307</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>5769</td>
+<td>Unit price must be greater than 0</td>
+<td>5769|Botswana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|20-Jan-09|20-Jan-09|100|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.800000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17308</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>6062</td>
+<td>Unit price must be greater than 0</td>
+<td>6062|Namibia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|29-Oct-08|29-Oct-08|150|0|See ASN-2717 (ID#:791)</td>
+<td>02-DEC-26 11.57.04.804000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17309</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>6837</td>
+<td>Unit price must be greater than 0</td>
+<td>6837|Rwanda|ASPEN PHARMACARE|ARV|Tenofovir Disoproxil Fumarate 300mg [Viread], tablets, 30 Tabs|Air|28-Jan-08|28-Jan-08|84|0|See ASN-990 (ID#:1502)</td>
+<td>02-DEC-26 11.57.04.813000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17310</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>7259</td>
+<td>Unit price must be greater than 0</td>
+<td>7259|Guyana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|29-Oct-08|13-Oct-08|213|0|180</td>
+<td>02-DEC-26 11.57.04.821000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17311</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>7260</td>
+<td>Unit price must be greater than 0</td>
+<td>7260|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|12-Sept-08|03-Sept-08|6875|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.822000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17312</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>8264</td>
+<td>Unit price must be greater than 0</td>
+<td>8264|Nigeria|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|12-Mar-08|10-Mar-08|6199|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.832000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17313</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>8317</td>
+<td>Unit price must be greater than 0</td>
+<td>8317|Mozambique|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|09-Jul-08|09-Jul-08|3000|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.833000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17314</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>8438</td>
+<td>Unit price must be greater than 0</td>
+<td>8438|Botswana|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|31-Jul-08|11-Jul-08|100|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.833000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17315</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>8714</td>
+<td>Unit price must be greater than 0</td>
+<td>8714|Zambia|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|18-Mar-09|18-Mar-09|5500|0|See ASN-3508 (ID#:3441)</td>
+<td>02-DEC-26 11.57.04.837000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17316</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>9550</td>
+<td>Unit price must be greater than 0</td>
+<td>9550|Ethiopia|ASPEN PHARMACARE|ARV|Tenofovir Disoproxil Fumarate 300mg [Viread], tablets, 30 Tabs|Air|04-Mar-08|04-Mar-08|780|0|See ASN-1329 (ID#:6896)</td>
+<td>02-DEC-26 11.57.04.847000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17317</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>9815</td>
+<td>Unit price must be greater than 0</td>
+<td>9815|Zimbabwe|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|22-Jan-09|22-Jan-09|1396|0|See ASN-2997 (ID#:5860)</td>
+<td>02-DEC-26 11.57.04.851000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17318</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>9960</td>
+<td>Unit price must be greater than 0</td>
+<td>9960|Mozambique|Orgenics, Ltd|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|03-Oct-08|03-Oct-08|1000|0|See ASN-2403 (ID#:3386)</td>
+<td>02-DEC-26 11.57.04.854000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17319</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10660</td>
+<td>Unit price must be greater than 0</td>
+<td>10660|Rwanda|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|28-Jan-08|28-Jan-08|2093|0|12977.28</td>
+<td>02-DEC-26 11.57.04.921000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17320</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10679</td>
+<td>Unit price must be greater than 0</td>
+<td>10679|Kenya|SCMS from RDC|HRDT|HIV, Bioline HIV 1/2 3.0 Kit, [DON] 25 Tests|Truck|31-Mar-08|31-Mar-08|3|0|99</td>
+<td>02-DEC-26 11.57.04.924000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17321</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10680</td>
+<td>Unit price must be greater than 0</td>
+<td>10680|Kenya|SCMS from RDC|HRDT|HIV, Bioline HIV 1/2 3.0 Kit, [DON] 25 Tests|Truck|30-May-08|30-May-08|997|0|417.42</td>
+<td>02-DEC-26 11.57.04.924000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17322</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10695</td>
+<td>Unit price must be greater than 0</td>
+<td>10695|C̫te d'Ivoire|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs||03-Mar-08|03-Mar-08|1505|0|1759.4</td>
+<td>02-DEC-26 11.57.04.928000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17323</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10769</td>
+<td>Unit price must be greater than 0</td>
+<td>10769|Ghana|SCMS from RDC|ARV|Abacavir 300mg, tablets, 60 Tabs|Truck|12-Aug-09|12-Aug-09|6133|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.937000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17324</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10910</td>
+<td>Unit price must be greater than 0</td>
+<td>10910|C̫te d'Ivoire|SCMS from RDC|ARV|Abacavir 20mg/ml, [DON] oral solution, Bottle, 240 ml|Air|24-Jan-08|24-Jan-08|3119|0|2951.94</td>
+<td>02-DEC-26 11.57.04.950000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17325</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10944</td>
+<td>Unit price must be greater than 0</td>
+<td>10944|Mozambique|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|29-Feb-08|29-Feb-08|4300|0|See DN-597 (ID#:10671)</td>
+<td>02-DEC-26 11.57.04.953000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17326</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>10987</td>
+<td>Unit price must be greater than 0</td>
+<td>10987|Kenya|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|21-Oct-08|21-Oct-08|5000|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.959000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17327</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11045</td>
+<td>Unit price must be greater than 0</td>
+<td>11045|Ghana|SCMS from RDC|ARV|Stavudine 15mg, capsules, 60 Caps|Truck|12-Aug-09|12-Aug-09|150|0|See DN-1235 (ID#:10769)</td>
+<td>02-DEC-26 11.57.04.967000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17328</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11072</td>
+<td>Unit price must be greater than 0</td>
+<td>11072|Lebanon|SCMS from RDC|ARV|Saquinavir 200mg [Invirase], capsules, 270 Caps|Air|18-Nov-09|18-Nov-09|200|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.970000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17329</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11073</td>
+<td>Unit price must be greater than 0</td>
+<td>11073|Lebanon|SCMS from RDC|ARV|Abacavir 300mg, tablets, 60 Tabs|Air|18-Nov-09|18-Nov-09|100|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.970000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17330</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11074</td>
+<td>Unit price must be greater than 0</td>
+<td>11074|Lebanon|SCMS from RDC|ARV|Lamivudine/Zidovudine 150/300mg, tablets, 60 Tabs|Air|24-Nov-09|24-Nov-09|42|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.970000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17331</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11236</td>
+<td>Unit price must be greater than 0</td>
+<td>11236|Guyana|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs||21-Feb-08|21-Feb-08|152|0|798.59</td>
+<td>02-DEC-26 11.57.04.983000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17332</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11268</td>
+<td>Unit price must be greater than 0</td>
+<td>11268|Zimbabwe|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|17-Jun-08|17-Jun-08|1800|0|2185.82</td>
+<td>02-DEC-26 11.57.04.987000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17333</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11312</td>
+<td>Unit price must be greater than 0</td>
+<td>11312|Kenya|SCMS from RDC|ARV|Efavirenz 30mg/ml [Stocrin/Sustiva], oral solution, Bottle, 180 ml|Truck|23-Apr-09|23-Apr-09|3930|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.992000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17334</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11321</td>
+<td>Unit price must be greater than 0</td>
+<td>11321|Ghana|SCMS from RDC|ARV|Didanosine 100mg, chewable/dispersible tablets, 60 Tabs|Truck|12-Aug-09|12-Aug-09|888|0|See DN-1235 (ID#:10769)</td>
+<td>02-DEC-26 11.57.04.994000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17335</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11358</td>
+<td>Unit price must be greater than 0</td>
+<td>11358|Ghana|SCMS from RDC|ARV|Lopinavir/Ritonavir 80/20mg/ml [Kaletra], oral solution, cool, Bottle 5 x 60 ml|Truck|30-Sept-09|12-Aug-09|129|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.04.998000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17336</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11473</td>
+<td>Unit price must be greater than 0</td>
+<td>11473|C̫te d'Ivoire|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|22-Oct-07|22-Oct-07|595|0|See DN-385 (ID#:11186)</td>
+<td>02-DEC-26 11.57.05.010000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17337</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11518</td>
+<td>Unit price must be greater than 0</td>
+<td>11518|Zambia|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs||15-Jan-08|15-Jan-08|2100|0|See DN-481 (ID#:10656)</td>
+<td>02-DEC-26 11.57.05.014000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17338</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11532</td>
+<td>Unit price must be greater than 0</td>
+<td>11532|Pakistan|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|19-May-08|19-May-08|20|0|See DN-732 (ID#:10675)</td>
+<td>02-DEC-26 11.57.05.016000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17339</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11547</td>
+<td>Unit price must be greater than 0</td>
+<td>11547|C̫te d'Ivoire|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|13-Mar-08|13-Mar-08|250|0|1225.42</td>
+<td>02-DEC-26 11.57.05.018000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17340</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11563</td>
+<td>Unit price must be greater than 0</td>
+<td>11563|Kenya|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|23-Oct-08|23-Oct-08|5000|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.05.020000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17341</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11640</td>
+<td>Unit price must be greater than 0</td>
+<td>11640|Ghana|SCMS from RDC|ARV|Stavudine 20mg, capsules, 60 Caps|Truck|12-Aug-09|12-Aug-09|477|0|See DN-1235 (ID#:10769)</td>
+<td>02-DEC-26 11.57.05.029000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17342</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11641</td>
+<td>Unit price must be greater than 0</td>
+<td>11641|Ghana|SCMS from RDC|ARV|Abacavir 20mg/ml, oral solution, Bottle, 240 ml|Truck|12-Aug-09|12-Aug-09|374|0|See DN-1235 (ID#:10769)</td>
+<td>02-DEC-26 11.57.05.030000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17343</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11693</td>
+<td>Unit price must be greater than 0</td>
+<td>11693|Lebanon|SCMS from RDC|ARV|Didanosine 100mg, chewable/dispersible tablets, 60 Tabs|Air|18-Nov-09|18-Nov-09|120|0|See DN-1487 (ID#:11073)</td>
+<td>02-DEC-26 11.57.05.035000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17344</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11694</td>
+<td>Unit price must be greater than 0</td>
+<td>11694|Lebanon|SCMS from RDC|ARV|Lamivudine 150mg, tablets, 60 Tabs|Air|24-Nov-09|24-Nov-09|200|0|See DN-1488 (ID#:11074)</td>
+<td>02-DEC-26 11.57.05.036000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17345</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11821</td>
+<td>Unit price must be greater than 0</td>
+<td>11821|Rwanda|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|05-Dec-07|05-Dec-07|405|0|See DN-500 (ID#:11213)</td>
+<td>02-DEC-26 11.57.05.046000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17346</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>11966</td>
+<td>Unit price must be greater than 0</td>
+<td>11966|Kenya|SCMS from RDC|ARV|Efavirenz 200mg, capsule, 90 Caps|Truck|23-Apr-09|23-Apr-09|170|0|See DN-1193 (ID#:11312)</td>
+<td>02-DEC-26 11.57.05.117000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17347</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12016</td>
+<td>Unit price must be greater than 0</td>
+<td>12016|Lebanon|SCMS from RDC|ARV|Zidovudine 10mg/ml, oral solution, Bottle, 240 ml|Air|18-Nov-09|18-Nov-09|24|0|See DN-1487 (ID#:11073)</td>
+<td>02-DEC-26 11.57.05.122000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17348</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12128</td>
+<td>Unit price must be greater than 0</td>
+<td>12128|C̫te d'Ivoire|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|25-Jan-08|25-Jan-08|1250|0|See DN-545 (ID#:11817)</td>
+<td>02-DEC-26 11.57.05.130000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17349</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12200</td>
+<td>Unit price must be greater than 0</td>
+<td>12200|Botswana|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|25-Mar-08|25-Mar-08|200|0|See DN-678 (ID#:12199)</td>
+<td>02-DEC-26 11.57.05.138000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17350</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12205</td>
+<td>Unit price must be greater than 0</td>
+<td>12205|Namibia|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|17-Apr-08|17-Apr-08|90|0|See DN-650 (ID#:11897)</td>
+<td>02-DEC-26 11.57.05.140000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17351</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12326</td>
+<td>Unit price must be greater than 0</td>
+<td>12326|Lebanon|SCMS from RDC|ARV|Nevirapine 10mg/ml, oral suspension, Bottle, 240 ml|Air|18-Nov-09|18-Nov-09|50|0|See DN-1486 (ID#:11072)</td>
+<td>02-DEC-26 11.57.05.172000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17352</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12327</td>
+<td>Unit price must be greater than 0</td>
+<td>12327|Lebanon|SCMS from RDC|ARV|Nevirapine 200mg, tablets, 60 Tabs|Air|24-Nov-09|24-Nov-09|200|0|See DN-1488 (ID#:11074)</td>
+<td>02-DEC-26 11.57.05.173000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17353</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12462</td>
+<td>Unit price must be greater than 0</td>
+<td>12462|Rwanda|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|28-Jan-08|28-Jan-08|1250|0|See DN-572 (ID#:11840)</td>
+<td>02-DEC-26 11.57.05.187000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17354</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12499</td>
+<td>Unit price must be greater than 0</td>
+<td>12499|Kenya|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|05-Mar-08|05-Mar-08|1550|0|See DN-675 (ID#:11247)</td>
+<td>02-DEC-26 11.57.05.191000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17355</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12510</td>
+<td>Unit price must be greater than 0</td>
+<td>12510|Kenya|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|26-May-08|26-May-08|1000|0|See DN-760 (ID#:12207)</td>
+<td>02-DEC-26 11.57.05.193000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17356</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12522</td>
+<td>Unit price must be greater than 0</td>
+<td>12522|Mozambique|SCMS from RDC|ARV|Ritonavir 100mg [Norvir], capsules, cool, 4 x 84 Caps|Air|27-Nov-08|27-Nov-08|180|0|2765.64</td>
+<td>02-DEC-26 11.57.05.194000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17357</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12581</td>
+<td>Unit price must be greater than 0</td>
+<td>12581|Ghana|SCMS from RDC|ARV|Lopinavir/Ritonavir 80/20mg/ml [Kaletra], oral solution, cool, Bottle 5 x 60 ml|Truck|12-Aug-09|12-Aug-09|1059|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.05.204000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17358</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12723</td>
+<td>Unit price must be greater than 0</td>
+<td>12723|Zambia|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs||17-Oct-07|17-Oct-07|872|0|See DN-380 (ID#:10622)</td>
+<td>02-DEC-26 11.57.05.214000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17359</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12805</td>
+<td>Unit price must be greater than 0</td>
+<td>12805|Kenya|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Truck|31-Mar-08|31-Mar-08|2000|0|See DN-697 (ID#:12202)</td>
+<td>02-DEC-26 11.57.05.223000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17360</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12810</td>
+<td>Unit price must be greater than 0</td>
+<td>12810|Zimbabwe|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|17-Jun-08|17-Jun-08|550|0|See DN-773 (ID#:11267)</td>
+<td>02-DEC-26 11.57.05.223000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17361</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12826</td>
+<td>Unit price must be greater than 0</td>
+<td>12826|Pakistan|SCMS from RDC|HRDT|HIV, Lancet, Safety, for HIV Test kits, 100 Pcs|Air|17-Nov-08|17-Nov-08|12|0|See DN-1004 (ID#:11280)</td>
+<td>02-DEC-26 11.57.05.225000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17362</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12830</td>
+<td>Unit price must be greater than 0</td>
+<td>12830|Kenya|SCMS from RDC|ARV|Efavirenz 600mg, tablets, 30 Tabs|Air|15-Jan-09|15-Jan-09|3770|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.05.226000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17363</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12883</td>
+<td>Unit price must be greater than 0</td>
+<td>12883|Ghana|SCMS from RDC|ARV|Zidovudine 300mg, tablets, 60 Tabs|Truck|12-Aug-09|12-Aug-09|8346|0|See DN-1235 (ID#:10769)</td>
+<td>02-DEC-26 11.57.05.233000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17364</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12922</td>
+<td>Unit price must be greater than 0</td>
+<td>12922|Ghana|SCMS from RDC|ARV|Lopinavir/Ritonavir 80/20mg/ml [Kaletra], oral solution, cool, Bottle 5 x 60 ml|Truck|30-Sept-09|12-Aug-09|276|0|See DN-1473 (ID#:11358)</td>
+<td>02-DEC-26 11.57.05.237000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17365</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>12923</td>
+<td>Unit price must be greater than 0</td>
+<td>12923|Ghana|SCMS from RDC|ARV|Lopinavir/Ritonavir 80/20mg/ml [Kaletra], oral solution, cool, Bottle 5 x 60 ml|Truck|30-Sept-09|12-Aug-09|896|0|See DN-1473 (ID#:11358)</td>
+<td>02-DEC-26 11.57.05.237000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17366</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>14079</td>
+<td>Unit price must be greater than 0</td>
+<td>14079|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|17-Sept-13|2915|0|20583.37</td>
+<td>02-DEC-26 11.57.05.248000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17367</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>17135</td>
+<td>Unit price must be greater than 0</td>
+<td>17135|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|13-Sept-13|3053|0|21384.75</td>
+<td>02-DEC-26 11.57.05.272000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17368</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>19405</td>
+<td>Unit price must be greater than 0</td>
+<td>19405|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|16-Sept-13|3039|0|21351.18</td>
+<td>02-DEC-26 11.57.05.335000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17369</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>24653</td>
+<td>Unit price must be greater than 0</td>
+<td>24653|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|15-Sept-13|3029|0|21384.75</td>
+<td>02-DEC-26 11.57.05.385000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17370</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>24990</td>
+<td>Unit price must be greater than 0</td>
+<td>24990|Namibia|Trinity Biotech, Plc|HRDT|HIV 1/2, Uni-Gold HIV Kit, 20 Tests|Air|11-Nov-09|11-Nov-09|25|0|751.43</td>
+<td>02-DEC-26 11.57.05.388000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17371</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>47301</td>
+<td>Unit price must be greater than 0</td>
+<td>47301|Zimbabwe|MYLAN LABORATORIES LTD (FORMERLY MATRIX LABORATORIES)|ARV|Lamivudine/Nevirapine/Zidovudine 30/50/60mg, dispersible tablets, 60 Tabs|Air|03-Feb-15|03-Feb-15|814|0|1344.94</td>
+<td>02-DEC-26 11.57.05.619000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17372</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>50483</td>
+<td>Unit price must be greater than 0</td>
+<td>50483|Rwanda|Aurobindo Pharma Limited|ARV|Tenofovir Disoproxil Fumarate 300mg, tablets, 30 Tabs|Air|19-Nov-09|19-Nov-09|250|0|280.23</td>
+<td>02-DEC-26 11.57.05.644000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17373</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>56899</td>
+<td>Unit price must be greater than 0</td>
+<td>56899|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|16-Sept-13|2330|0|16382.89</td>
+<td>02-DEC-26 11.57.05.749000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17374</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>61493</td>
+<td>Unit price must be greater than 0</td>
+<td>61493|Dominican Republic|Standard Diagnostics, Inc.|HRDT|Chase Buffer, Determine, 100 Tests, 2.5ml x 1 Vial|Air|29-Oct-13|29-Oct-13|112|0|1428.23</td>
+<td>02-DEC-26 11.57.05.784000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17375</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>65555</td>
+<td>Unit price must be greater than 0</td>
+<td>65555|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|17-Sept-13|16-Sept-13|3015|0|20906.77</td>
+<td>02-DEC-26 11.57.05.820000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17376</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>67769</td>
+<td>Unit price must be greater than 0</td>
+<td>67769|Dominican Republic|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|29-Oct-13|29-Oct-13|112|0|See ASN-22277 (ID#:61493)</td>
+<td>02-DEC-26 11.57.05.840000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17377</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>72922</td>
+<td>Unit price must be greater than 0</td>
+<td>72922|Tanzania|Standard Diagnostics, Inc.|HRDT|HIV 1/2, Determine Complete HIV Kit, 100 Tests|Air|20-Sept-13|20-Sept-13|3781|0|25778.9</td>
+<td>02-DEC-26 11.57.05.931000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17378</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>82725</td>
+<td>Unit price must be greater than 0</td>
+<td>82725|South Sudan|SCMS from RDC|ARV|Lamivudine/Nevirapine/Zidovudine 30/50/60mg, [DON] dispersible tablets, 60 Tabs|Air|30-Jan-15|16-Dec-14|6459|0|11705.87</td>
+<td>02-DEC-26 11.57.06.064000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17379</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>84945</td>
+<td>Unit price must be greater than 0</td>
+<td>84945|Zimbabwe|SCMS from RDC|ARV|Abacavir 20mg/ml, [DON] oral solution, Bottle, 240 ml|Truck|25-Aug-14|12-Sept-14|301|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.06.437000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17380</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>85426</td>
+<td>Unit price must be greater than 0</td>
+<td>85426|C̫te d'Ivoire|SCMS from RDC|ARV|Didanosine 200mg, [DON] delayed-release capsules, 30 Caps|Truck|07-Jan-14|14-Dec-13|1200|0|1532.73</td>
+<td>02-DEC-26 11.57.06.540000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17381</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>85539</td>
+<td>Unit price must be greater than 0</td>
+<td>85539|Zimbabwe|SCMS from RDC|ARV|Efavirenz/Lamivudine/Tenofovir Disoproxil Fumarate 600/300/300mg, tablets, 30 Tabs|Truck|31-Jan-15|30-Oct-14|6|0|See DN-3974 (ID#:82745)</td>
+<td>02-DEC-26 11.57.06.551000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17382</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>86064</td>
+<td>Unit price must be greater than 0</td>
+<td>86064|Kenya|SCMS from RDC|HRDT|HIV 1/2/O, First Response HIV 1-2.0, v.3.0 Cards Kit, 30 Tests|Truck|03-Apr-14|11-Mar-14|2429|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.06.615000000 AM</td>
+	</tr>
+	<tr>
+<td align="right">17383</td>
+<td align="right">6</td>
+<td>SHIPMENTS</td>
+<td>86604</td>
+<td>Unit price must be greater than 0</td>
+<td>86604|Dominican Republic|SCMS from RDC|ARV|Lopinavir/Ritonavir 200/50mg, [DON] tablets, 120 Tabs|Air|26-Sept-13|21-May-13|93|0|Invoiced Separately</td>
+<td>02-DEC-26 11.57.06.715000000 AM</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT /*insert*/ * FROM rejected_rows--></body></html>
