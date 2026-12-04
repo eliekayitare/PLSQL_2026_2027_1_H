@@ -1,11 +1,7 @@
 # Registrar Module 2.0 - Packages
 
-**Student:** Christian KARURANGA
-**Student ID:** 27839
-**Branch:** `27839_christian_karuranga_assignment5`
-**Database:** XEPDB1
-
----
+**Student:** Nkurunziza Umberto Andy
+**Student ID:** 29815
 
 ## 1. How to run
 
