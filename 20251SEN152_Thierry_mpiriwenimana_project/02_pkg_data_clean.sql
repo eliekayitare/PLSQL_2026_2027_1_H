@@ -1,4 +1,6 @@
-
+-- =====================================================================
+-- PKG_DATA_CLEAN  (adds duplicates, outlier flags, rollback)
+-- =====================================================================
 
 CREATE OR REPLACE PACKAGE pkg_data_clean AS
   FUNCTION clean_country(p_name IN VARCHAR2) RETURN VARCHAR2;
@@ -342,12 +344,86 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
     CLOSE c_stg;
 
     finish_load(l_load, l_read, l_loaded, l_rejected);
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      RAISE_APPLICATION_ERROR(-20101,
+        'Inflation load failed and was rolled back: ' || SQLERRM);
   END load_inflation;
 
   -- ---------------- shipments ----------------
   PROCEDURE load_shipments IS
-    CURSOR c_stg IS SELECT * FROM stg_shipments;
-    TYPE t_stg_tab IS TABLE OF stg_shipments%ROWTYPE;
+    -- dup_rank > 1 marks an exact copy (all columns except id) of an earlier row
+    CURSOR c_stg IS
+      SELECT s.*,
+             ROW_NUMBER() OVER (PARTITION BY s.project_code,
+                                  s.pq_no,
+                                  s.po_so_no,
+                                  s.asn_dn_no,
+                                  s.country,
+                                  s.managed_by,
+                                  s.fulfill_via,
+                                  s.vendor_inco_term,
+                                  s.shipment_mode,
+                                  s.pq_first_sent_to_client_date,
+                                  s.po_sent_to_vendor_date,
+                                  s.scheduled_delivery_date,
+                                  s.delivered_to_client_date,
+                                  s.delivery_recorded_date,
+                                  s.product_group,
+                                  s.sub_classification,
+                                  s.vendor,
+                                  s.item_description,
+                                  s.molecule_test_type,
+                                  s.brand,
+                                  s.dosage,
+                                  s.dosage_form,
+                                  s.unit_of_measure_per_pack,
+                                  s.line_item_quantity,
+                                  s.line_item_value,
+                                  s.pack_price,
+                                  s.unit_price,
+                                  s.manufacturing_site,
+                                  s.first_line_designation,
+                                  s.weight_kilograms,
+                                  s.freight_cost_usd,
+                                  s.line_item_insurance_usd
+                                ORDER BY pkg_data_clean.to_num(s.id)) AS dup_rank,
+             FIRST_VALUE(s.id) OVER (PARTITION BY s.project_code,
+                                  s.pq_no,
+                                  s.po_so_no,
+                                  s.asn_dn_no,
+                                  s.country,
+                                  s.managed_by,
+                                  s.fulfill_via,
+                                  s.vendor_inco_term,
+                                  s.shipment_mode,
+                                  s.pq_first_sent_to_client_date,
+                                  s.po_sent_to_vendor_date,
+                                  s.scheduled_delivery_date,
+                                  s.delivered_to_client_date,
+                                  s.delivery_recorded_date,
+                                  s.product_group,
+                                  s.sub_classification,
+                                  s.vendor,
+                                  s.item_description,
+                                  s.molecule_test_type,
+                                  s.brand,
+                                  s.dosage,
+                                  s.dosage_form,
+                                  s.unit_of_measure_per_pack,
+                                  s.line_item_quantity,
+                                  s.line_item_value,
+                                  s.pack_price,
+                                  s.unit_price,
+                                  s.manufacturing_site,
+                                  s.first_line_designation,
+                                  s.weight_kilograms,
+                                  s.freight_cost_usd,
+                                  s.line_item_insurance_usd
+                                ORDER BY pkg_data_clean.to_num(s.id)) AS first_id
+        FROM stg_shipments s;
+    TYPE t_stg_tab IS TABLE OF c_stg%ROWTYPE;
     l_rows     t_stg_tab;
 
     TYPE t_ship_tab IS TABLE OF shipments%ROWTYPE INDEX BY PLS_INTEGER;
@@ -363,7 +439,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
     l_loaded   NUMBER := 0;
     l_rejected NUMBER := 0;
 
-    r          stg_shipments%ROWTYPE;
+    r          c_stg%ROWTYPE;
     rec        shipments%ROWTYPE;
     l_empty    shipments%ROWTYPE;
     l_reason   VARCHAR2(400);
@@ -375,7 +451,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
     l_mode     VARCHAR2(100);
     l_num      NUMBER;
     l_orig     VARCHAR2(4000);
+    m_med      t_map;
+    l_med      NUMBER;
+    l_med_freight NUMBER;
+    l_flag     VARCHAR2(200);
     n          PLS_INTEGER;
+
+    PROCEDURE add_flag(p_flags IN OUT VARCHAR2, p_new IN VARCHAR2) IS
+    BEGIN
+      IF p_flags IS NULL THEN
+        p_flags := p_new;
+      ELSE
+        p_flags := p_flags || ',' || p_new;
+      END IF;
+    END add_flag;
 
     PROCEDURE flush_batch IS
       l_cnt  PLS_INTEGER;
@@ -421,6 +510,19 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
     FOR x IN (SELECT product_id, item_description, dosage, dosage_form FROM products) LOOP
       m_prod(product_key(x.item_description, x.dosage, x.dosage_form)) := x.product_id;
     END LOOP;
+
+    -- medians used to FLAG outliers (the rows are still loaded)
+    FOR x IN (SELECT UPPER(TRIM(item_description)) AS k,
+                     MEDIAN(pkg_data_clean.to_num(unit_price)) AS m
+                FROM stg_shipments
+               WHERE TRIM(item_description) IS NOT NULL
+                 AND pkg_data_clean.to_num(unit_price) > 0
+               GROUP BY UPPER(TRIM(item_description))) LOOP
+      m_med(x.k) := x.m;
+    END LOOP;
+    SELECT MEDIAN(pkg_data_clean.to_num(freight_cost_usd)) INTO l_med_freight
+      FROM stg_shipments
+     WHERE pkg_data_clean.to_num(freight_cost_usd) >= 0;
 
     OPEN c_stg;
     LOOP
@@ -468,6 +570,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
           l_reason := 'Vendor missing or not found';
         ELSIF rec.product_id IS NULL THEN
           l_reason := 'Product not found or unknown product group';
+        ELSIF r.dup_rank > 1 THEN
+          l_reason := 'Duplicate of shipment ' || r.first_id;
         END IF;
 
         IF l_reason IS NOT NULL THEN
@@ -523,6 +627,21 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
             rec.insurance_usd := l_num;
           END IF;
 
+          -- FLAG rule: load the row but mark it with a warning
+          l_flag := NULL;
+          l_med := get_id(m_med, UPPER(TRIM(r.item_description)));
+          IF l_med IS NOT NULL AND l_price > 5 * l_med THEN
+            add_flag(l_flag, 'PRICE_OUTLIER');
+          END IF;
+          IF l_med_freight IS NOT NULL AND rec.freight_cost_usd IS NOT NULL
+             AND rec.freight_cost_usd > 20 * l_med_freight THEN
+            add_flag(l_flag, 'FREIGHT_OUTLIER');
+          END IF;
+          IF l_deliv IS NOT NULL AND ABS(l_deliv - l_sched) > 180 THEN
+            add_flag(l_flag, 'DATE_GAP_OVER_180');
+          END IF;
+          rec.quality_flag := l_flag;
+
           rec.created_at := SYSDATE;
 
           n := l_good.COUNT + 1;
@@ -535,6 +654,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
     CLOSE c_stg;
 
     finish_load(l_load, l_read, l_loaded, l_rejected);
+  EXCEPTION
+    WHEN OTHERS THEN
+      ROLLBACK;
+      RAISE_APPLICATION_ERROR(-20100,
+        'Shipment load failed and was rolled back: ' || SQLERRM);
   END load_shipments;
 
   -- ---------------- report ----------------
@@ -555,6 +679,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
                ORDER BY source_name, total DESC) LOOP
       DBMS_OUTPUT.PUT_LINE(RPAD(y.source_name, 12) || RPAD(y.reason, 55) || y.total);
     END LOOP;
+    DBMS_OUTPUT.PUT_LINE('----- loaded with a warning flag -----');
+    FOR z IN (SELECT 'PRICE_OUTLIER' AS tag, COUNT(*) AS total FROM shipments
+               WHERE quality_flag LIKE '%PRICE_OUTLIER%'
+              UNION ALL
+              SELECT 'FREIGHT_OUTLIER', COUNT(*) FROM shipments
+               WHERE quality_flag LIKE '%FREIGHT_OUTLIER%'
+              UNION ALL
+              SELECT 'DATE_GAP_OVER_180', COUNT(*) FROM shipments
+               WHERE quality_flag LIKE '%DATE_GAP_OVER_180%') LOOP
+      DBMS_OUTPUT.PUT_LINE(RPAD(z.tag, 20) || z.total);
+    END LOOP;
   END print_report;
 
   -- ---------------- run everything ----------------
@@ -569,3 +704,5 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_clean AS
 
 END pkg_data_clean;
 /
+
+SHOW ERRORS PACKAGE BODY pkg_data_clean
