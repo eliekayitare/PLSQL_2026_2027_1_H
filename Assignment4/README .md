@@ -2,8 +2,8 @@
 
 This project is a collection of Oracle SQL and PL/SQL scripts for running a student registration database. It covers enrolling students in courses, recording scores, working out GPAs, and printing course reports. The logic lives in reusable functions and procedures, with an audit log that tracks changes and a final "registration day" test that exercises everything end to end.
 
-> **Author:** Fiacre Mugisha
-> **Student ID:** 26854
+> **Author:** Nkurunziza Umberto Andy
+> **Student ID:** 29815
 > **Course / Assignment:** _Course code and assignment title_
 > **Database:** Oracle (developed in SQL Developer, schema `LECTURER`)
 
