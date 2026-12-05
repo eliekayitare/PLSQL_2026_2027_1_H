@@ -1,6 +1,6 @@
 # Registrar Module: Triggers (Assignment 6)
 
-**Author:** Fiacre Mugisha | **ID:** 26854 | **Branch:** 26854\_fiacre\_mugisha\_assignment6 | **Database:** Oracle XEPDB1, user LECTURER
+**Author:** Nkurunziza Umberto Andy | **ID:** 29815 | **Branch:** 29815\_andy\_nkurunziza\_assignment6 | **Database:** Oracle XEPDB1, user LECTURER
 
 ## What this project is about
 
