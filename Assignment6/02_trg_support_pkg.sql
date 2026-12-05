@@ -2,8 +2,8 @@ SET SERVEROUTPUT ON
 SET LINESIZE 200
 SET PAGESIZE 100
 -- ===========================================
--- PHASE 5.2: Trigger management (for the DBA)
--- Author : Fiacre Mugisha | ID: 26854
+-- PHASE 5.2: Trigger management
+-- Author : Nkurunziza Umberto Andy | ID: 29815
 -- ===========================================
 
 -- 1. All triggers
