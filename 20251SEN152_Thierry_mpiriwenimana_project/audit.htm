@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "AUDIT_ID"; }
+td:nth-of-type(2):before { content: "TABLE_NAME"; }
+td:nth-of-type(3):before { content: "RECORD_ID"; }
+td:nth-of-type(4):before { content: "ACTION"; }
+td:nth-of-type(5):before { content: "OLD_VALUE"; }
+td:nth-of-type(6):before { content: "NEW_VALUE"; }
+td:nth-of-type(7):before { content: "CHANGED_BY"; }
+td:nth-of-type(8):before { content: "CHANGED_AT"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>AUDIT_ID</th>
+	<th>TABLE_NAME</th>
+	<th>RECORD_ID</th>
+	<th>ACTION</th>
+	<th>OLD_VALUE</th>
+	<th>NEW_VALUE</th>
+	<th>CHANGED_BY</th>
+	<th>CHANGED_AT</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td align="right">24</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: user 'your_analyst_username' does not exist.</td>
+<td>your_analyst_username</td>
+<td>05-DEC-26 07.51.41.418000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">25</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: user 'your_analyst_username' does not exist.</td>
+<td>your_analyst_username</td>
+<td>05-DEC-26 07.51.53.950000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">26</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>05-DEC-26 11.21.51.594000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">27</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>05-DEC-26 11.22.01.864000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">28</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>05-DEC-26 11.45.42.745000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">1</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>04-DEC-26 01.29.14.789000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">2</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: account 'old_pharm' is inactive.</td>
+<td>old_pharm</td>
+<td>04-DEC-26 01.29.14.870000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">3</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: user 'nobody' does not exist.</td>
+<td>nobody</td>
+<td>04-DEC-26 01.29.14.925000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">4</td>
+<td>APP_USERS</td>
+<td>newuser1</td>
+<td>INSERT</td>
+<td>&nbsp;</td>
+<td>role_id=3; active=Y</td>
+<td>ADMIN1</td>
+<td>04-DEC-26 01.29.15.029000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">5</td>
+<td>APP_USERS</td>
+<td>newuser1</td>
+<td>UPDATE</td>
+<td>role_id=3; active=Y</td>
+<td>role_id=3; active=N</td>
+<td>ADMIN1</td>
+<td>04-DEC-26 01.29.15.064000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">6</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role ANALYST cannot do this action. Allowed roles: ADMIN.</td>
+<td>analyst1</td>
+<td>04-DEC-26 01.29.15.132000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">7</td>
+<td>SHIPMENTS</td>
+<td>86824</td>
+<td>INSERT</td>
+<td>&nbsp;</td>
+<td>status=PENDING; unit_price=.4994; quantity=500</td>
+<td>ANALYST1</td>
+<td>04-DEC-26 01.29.15.530000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">8</td>
+<td>SHIPMENTS</td>
+<td>86824</td>
+<td>UPDATE</td>
+<td>status=PENDING; delivered=; delay_days=</td>
+<td>status=DELAYED; delivered=2026-11-24; delay_days=80</td>
+<td>ANALYST1</td>
+<td>04-DEC-26 01.29.15.697000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">9</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>05-DEC-26 06.06.10.397000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">10</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: account 'old_pharm' is inactive.</td>
+<td>old_pharm</td>
+<td>05-DEC-26 06.06.10.488000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">11</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: user 'nobody' does not exist.</td>
+<td>nobody</td>
+<td>05-DEC-26 06.06.10.562000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">12</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role ANALYST cannot do this action. Allowed roles: ADMIN.</td>
+<td>analyst1</td>
+<td>05-DEC-26 06.06.11.357000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">13</td>
+<td>SHIPMENTS</td>
+<td>86825</td>
+<td>INSERT</td>
+<td>&nbsp;</td>
+<td>status=PENDING; unit_price=.5001; quantity=500</td>
+<td>ANALYST1</td>
+<td>05-DEC-26 06.06.11.902000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">14</td>
+<td>SHIPMENTS</td>
+<td>86825</td>
+<td>UPDATE</td>
+<td>status=PENDING; delivered=; delay_days=</td>
+<td>status=DELAYED; delivered=2026-11-25; delay_days=80</td>
+<td>ANALYST1</td>
+<td>05-DEC-26 06.06.12.196000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">15</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role PHARMACIST cannot do this action. Allowed roles: ADMIN,ANALYST.</td>
+<td>pharm1</td>
+<td>05-DEC-26 06.06.17.693000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">16</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: account 'old_pharm' is inactive.</td>
+<td>old_pharm</td>
+<td>05-DEC-26 06.06.17.748000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">17</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: user 'nobody' does not exist.</td>
+<td>nobody</td>
+<td>05-DEC-26 06.06.17.783000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">18</td>
+<td>ACCESS</td>
+<td>&nbsp;</td>
+<td>DENIED</td>
+<td>&nbsp;</td>
+<td>Access denied: role ANALYST cannot do this action. Allowed roles: ADMIN.</td>
+<td>analyst1</td>
+<td>05-DEC-26 06.06.17.878000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">19</td>
+<td>SHIPMENTS</td>
+<td>86826</td>
+<td>INSERT</td>
+<td>&nbsp;</td>
+<td>status=PENDING; unit_price=.5007; quantity=500</td>
+<td>ANALYST1</td>
+<td>05-DEC-26 06.06.18.018000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">20</td>
+<td>SHIPMENTS</td>
+<td>86826</td>
+<td>UPDATE</td>
+<td>status=PENDING; delivered=; delay_days=</td>
+<td>status=DELAYED; delivered=2026-11-25; delay_days=80</td>
+<td>ANALYST1</td>
+<td>05-DEC-26 06.06.18.069000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">21</td>
+<td>SHIPMENTS</td>
+<td>86824</td>
+<td>DELETE</td>
+<td>status=DELAYED; unit_price=.4994</td>
+<td>&nbsp;</td>
+<td>PHARM1</td>
+<td>05-DEC-26 06.48.55.540000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">22</td>
+<td>SHIPMENTS</td>
+<td>86825</td>
+<td>DELETE</td>
+<td>status=DELAYED; unit_price=.5001</td>
+<td>&nbsp;</td>
+<td>PHARM1</td>
+<td>05-DEC-26 06.48.55.548000000 PM</td>
+	</tr>
+	<tr>
+<td align="right">23</td>
+<td>SHIPMENTS</td>
+<td>86826</td>
+<td>DELETE</td>
+<td>status=DELAYED; unit_price=.5007</td>
+<td>&nbsp;</td>
+<td>PHARM1</td>
+<td>05-DEC-26 06.48.55.549000000 PM</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT * FROM audit_log--></body></html>
