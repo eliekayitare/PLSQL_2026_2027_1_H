@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "SHIP_MODE"; }
+td:nth-of-type(2):before { content: "DELIVERED"; }
+td:nth-of-type(3):before { content: "AVG_DELAY_DAYS"; }
+td:nth-of-type(4):before { content: "DELAY_RATE_PCT"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>SHIP_MODE</th>
+	<th>DELIVERED</th>
+	<th>AVG_DELAY_DAYS</th>
+	<th>DELAY_RATE_PCT</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td>Air Charter</td>
+<td align="right">650</td>
+<td align="right">1226.39</td>
+<td align="right">31.5</td>
+	</tr>
+	<tr>
+<td>Truck</td>
+<td align="right">2805</td>
+<td align="right">600.59</td>
+<td align="right">15.8</td>
+	</tr>
+	<tr>
+<td>Ocean</td>
+<td align="right">371</td>
+<td align="right">409.03</td>
+<td align="right">12.9</td>
+	</tr>
+	<tr>
+<td>Air</td>
+<td align="right">6039</td>
+<td align="right">371.21</td>
+<td align="right">10.2</td>
+	</tr>
+	<tr>
+<td>(missing)</td>
+<td align="right">356</td>
+<td align="right">12.39</td>
+<td align="right">1.1</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT NVL(shipment_mode, '(missing)') AS ship_mode,
+       COUNT(*) AS delivered,
+       ROUND(AVG(delay_days), 2) AS avg_delay_days,
+       ROUND(100 * SUM(CASE WHEN status = 'DELAYED' THEN 1 ELSE 0 END) / COUNT(*), 1) AS delay_rate_pct
+  FROM shipments
+ WHERE delivered_date IS NOT NULL
+ GROUP BY shipment_mode
+ ORDER BY delay_rate_pct DESC--></body></html>
