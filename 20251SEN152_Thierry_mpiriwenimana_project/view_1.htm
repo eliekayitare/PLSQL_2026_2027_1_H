@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "ITEM_DESCRIPTION"; }
+td:nth-of-type(2):before { content: "GROUP_CODE"; }
+td:nth-of-type(3):before { content: "FIRST_YEAR"; }
+td:nth-of-type(4):before { content: "LAST_YEAR"; }
+td:nth-of-type(5):before { content: "FIRST_PRICE"; }
+td:nth-of-type(6):before { content: "LAST_PRICE"; }
+td:nth-of-type(7):before { content: "GROWTH_PCT"; }
+td:nth-of-type(8):before { content: "TOTAL_SHIPMENTS"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>ITEM_DESCRIPTION</th>
+	<th>GROUP_CODE</th>
+	<th>FIRST_YEAR</th>
+	<th>LAST_YEAR</th>
+	<th>FIRST_PRICE</th>
+	<th>LAST_PRICE</th>
+	<th>GROWTH_PCT</th>
+	<th>TOTAL_SHIPMENTS</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td>Atazanavir 150mg [Reyataz], capsules, 60 Caps</td>
+<td>ARV</td>
+<td align="right">3</td>
+<td align="right">30</td>
+<td align="right">0.37</td>
+<td align="right">5.03</td>
+<td align="right">1259.5</td>
+<td align="right">16</td>
+	</tr>
+	<tr>
+<td>Nelfinavir (as mesilate) 250mg [Viracept], tablets, 270 Tabs</td>
+<td>ARV</td>
+<td align="right">2</td>
+<td align="right">27</td>
+<td align="right">0.29</td>
+<td align="right">0.61</td>
+<td align="right">110.3</td>
+<td align="right">10</td>
+	</tr>
+	<tr>
+<td>Lamivudine 10mg/ml [Epivir], oral solution, Bottle, 240 ml</td>
+<td>ARV</td>
+<td align="right">1</td>
+<td align="right">31</td>
+<td align="right">0.02</td>
+<td align="right">0.03</td>
+<td align="right">50</td>
+<td align="right">16</td>
+	</tr>
+	<tr>
+<td>Lopinavir/Ritonavir 80/20mg/ml [Kaletra], oral solution, cool, Bottle 5 x 60 ml</td>
+<td>ARV</td>
+<td align="right">1</td>
+<td align="right">31</td>
+<td align="right">0.1</td>
+<td align="right">0.1467</td>
+<td align="right">46.7</td>
+<td align="right">153</td>
+	</tr>
+	<tr>
+<td>Darunavir 300mg [Prezista], tablets, 120 Tabs</td>
+<td>ARV</td>
+<td align="right">2</td>
+<td align="right">31</td>
+<td align="right">0.55</td>
+<td align="right">0.765</td>
+<td align="right">39.1</td>
+<td align="right">28</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT * FROM v_q1_price_growth ORDER BY growth_pct DESC FETCH FIRST 5 ROWS ONLY--></body></html>
