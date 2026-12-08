@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "VENDOR_NAME"; }
+td:nth-of-type(2):before { content: "DELIVERED_SHIPMENTS"; }
+td:nth-of-type(3):before { content: "AVG_DELAY_DAYS"; }
+td:nth-of-type(4):before { content: "DELAYED_SHIPMENTS"; }
+td:nth-of-type(5):before { content: "DELAY_RATE_PCT"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>VENDOR_NAME</th>
+	<th>DELIVERED_SHIPMENTS</th>
+	<th>AVG_DELAY_DAYS</th>
+	<th>DELAYED_SHIPMENTS</th>
+	<th>DELAY_RATE_PCT</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td>SCMS from RDC</td>
+<td align="right">5351</td>
+<td align="right">739.68</td>
+<td align="right">1035</td>
+<td align="right">19.3</td>
+	</tr>
+	<tr>
+<td>BIO-RAD LABORATORIES (FRANCE)</td>
+<td align="right">28</td>
+<td align="right">392.43</td>
+<td align="right">4</td>
+<td align="right">14.3</td>
+	</tr>
+	<tr>
+<td>Orgenics, Ltd</td>
+<td align="right">718</td>
+<td align="right">401.03</td>
+<td align="right">95</td>
+<td align="right">13.2</td>
+	</tr>
+	<tr>
+<td>CIPLA LIMITED</td>
+<td align="right">175</td>
+<td align="right">426.83</td>
+<td align="right">20</td>
+<td align="right">11.4</td>
+	</tr>
+	<tr>
+<td>Aurobindo Pharma Limited</td>
+<td align="right">667</td>
+<td align="right">275.57</td>
+<td align="right">68</td>
+<td align="right">10.2</td>
+	</tr>
+	<tr>
+<td>S. BUYS WHOLESALER</td>
+<td align="right">715</td>
+<td align="right">383.62</td>
+<td align="right">67</td>
+<td align="right">9.4</td>
+	</tr>
+	<tr>
+<td>JSI R&T INSTITUTE, INC.</td>
+<td align="right">38</td>
+<td align="right">346.76</td>
+<td align="right">3</td>
+<td align="right">7.9</td>
+	</tr>
+	<tr>
+<td>CHEMBIO DIAGNOSTIC SYSTEMS, INC.</td>
+<td align="right">109</td>
+<td align="right">157.49</td>
+<td align="right">8</td>
+<td align="right">7.3</td>
+	</tr>
+	<tr>
+<td>EMCURE PHARMACEUTICALS LTD</td>
+<td align="right">41</td>
+<td align="right">223.49</td>
+<td align="right">2</td>
+<td align="right">4.9</td>
+	</tr>
+	<tr>
+<td>ASPEN PHARMACARE</td>
+<td align="right">39</td>
+<td align="right">75.64</td>
+<td align="right">1</td>
+<td align="right">2.6</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT * FROM v_q2_vendor_delays ORDER BY delay_rate_pct DESC FETCH FIRST 10 ROWS ONLY--></body></html>
