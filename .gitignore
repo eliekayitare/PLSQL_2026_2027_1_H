@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Oracle external-table output files (created when Oracle reads the CSVs)
+data/raw/*.log
+data/raw/*.bad
+data/raw/*.dsc
+*.log
+*.bad
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Never commit passwords
+*.env
+connection.txt
