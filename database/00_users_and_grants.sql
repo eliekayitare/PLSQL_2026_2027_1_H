@@ -5,7 +5,6 @@
 -- Purpose: create the 3 database users and the directory for the CSVs.
 -- Safe to run again: it only creates what does not exist yet.
 --
--- BEFORE RUNNING: change the 3 passwords below and write them down.
 -- =====================================================================
 SET SERVEROUTPUT ON
 
@@ -36,9 +35,9 @@ DECLARE
     END IF;
   END;
 BEGIN
-  create_user_if_missing('COURTEDGE',     'ChangeMe_Owner1');   -- owns tables and packages
-  create_user_if_missing('COURTEDGE_APP', 'ChangeMe_App1');     -- login used in the demo
-  create_user_if_missing('AI_READER',     'ChangeMe_AI1');      -- read-only user for the AI
+  create_user_if_missing('COURTEDGE',     'Project123');   -- owns tables and packages
+  create_user_if_missing('COURTEDGE_APP', 'Project123');     -- login used in the demo
+  create_user_if_missing('AI_READER',     'Project123');      -- read-only user for the AI
 END;
 /
 
