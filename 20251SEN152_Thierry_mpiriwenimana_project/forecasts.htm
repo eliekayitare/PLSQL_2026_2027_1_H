@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "FORECAST_ID"; }
+td:nth-of-type(2):before { content: "GROUP_CODE"; }
+td:nth-of-type(3):before { content: "FORECAST_YEAR"; }
+td:nth-of-type(4):before { content: "METHOD"; }
+td:nth-of-type(5):before { content: "PREDICTED_PRICE"; }
+td:nth-of-type(6):before { content: "MAE"; }
+td:nth-of-type(7):before { content: "CREATED_BY"; }
+td:nth-of-type(8):before { content: "CREATED_AT"; }
+td:nth-of-type(9):before { content: "RMSE"; }
+td:nth-of-type(10):before { content: "R2"; }
+td:nth-of-type(11):before { content: "TRAIN_MAE"; }
+td:nth-of-type(12):before { content: "IS_BEST"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>FORECAST_ID</th>
+	<th>GROUP_CODE</th>
+	<th>FORECAST_YEAR</th>
+	<th>METHOD</th>
+	<th>PREDICTED_PRICE</th>
+	<th>MAE</th>
+	<th>CREATED_BY</th>
+	<th>CREATED_AT</th>
+	<th>RMSE</th>
+	<th>R2</th>
+	<th>TRAIN_MAE</th>
+	<th>IS_BEST</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td align="right">181</td>
+<td>ARV</td>
+<td align="right">2016</td>
+<td>LINEAR_REG</td>
+<td align="right">0.2087</td>
+<td align="right">0.0552</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0617</td>
+<td align="right">-1.6943</td>
+<td align="right">0.0196</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">182</td>
+<td>ARV</td>
+<td align="right">2016</td>
+<td>MOVING_AVG</td>
+<td align="right">0.2189</td>
+<td align="right">0.0443</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0467</td>
+<td align="right">-0.5404</td>
+<td align="right">0.0315</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">183</td>
+<td>ARV</td>
+<td align="right">2017</td>
+<td>LINEAR_REG</td>
+<td align="right">0.2069</td>
+<td align="right">0.0552</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0617</td>
+<td align="right">-1.6943</td>
+<td align="right">0.0196</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">184</td>
+<td>ARV</td>
+<td align="right">2017</td>
+<td>MOVING_AVG</td>
+<td align="right">0.2189</td>
+<td align="right">0.0443</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0467</td>
+<td align="right">-0.5404</td>
+<td align="right">0.0315</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">185</td>
+<td>ARV</td>
+<td align="right">2018</td>
+<td>LINEAR_REG</td>
+<td align="right">0.2052</td>
+<td align="right">0.0552</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0617</td>
+<td align="right">-1.6943</td>
+<td align="right">0.0196</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">186</td>
+<td>ARV</td>
+<td align="right">2018</td>
+<td>MOVING_AVG</td>
+<td align="right">0.2189</td>
+<td align="right">0.0443</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0467</td>
+<td align="right">-0.5404</td>
+<td align="right">0.0315</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">187</td>
+<td>ARV</td>
+<td align="right">2019</td>
+<td>LINEAR_REG</td>
+<td align="right">0.2034</td>
+<td align="right">0.0552</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0617</td>
+<td align="right">-1.6943</td>
+<td align="right">0.0196</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">188</td>
+<td>ARV</td>
+<td align="right">2019</td>
+<td>MOVING_AVG</td>
+<td align="right">0.2189</td>
+<td align="right">0.0443</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0467</td>
+<td align="right">-0.5404</td>
+<td align="right">0.0315</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">189</td>
+<td>ARV</td>
+<td align="right">2020</td>
+<td>LINEAR_REG</td>
+<td align="right">0.2016</td>
+<td align="right">0.0552</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0617</td>
+<td align="right">-1.6943</td>
+<td align="right">0.0196</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">190</td>
+<td>ARV</td>
+<td align="right">2020</td>
+<td>MOVING_AVG</td>
+<td align="right">0.2189</td>
+<td align="right">0.0443</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">0.0467</td>
+<td align="right">-0.5404</td>
+<td align="right">0.0315</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">191</td>
+<td>HRDT</td>
+<td align="right">2016</td>
+<td>LINEAR_REG</td>
+<td align="right">2.9772</td>
+<td align="right">0.8242</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.0858</td>
+<td align="right">-1.4051</td>
+<td align="right">0.5926</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">192</td>
+<td>HRDT</td>
+<td align="right">2016</td>
+<td>MOVING_AVG</td>
+<td align="right">3.0174</td>
+<td align="right">0.925</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.1601</td>
+<td align="right">-1.7452</td>
+<td align="right">0.6271</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">193</td>
+<td>HRDT</td>
+<td align="right">2017</td>
+<td>LINEAR_REG</td>
+<td align="right">3.0526</td>
+<td align="right">0.8242</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.0858</td>
+<td align="right">-1.4051</td>
+<td align="right">0.5926</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">194</td>
+<td>HRDT</td>
+<td align="right">2017</td>
+<td>MOVING_AVG</td>
+<td align="right">3.0174</td>
+<td align="right">0.925</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.1601</td>
+<td align="right">-1.7452</td>
+<td align="right">0.6271</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">195</td>
+<td>HRDT</td>
+<td align="right">2018</td>
+<td>LINEAR_REG</td>
+<td align="right">3.128</td>
+<td align="right">0.8242</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.0858</td>
+<td align="right">-1.4051</td>
+<td align="right">0.5926</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">196</td>
+<td>HRDT</td>
+<td align="right">2018</td>
+<td>MOVING_AVG</td>
+<td align="right">3.0174</td>
+<td align="right">0.925</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.1601</td>
+<td align="right">-1.7452</td>
+<td align="right">0.6271</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">197</td>
+<td>HRDT</td>
+<td align="right">2019</td>
+<td>LINEAR_REG</td>
+<td align="right">3.2035</td>
+<td align="right">0.8242</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.0858</td>
+<td align="right">-1.4051</td>
+<td align="right">0.5926</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">198</td>
+<td>HRDT</td>
+<td align="right">2019</td>
+<td>MOVING_AVG</td>
+<td align="right">3.0174</td>
+<td align="right">0.925</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.1601</td>
+<td align="right">-1.7452</td>
+<td align="right">0.6271</td>
+<td>N</td>
+	</tr>
+	<tr>
+<td align="right">199</td>
+<td>HRDT</td>
+<td align="right">2020</td>
+<td>LINEAR_REG</td>
+<td align="right">3.2789</td>
+<td align="right">0.8242</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.0858</td>
+<td align="right">-1.4051</td>
+<td align="right">0.5926</td>
+<td>Y</td>
+	</tr>
+	<tr>
+<td align="right">200</td>
+<td>HRDT</td>
+<td align="right">2020</td>
+<td>MOVING_AVG</td>
+<td align="right">3.0174</td>
+<td align="right">0.925</td>
+<td align="right">2</td>
+<td>07-DEC-26</td>
+<td align="right">1.1601</td>
+<td align="right">-1.7452</td>
+<td align="right">0.6271</td>
+<td>N</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT * FROM price_forecasts--></body></html>
