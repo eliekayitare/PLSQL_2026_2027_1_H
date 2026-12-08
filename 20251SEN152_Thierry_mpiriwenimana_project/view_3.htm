@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset='UTF8'>
+  
+  <title>Result Data</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+  }
+  body { 
+    font: 14px/1.4 Palatino, Serif; 
+  }
+  
+  /* 
+  Generic Styling, for Desktops/Laptops 
+  */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+  }
+  /* Zebra striping */
+  tr:nth-of-type(odd) { 
+    background: #eee; 
+  }
+  th { 
+    background: #333; 
+    color: white; 
+    font-weight: bold; 
+  }
+  td, th { 
+    padding: 6px; 
+    border: 1px solid #9B9B9B; 
+    text-align: left; 
+  }
+  @media 
+  only screen and (max-width: 760px),
+  (min-device-width: 768px) and (max-device-width: 1024px)  {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute;top: -9999px;left: -9999px;}
+    tr { border: 1px solid #9B9B9B; }
+    td { border: none;border-bottom: 1px solid #9B9B9B; position: relative;padding-left: 50%; }
+    
+    td:before { position: absolute;top: 6px;left: 6px;width: 45%; padding-right: 10px; white-space: nowrap;}
+    
+    /*
+    Label the data
+    */
+td:nth-of-type(1):before { content: "COUNTRY_NAME"; }
+td:nth-of-type(2):before { content: "SHIPMENTS_WITH_FREIGHT"; }
+td:nth-of-type(3):before { content: "TOTAL_FREIGHT_USD"; }
+td:nth-of-type(4):before { content: "AVG_FREIGHT_USD"; }
+  }
+  
+  /* Smartphones (portrait and landscape) ----------- */
+  @media only screen
+  and (min-device-width : 320px)
+  and (max-device-width : 480px) {
+    body { 
+      padding: 0; 
+      margin: 0; 
+      width: 320px; }
+    }
+  
+  /* iPads (portrait and landscape) ----------- */
+  @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    body { 
+      width: 495px; 
+    }
+  }
+  
+  </style>
+  <!--<![endif]-->
+<script type="text/javascript">
+
+function search(){
+  
+  var s = document.getElementById('search').value;
+
+  rows = document.getElementById('data').getElementsByTagName('TR');
+  for(var i=0;i<rows.length;i++){
+    if ( rows[i].textContent.indexOf(s)>0  || s.length==0 ) {
+	  rows[i].style.display ='';
+    } else {
+      rows[i].style.display ='none';
+    }
+  }
+}
+
+
+var timer;
+function delayedSearch() {
+	clearTimeout(timer);
+	console.log('delay-ing')
+    timer = setTimeout(function () {
+		console.log('delay-running')
+		search();
+    }, 500);
+  }</script>
+</head>
+
+<body>
+<div><input type="text" size="30" maxlength="1000" value="" id="search" onkeyup="delayedSearch();" /><input type="button" value="Go" onclick="lsearch();"/> </div>
+<table><thead><tr>	<th>COUNTRY_NAME</th>
+	<th>SHIPMENTS_WITH_FREIGHT</th>
+	<th>TOTAL_FREIGHT_USD</th>
+	<th>AVG_FREIGHT_USD</th>
+</tr></thead>
+<tbody id="data">
+
+	<tr>
+<td>Nigeria</td>
+<td align="right">763</td>
+<td align="right">14243680</td>
+<td align="right">18668</td>
+	</tr>
+	<tr>
+<td>Zambia</td>
+<td align="right">516</td>
+<td align="right">6303134</td>
+<td align="right">12215</td>
+	</tr>
+	<tr>
+<td>Cote d'Ivoire</td>
+<td align="right">725</td>
+<td align="right">6084696</td>
+<td align="right">8393</td>
+	</tr>
+	<tr>
+<td>Rwanda</td>
+<td align="right">347</td>
+<td align="right">5880235</td>
+<td align="right">16946</td>
+	</tr>
+	<tr>
+<td>Uganda</td>
+<td align="right">563</td>
+<td align="right">5483932</td>
+<td align="right">9741</td>
+	</tr>
+	<tr>
+<td>Tanzania</td>
+<td align="right">405</td>
+<td align="right">4680217</td>
+<td align="right">11556</td>
+	</tr>
+	<tr>
+<td>Zimbabwe</td>
+<td align="right">317</td>
+<td align="right">4314470</td>
+<td align="right">13610</td>
+	</tr>
+	<tr>
+<td>Haiti</td>
+<td align="right">395</td>
+<td align="right">4000259</td>
+<td align="right">10127</td>
+	</tr>
+	<tr>
+<td>Mozambique</td>
+<td align="right">363</td>
+<td align="right">3267612</td>
+<td align="right">9002</td>
+	</tr>
+	<tr>
+<td>Viet Nam</td>
+<td align="right">446</td>
+<td align="right">2737277</td>
+<td align="right">6137</td>
+	</tr>
+</tbody></table><!-- SQL:
+SELECT * FROM v_q3_freight_by_country ORDER BY total_freight_usd DESC FETCH FIRST 10 ROWS ONLY--></body></html>
