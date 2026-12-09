@@ -4,7 +4,7 @@ INSY 8311 Database Development with PL/SQL, AUCA. Student: Irakoze Prince (20252
 
 Traffic police record crashes on paper or in scattered files, so they can't see which road conditions, driver profiles and vehicle types lead to serious and fatal crashes, or enforce penalties consistently. RTS-IMDS is an Oracle database where every report is checked by PL/SQL business rules, citations are issued and tracked automatically, high-risk crashes raise alerts, and safety questions are answered from real police data.
 
-![ER diagram](docs/erd.png)
+![ER diagram](docs/charts/erd.png)
 
 ## Data
 
