@@ -1,10 +1,4 @@
--- 08_triggers.sql
--- Run as RTS_IMDS. Automatic actions + audit history.
--- Every trigger skips while pkg_load.g_loading is TRUE (bulk load of historical rows).
 
--- =====================================================================
--- 1. Alert on a fatal or high-risk accident
--- =====================================================================
 CREATE OR REPLACE TRIGGER trg_acc_alert
 AFTER INSERT ON accidents
 FOR EACH ROW
@@ -147,21 +141,30 @@ END trg_repeat_offender;
 /
 
 -- =====================================================================
--- 6. R6: audit history (application user, not the database user)
+-- 6. R6: audit history (application user, not the database user).
+--    INSERTING / UPDATING are PL/SQL-only, so the action is worked out
+--    in PL/SQL first and then inserted.
 -- =====================================================================
 CREATE OR REPLACE TRIGGER trg_audit_accidents
 AFTER INSERT OR UPDATE OF severity, status ON accidents
 FOR EACH ROW
+DECLARE
+  l_action audit_log.action%TYPE;
+  l_old    audit_log.old_value%TYPE;
 BEGIN
   IF pkg_load.g_loading THEN
     RETURN;
   END IF;
 
+  IF INSERTING THEN
+    l_action := 'INSERT';
+  ELSE
+    l_action := 'UPDATE';
+    l_old    := 'severity=' || :OLD.severity || ', status=' || :OLD.status;
+  END IF;
+
   INSERT INTO audit_log (changed_by, action, table_name, record_id, old_value, new_value)
-  VALUES (pkg_security.g_app_user,
-          CASE WHEN INSERTING THEN 'INSERT' ELSE 'UPDATE' END,
-          'ACCIDENTS', :NEW.accident_id,
-          CASE WHEN UPDATING THEN 'severity=' || :OLD.severity || ', status=' || :OLD.status END,
+  VALUES (pkg_security.g_app_user, l_action, 'ACCIDENTS', :NEW.accident_id, l_old,
           'severity=' || :NEW.severity || ', casualties=' || :NEW.casualties || ', status=' || :NEW.status);
 END;
 /
@@ -169,12 +172,19 @@ END;
 CREATE OR REPLACE TRIGGER trg_audit_tickets
 AFTER INSERT OR UPDATE OF status ON tickets
 FOR EACH ROW
+DECLARE
+  l_action audit_log.action%TYPE;
+  l_old    audit_log.old_value%TYPE;
 BEGIN
+  IF INSERTING THEN
+    l_action := 'INSERT';
+  ELSE
+    l_action := 'UPDATE';
+    l_old    := :OLD.status;
+  END IF;
+
   INSERT INTO audit_log (changed_by, action, table_name, record_id, old_value, new_value)
-  VALUES (pkg_security.g_app_user,
-          CASE WHEN INSERTING THEN 'INSERT' ELSE 'UPDATE' END,
-          'TICKETS', :NEW.ticket_id,
-          CASE WHEN UPDATING THEN :OLD.status END,
+  VALUES (pkg_security.g_app_user, l_action, 'TICKETS', :NEW.ticket_id, l_old,
           :NEW.status || ', vehicle ' || :NEW.vehicle_id || ', fine ' || :NEW.fine_amount);
 END;
 /
@@ -193,17 +203,25 @@ END;
 CREATE OR REPLACE TRIGGER trg_audit_users
 AFTER INSERT OR UPDATE OF is_active, role_id ON app_users
 FOR EACH ROW
+DECLARE
+  l_action audit_log.action%TYPE;
+  l_old    audit_log.old_value%TYPE;
 BEGIN
+  IF INSERTING THEN
+    l_action := 'INSERT';
+  ELSE
+    l_action := 'UPDATE';
+    l_old    := 'active=' || :OLD.is_active || ', role=' || :OLD.role_id;
+  END IF;
+
   INSERT INTO audit_log (changed_by, action, table_name, record_id, old_value, new_value)
-  VALUES (pkg_security.g_app_user,
-          CASE WHEN INSERTING THEN 'INSERT' ELSE 'UPDATE' END,
-          'APP_USERS', :NEW.user_id,
-          CASE WHEN UPDATING THEN 'active=' || :OLD.is_active || ', role=' || :OLD.role_id END,
+  VALUES (pkg_security.g_app_user, l_action, 'APP_USERS', :NEW.user_id, l_old,
           'active=' || :NEW.is_active || ', role=' || :NEW.role_id);
 END;
 /
 
--- Check: every trigger, its event and table
-SELECT trigger_name, triggering_event, table_name, status
-FROM user_triggers
-ORDER BY table_name, trigger_name;
+-- Check: every trigger, its event and table, and that it compiled (VALID)
+SELECT t.trigger_name, t.triggering_event, t.table_name, o.status
+FROM user_triggers t
+JOIN user_objects o ON o.object_name = t.trigger_name AND o.object_type = 'TRIGGER'
+ORDER BY t.table_name, t.trigger_name;
