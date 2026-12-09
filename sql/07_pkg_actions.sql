@@ -1,5 +1,5 @@
 -- 07_pkg_actions.sql
--- Run as RTS_IMDS. One procedure per user action. Every procedure:
+-- Run as RTS_IMDS (after 02b_prediction_eval.sql). One procedure per user action. Every procedure:
 --   1. calls pkg_security.check_access first (inactive users and wrong roles stop here)
 --   2. checks its business rules and raises a clear ORA-20xxx message if one is broken
 --   3. saves, commits, and prints a short confirmation
@@ -117,14 +117,14 @@ CREATE OR REPLACE PACKAGE pkg_officer AS
     p_reported_at DATE     DEFAULT SYSDATE);
 
   PROCEDURE add_vehicle_to_accident (
-    p_user_id     NUMBER,
-    p_accident_id NUMBER,
-    p_vehicle_id  NUMBER   DEFAULT NULL,   -- existing vehicle, or NULL to register a new one
+    p_user_id      NUMBER,
+    p_accident_id  NUMBER,
+    p_vehicle_id   NUMBER   DEFAULT NULL,   -- existing vehicle, or NULL to register a new one
     p_vehicle_type VARCHAR2 DEFAULT 'Unknown',
-    p_age_band    VARCHAR2 DEFAULT 'Unknown',
-    p_experience  VARCHAR2 DEFAULT 'Unknown',
-    p_sex         VARCHAR2 DEFAULT 'Unknown',
-    p_movement    VARCHAR2 DEFAULT 'Unknown');
+    p_age_band     VARCHAR2 DEFAULT 'Unknown',
+    p_experience   VARCHAR2 DEFAULT 'Unknown',
+    p_sex          VARCHAR2 DEFAULT 'Unknown',
+    p_movement     VARCHAR2 DEFAULT 'Unknown');
 
   PROCEDURE issue_ticket (
     p_user_id        NUMBER,
@@ -153,17 +153,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
            END;
   END fn_time_band;
 
-  -- Predicted chance of a serious/fatal crash for these conditions (NULL until step 12 fills it)
+  -- Predicted chance of a serious/fatal crash for these conditions,
+  -- using the method marked best in PREDICTION_EVAL (NULL if no prediction exists)
   FUNCTION fn_predict_risk (p_light VARCHAR2, p_collision VARCHAR2, p_time VARCHAR2) RETURN NUMBER IS
     l_risk NUMBER;
   BEGIN
-    SELECT risk INTO l_risk FROM (
-      SELECT risk FROM risk_predictions
-      WHERE light_cond = p_light
-        AND collision_type = p_collision
-        AND time_band = fn_time_band(p_time)
-      ORDER BY CASE method WHEN 'LOGISTIC' THEN 1 ELSE 2 END)
-    WHERE ROWNUM = 1;
+    SELECT r.risk INTO l_risk
+    FROM risk_predictions r
+    JOIN prediction_eval e ON e.method = r.method AND e.is_best = 'Y'
+    WHERE r.light_cond     = p_light
+      AND r.collision_type = p_collision
+      AND r.time_band      = fn_time_band(p_time);
     RETURN l_risk;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN RETURN NULL;
@@ -248,14 +248,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
   END log_accident;
 
   PROCEDURE add_vehicle_to_accident (
-    p_user_id     NUMBER,
-    p_accident_id NUMBER,
-    p_vehicle_id  NUMBER   DEFAULT NULL,
+    p_user_id      NUMBER,
+    p_accident_id  NUMBER,
+    p_vehicle_id   NUMBER   DEFAULT NULL,
     p_vehicle_type VARCHAR2 DEFAULT 'Unknown',
-    p_age_band    VARCHAR2 DEFAULT 'Unknown',
-    p_experience  VARCHAR2 DEFAULT 'Unknown',
-    p_sex         VARCHAR2 DEFAULT 'Unknown',
-    p_movement    VARCHAR2 DEFAULT 'Unknown')
+    p_age_band     VARCHAR2 DEFAULT 'Unknown',
+    p_experience   VARCHAR2 DEFAULT 'Unknown',
+    p_sex          VARCHAR2 DEFAULT 'Unknown',
+    p_movement     VARCHAR2 DEFAULT 'Unknown')
   IS
     l_dummy   NUMBER;
     l_status  vehicles.reg_status%TYPE;
