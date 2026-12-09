@@ -89,35 +89,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_etl AS
         '  -> '      || p_result);
   END end_step;
 
-  -- Only an active user whose role has RUN_LOAD may load data.
-  -- (Day 2: this becomes a call to pkg_security.check_access.)
+  -- Only an active user whose role has RUN_LOAD may load data
+  -- (the same central check every CourtEdge package uses)
   PROCEDURE check_permission(p_user_id IN NUMBER) IS
-    l_status app_users.status%TYPE;
-    l_role   roles.role_code%TYPE;
-    l_count  PLS_INTEGER;
   BEGIN
-    BEGIN
-      SELECT u.status, r.role_code
-      INTO   l_status, l_role
-      FROM   app_users u JOIN roles r ON r.role_id = u.role_id
-      WHERE  u.user_id = p_user_id;
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
-        RAISE_APPLICATION_ERROR(-20004, 'Unknown user id ' || p_user_id || '.');
-    END;
-
-    IF l_status <> 'ACTIVE' THEN
-      RAISE_APPLICATION_ERROR(-20001,
-        'Your account is ' || LOWER(l_status) || '. Contact the administrator.');
-    END IF;
-
-    SELECT COUNT(*) INTO l_count
-    FROM   role_permissions p JOIN roles r ON r.role_id = p.role_id
-    WHERE  r.role_code = l_role AND p.action_code = 'RUN_LOAD';
-
-    IF l_count = 0 THEN
-      RAISE_APPLICATION_ERROR(-20002, 'Role ' || l_role || ' cannot RUN_LOAD.');
-    END IF;
+    pkg_security.check_access(p_user_id, 'RUN_LOAD');
   END check_permission;
 
   -- Removes previously loaded data (children first) so the load can run again
