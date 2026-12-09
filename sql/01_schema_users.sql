@@ -1,0 +1,28 @@
+
+BEGIN
+  FOR u IN (SELECT username FROM dba_users
+            WHERE username IN ('RTS_IMDS', 'AI_READER')) LOOP
+    EXECUTE IMMEDIATE 'DROP USER ' || u.username || ' CASCADE';
+  END LOOP;
+END;
+/
+
+CREATE USER rts_imds IDENTIFIED BY "Rts#2026"
+  DEFAULT TABLESPACE users
+  QUOTA UNLIMITED ON users;
+
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE,
+      CREATE TRIGGER, CREATE SEQUENCE, CREATE TYPE, CREATE SYNONYM
+  TO rts_imds;
+
+
+CREATE USER ai_reader IDENTIFIED BY "Ai#2026";
+GRANT CREATE SESSION TO ai_reader;
+
+
+CREATE OR REPLACE DIRECTORY rta_dir AS 'C:\oracle_data\rta';
+GRANT READ, WRITE ON DIRECTORY rta_dir TO rts_imds;
+
+
+SELECT username, account_status, default_tablespace
+FROM dba_users WHERE username IN ('RTS_IMDS', 'AI_READER');
