@@ -1,0 +1,13 @@
+location_name,time_raw,temp_raw,humidity_raw,precip_raw,wind_raw,code_raw,source_file
+Kigali,2025-06-01T06:00,14.0,80,0.00,5.0,0,test_bad_rows.csv
+Atlantis,2025-06-01T07:00,15.0,80,0.00,5.0,0,test_bad_rows.csv
+Kigali,,15.0,80,0.00,5.0,0,test_bad_rows.csv
+Kigali,01/06/2025 08:00,15.0,80,0.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T09:00,abc,80,0.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T10:00,,,,,,test_bad_rows.csv
+Kigali,2026-01-01T11:00,99.0,80,0.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T12:00,20.0,140,0.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T13:00,20.0,70,-3.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T14:00,20.0,70,0.00,400.0,0,test_bad_rows.csv
+Kigali,2026-01-01T15:00,20.0,70,0.00,5.0,0,test_bad_rows.csv
+Kigali,2026-01-01T15:00,20.0,70,0.00,5.0,0,test_bad_rows.csv
