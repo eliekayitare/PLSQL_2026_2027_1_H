@@ -18,6 +18,7 @@ data/raw/*.dsc
 Thumbs.db
 .DS_Store
 
-# Never commit passwords
+# Never commit passwords or API keys
+.env
 *.env
 connection.txt
