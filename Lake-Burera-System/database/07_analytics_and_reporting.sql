@@ -25,6 +25,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_MONITORING AS
         l_high_warning NUMBER;
         l_high_critical NUMBER;
         l_existing_count NUMBER;
+        l_open_alert_count NUMBER;
+        l_reading_id WATER_LEVEL_READINGS.reading_id%TYPE;
+        l_water_level WATER_LEVEL_READINGS.water_level_m%TYPE;
+        l_observed_at WATER_LEVEL_READINGS.observed_at%TYPE;
     BEGIN
         PKG_SECURITY.require_any_role('ADMIN');
 
@@ -56,7 +60,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_MONITORING AS
 
         SELECT
             COUNT(*),
-            PERCENTILE_CONT(0.01) WITHIN GROUP (ORDER BY level_m),
+            PERCENTILE_CONT(0.02) WITHIN GROUP (ORDER BY level_m),
             PERCENTILE_CONT(0.05) WITHIN GROUP (ORDER BY level_m),
             PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY level_m),
             PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY level_m)
@@ -157,6 +161,86 @@ CREATE OR REPLACE PACKAGE BODY PKG_MONITORING AS
                 || '; high_critical=' || l_high_critical,
             'Configured historical telemetry percentile alert bands.'
         );
+
+        SELECT COUNT(*)
+        INTO l_open_alert_count
+        FROM RISK_ALERTS
+        WHERE station_id = l_station_id
+          AND alert_type = 'LOW_WATER_LEVEL'
+          AND alert_status IN ('OPEN', 'ACKNOWLEDGED');
+
+        IF l_open_alert_count = 0 THEN
+            BEGIN
+                -- A threshold change must recheck telemetry already in storage.
+                SELECT reading_id, water_level_m, observed_at
+                INTO l_reading_id, l_water_level, l_observed_at
+                FROM (
+                    SELECT r.reading_id, r.water_level_m, r.observed_at
+                    FROM WATER_LEVEL_READINGS r
+                    JOIN DATA_SOURCES ds ON ds.source_id = r.source_id
+                    WHERE r.station_id = l_station_id
+                      AND ds.source_type = 'TELEMETRY'
+                      AND r.water_level_m <= l_low_critical
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM RISK_ALERTS a
+                          WHERE a.reading_id = r.reading_id
+                      )
+                    ORDER BY r.observed_at DESC, r.reading_id DESC
+                )
+                WHERE ROWNUM = 1;
+
+                INSERT INTO RISK_ALERTS (
+                    station_id,
+                    reading_id,
+                    alert_type,
+                    severity,
+                    alert_message,
+                    alert_status
+                )
+                VALUES (
+                    l_station_id,
+                    l_reading_id,
+                    'LOW_WATER_LEVEL',
+                    'CRITICAL',
+                    'Telemetry reading from '
+                    || TO_CHAR(l_observed_at, 'YYYY-MM-DD HH24:MI:SS')
+                    || ' at '
+                    || TO_CHAR(
+                        l_water_level,
+                        'FM999999990D0000',
+                        'NLS_NUMERIC_CHARACTERS=''.,'''
+                    )
+                    || ' m is at or below the newly configured low-critical '
+                    || 'threshold of '
+                    || TO_CHAR(
+                        l_low_critical,
+                        'FM999999990D0000',
+                        'NLS_NUMERIC_CHARACTERS=''.,'''
+                    )
+                    || ' m.',
+                    'OPEN'
+                );
+
+                DBMS_OUTPUT.PUT_LINE(
+                    'A critical low-water alert was created for existing '
+                    || 'telemetry reading '
+                    || l_reading_id
+                    || '.'
+                );
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    DBMS_OUTPUT.PUT_LINE(
+                        'No unalerted telemetry reading is at or below the '
+                        || 'new low-critical threshold.'
+                    );
+            END;
+        ELSE
+            DBMS_OUTPUT.PUT_LINE(
+                'An open or acknowledged low-water alert already exists '
+                || 'for this station.'
+            );
+        END IF;
 
         DBMS_OUTPUT.PUT_LINE(
             'Statistical alert bands set from batch '

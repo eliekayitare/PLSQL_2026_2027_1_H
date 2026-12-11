@@ -1,233 +1,502 @@
-# Lake Burera Water-Level Monitoring System
+# Lake Burera Water-Level Monitoring, Seasonal Analysis and Prediction System for Hydropower Planning
 
-An Oracle 21c and PL/SQL project for validating Lake Burera water-level data, managing user access, reporting trends and alerts, and comparing monthly forecast methods. Python scripts provide CSV loading, local Ollama question classification, and HTML charts generated from Oracle reporting views.
+| Project detail | Value |
+|---|---|
+| Course | INSY 8311 — Database Development with PL/SQL |
+| Student | Mugisha Adore Christian |
+| Student ID | 28859 |
+**Institution:** Adventist University of Central Africa (AUCA)
 
-## Requirements
+## Project overview
 
-- Oracle Database 21c with a project schema
-- Python 3.10 or later
-- Streamlit for the web application
-- Ollama running locally for the natural-language question feature
+This project organizes water-level observations for Ntaruka station on Lake
+Burera into an Oracle database and provides tools to validate, analyze, report
+on, and forecast those stored measurements. It brings historical, observer, and
+telemetry records into a common workflow, keeps rejected import rows with
+reasons, and exposes role-controlled pages for monitoring and analysis.
 
-Install the Python dependencies from this directory:
+Water-level history can help users understand recorded variation and prepare
+questions for operational planning around Ntaruka Hydropower Plant. This system
+is a decision-support and academic project: it does not measure live conditions,
+calculate electricity generation, set engineering safety limits, or recommend
+plant operations. Water level alone is not enough to establish hydropower
+feasibility.
 
-```powershell
-python -m pip install -r requirements.txt
+## Project objectives
+
+- Monitor stored water-level observations for station `294702` (Ntaruka).
+- Summarize historical, monthly, and seasonal patterns where observations exist.
+- Validate imported records and retain rejected records with reasons.
+- Compare monthly forecast methods and store forecast results.
+- Identify readings and stored forecasts outside configured statistical bands.
+- Provide role-appropriate dashboards, reports, audit history, and grounded
+  answers to supported questions.
+
+## How the system works
+
+```text
+CSV files
+   |
+   v
+Python importer ---> Oracle staging tables
+                           |
+                           v
+                  PL/SQL validation
+                    /           \
+                   v             v
+       accepted observations   rejected rows + reasons
+                   |
+        +----------+-----------+
+        |                      |
+        v                      v
+  Oracle views/packages   PL/SQL forecast and alert logic
+        |                      |
+        +----------+-----------+
+                   v
+      Streamlit pages, HTML report, and Q&A
 ```
 
-Copy `.env.example` to `.env` and set the Oracle connection values for your installation. Keep `.env` private and never commit it.
+The Python importer stages raw rows. PL/SQL checks them and stores accepted
+observations separately from rejected rows. Reporting views feed the web
+application and analysis report. Forecasts and alerts are stored database
+records, not live sensor readings.
 
-## Database installation
+## Users and roles
 
-Run the SQL scripts in order while connected as the project schema owner:
+Application role checks are performed in PL/SQL as well as in the web
+application.
+
+| Role | Main access |
+|---|---|
+| **ADMIN** | All pages; create application users and change other users' account status; inspect rejected-row details and audit history; run forecasts; process batches; acknowledge and resolve alerts. |
+| **OPERATOR** | Monitoring and reporting pages; process completed import batches; acknowledge and resolve alerts. The Forecasting page is not available to this role. |
+| **ANALYST** | Monitoring, historical and seasonal analysis, reporting, and forecast comparison; run new forecasts. No user administration or alert-status actions. |
+| **VIEWER** | Read-only monitoring, historical analysis, stored forecast results, risk-alert information, and Ask Your System. No protected write actions. |
+
+Dashboard, Water Monitoring, Historical & Seasonal Analysis, Risk Alerts, Data
+Management, and Ask Your System are available to all roles. Forecasting is
+available to ADMIN, ANALYST, and VIEWER; only ADMIN and ANALYST can run a new
+comparison. Users & Audit is ADMIN-only.
+
+## Technologies
+
+| Technology | Use |
+|---|---|
+| Oracle Database 21c | Stores application accounts, imports, observations, forecasts, alerts, and audit history. |
+| SQL and PL/SQL | Tables, constraints, validation, authorization, reporting views, forecasting, alert generation, and audit triggers. |
+| Python 3.10+ and `python-oracledb` | Oracle connectivity, import scripts, report generation, and application backend. |
+| Pandas | Tabular analysis and Streamlit data presentation. |
+| Streamlit | Role-aware web application. |
+| Ollama | Local question-intent classification for Ask Your System. |
+| NumPy, Matplotlib, and Seaborn | Exploratory analysis and plots in the Jupyter notebook. |
+| Statsmodels and scikit-learn | Holt-Winters model and forecast-error metrics in the notebook. |
+| Git and GitHub | Source version control and repository hosting. |
+
+The PL/SQL forecasting package does **not** use the notebook's Holt-Winters
+model. Plotly is not used by the current application.
+
+## Data source and coverage
+
+The project uses the Historical, Observers, and Telemetry Stage records for
+Ntaruka station (ID `294702`) listed by the
+[Rwanda Water Resources Board (RWB) Water Portal](https://www.waterportal.rwb.rw/index.php/location_ng_info/294702).
+The portal identifies the station as Ntaruka (Lake Burera), reports the
+parameter as Stage in metres, and lists the three source groups and their
+coverage dates. The repository does not record a download timestamp or a
+separate archival/version manifest for the CSV files.
+
+The bundled CSVs contain **311,972 staged rows**:
+
+| Dataset | Staged rows | Accepted | Rejected for missing water-level value | Published period / available coverage |
+|---|---:|---:|---:|---|
+| Historical | 5,997 | 5,997 | 0 | Portal period: 1974-01-01 to 2014-08-10; observations are not present in every year. |
+| Observer | 1,038 | 1,038 | 0 | 2016-03-20 to 2017-02-28. |
+| Telemetry | 304,937 | 186,535 | 118,402 | 2018-02-27 to 2026-09-21. |
+| **Total** | **311,972** | **193,570** | **118,402** | Stored data, not a live feed. |
+
+All rows in the bundled files have timestamps; the 118,402 telemetry rejections
+are rows with no water-level value, not rows with missing timestamps. Rejected
+rows are retained in the database with their source row and validation reason.
+
+Coverage dates describe the earliest and latest records, not continuous
+observations. In particular, the historical data has no accepted readings for
+2004–2008, so the system cannot calculate or verify water-level conditions for
+that period. Other gaps are visible in the notebook's year-coverage and monthly
+plots. Telemetry ends on 2026-09-21, so September 2026 is only partially
+observed.
+
+Water levels are reported as stage measurements relative to the station's
+gauge reference. They should not be interpreted as absolute lake elevation,
+engineering thresholds, or power output.
+
+## Database design
+
+The project SQL scripts define 15 application tables. The connected Oracle
+schema currently returns 16 rows from `USER_TABLES`: those 15 application
+tables plus `DBTOOLS$MCP_LOG`, a SQLcl/MCP tooling log table that is not
+defined by the project scripts and is not part of the application data model.
+
+| Area | Tables | Responsibility |
+|---|---|---|
+| Identity and reference data | `APP_ROLES`, `APP_USERS`, `STATIONS`, `DATA_SOURCES` | Application roles/accounts, monitoring station, and source metadata. |
+| Import and validation | `IMPORT_BATCHES`, `STAGING_WATER_LEVELS`, `WATER_LEVEL_READINGS`, `REJECTED_RECORDS`, `IMPORT_REPORTS` | Batch lifecycle, raw staging, accepted observations, retained rejections, and reconciliation totals. |
+| Forecasting and risk | `FORECAST_METHODS`, `FORECAST_RUNS`, `FORECASTS`, `WATER_LEVEL_THRESHOLDS`, `RISK_ALERTS` | Forecast method/run metadata, stored predictions, statistical bands, and alert records. |
+| Audit | `AUDIT_LOG` | User-attributed security and data-change history. |
+
+Primary keys, foreign keys, unique constraints, check constraints, and indexes
+protect identities, relationships, and important data rules. The
+[database data model diagram](database/data_model.md) shows the tables and
+key relationships.
+
+Core PL/SQL packages:
+
+- `PKG_SECURITY` — login, password hashing, role checks, user administration,
+  account status, and audit writes.
+- `PKG_DATA_VALIDATION` — import-batch lifecycle, bulk validation, processing,
+  and reprocessing.
+- `PKG_MONITORING` — configuration of telemetry statistical bands.
+- `PKG_FORECASTING` — forecast-method initialization, comparisons, and saved
+  forecast runs.
+- `PKG_REPORTING` — SQL Developer reporting procedures.
+- `PKG_USER_INTERFACE` — protected application and SQL Developer actions.
+
+Database triggers guard protected DML and record account, batch, reading,
+forecast, alert, and alert-status events. Reading changes are summarized per
+SQL statement rather than written as one audit event per measurement. A
+function-based unique index limits each station and alert type to one open or
+acknowledged alert at a time.
+
+## Business rules and security
+
+- Login requires an existing **ACTIVE** application account and valid
+  credentials. Account statuses are `ACTIVE`, `INACTIVE`, and `LOCKED`.
+- Protected operations check the signed-in user's role in PL/SQL.
+- User creation requires a password of at least 12 characters. The initial
+  administrator is configured through a password prompt, not a committed SQL
+  password.
+- Import validation checks station codes, timestamps, numeric water-level
+  values, and duplicate observations. Invalid records remain in
+  `REJECTED_RECORDS` with reasons rather than being silently discarded.
+- Import reports reconcile accepted and rejected rows.
+- Forecast horizons are limited by PL/SQL to 1–12 months, and the forecast
+  package requires sufficient monthly telemetry history. The current web input
+  allows selecting up to 24 months; values above 12 are rejected by the
+  database.
+- Threshold bands are calculated from telemetry percentiles. They are
+  statistical anomaly indicators, not engineering or hydropower safety limits.
+  When an ADMIN configures bands, the monitoring package also checks stored
+  telemetry and can create a critical alert for the latest unalerted reading
+  at or below the new low-critical threshold.
+- New reading and forecast inserts can generate alerts through database
+  triggers. Alert status changes and resolutions are recorded.
+- The Q&A feature refuses topics that the stored data cannot support rather
+  than inventing observations or power-generation results.
+
+## Project structure
+
+```text
+Lake-Burera-System/
+├── .env.example                  # Safe configuration template; no real secret
+├── .streamlit/
+│   └── config.toml               # Streamlit UI configuration
+├── app.py                        # Streamlit application
+├── data/
+│   ├── historical.csv
+│   ├── observer.csv
+│   └── telemetry.csv
+├── database/
+│   ├── 01_setup_and_baseline.sql
+│   ├── 02_data_management.sql
+│   ├── 03_analytics_and_monitoring.sql
+│   ├── 04_data_staging.sql
+│   ├── 05_security_and_automation.sql
+│   ├── 06_data_validation.sql
+│   ├── 07_analytics_and_reporting.sql
+│   ├── 08_forecasting.sql
+│   ├── 09_user_interface.sql
+│   └── data_model.md
+├── notebooks/
+│   └── lake_burera_analysis.ipynb # Exploratory analysis and model comparison
+├── reports/
+│   └── analysis.html             # Generated HTML analysis report
+├── screenshots/
+│   ├── dashboard.png
+│   ├── water-monitoring.png
+│   ├── historical-seasonal-analysis.png
+│   ├── ask-your-system-processing.png
+│   └── user-management.png
+├── scripts/
+│   ├── ask_system.py
+│   ├── generate_analysis.py
+│   ├── import_data.py
+│   └── initialize_admin.py
+└── tests/
+    ├── test_ask_system.py
+    └── test_streamlit_app.py
+```
+
+## Installation and setup
+
+### Prerequisites
+
+- Oracle Database 21c and a project schema with permission to create the
+  required tables, packages, views, indexes, and triggers.
+- Python 3.10 or later.
+- SQL Developer, SQLcl, or another Oracle SQL client.
+- Ollama installed locally if using Ask Your System.
+
+### Install Python packages
+
+From PowerShell, open the project directory and create a virtual environment:
+
+```powershell
+Set-Location .\Lake-Burera-System
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+Install the application dependencies:
+
+```powershell
+python -m pip install "oracledb>=2.0" "python-dotenv>=1.0" "pandas>=2.0" "streamlit>=1.40"
+```
+
+To run the analysis notebook, install its additional packages:
+
+```powershell
+python -m pip install numpy matplotlib seaborn statsmodels scikit-learn ipykernel
+```
+
+### Configure Oracle and the application
+
+Copy the safe template and edit `.env` with your own connection settings:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `ORACLE_USER`, `ORACLE_PASSWORD`, and `ORACLE_DSN` in `.env`. Set
+`APP_USERNAME` if you want scripts to prefill the application username. For
+Ask Your System, set `OLLAMA_URL`, `OLLAMA_MODEL`, and optionally
+`OLLAMA_REQUEST_TIMEOUT_SECONDS`. Keep `.env` private and never commit it.
+
+### Create the database
+
+Connect as the project schema owner and run the SQL scripts in order:
 
 1. `database/01_setup_and_baseline.sql`
 2. `database/02_data_management.sql`
 3. `database/03_analytics_and_monitoring.sql`
-4. `database/04_data_staging.sql`
+4. The `CREATE TABLE STAGING_WATER_LEVELS` block in
+   `database/04_data_staging.sql`
 5. `database/05_security_and_automation.sql`
 6. `database/06_data_validation.sql`
 7. `database/07_analytics_and_reporting.sql`
 8. `database/08_forecasting.sql`
 9. `database/09_user_interface.sql`
 
-Initialize the application administrator with a password prompt:
+The staging script also contains a diagnostic query and an interactive
+forecast demonstration after its table definition. Do not run that trailing
+demonstration as part of schema creation: it requires the packages from steps
+5–9, imported telemetry, and enough history to forecast.
+
+Initialize the application administrator:
 
 ```powershell
 python scripts\initialize_admin.py
 ```
 
-The initializer is located in `scripts\`. It prompts for the application
-password and verifies the account without displaying or storing that password.
+Choose and confirm a password of at least 12 characters at the hidden prompt.
+The initializer verifies the account without printing or storing the password.
 
-The initial password must contain at least 12 characters. Do not put it in a SQL file or commit it.
+### Load the bundled data
 
-## Data loading and recovery
-
-For a **fresh database**, place the three supplied CSV files in `data\` and run:
+For a **fresh database only**, run:
 
 ```powershell
 python scripts\import_data.py
 ```
 
-The loader stages the records, configures telemetry percentile alert bands, and invokes PL/SQL validation. For an existing installation with batches already staged, do not rerun the CSV importer: sign in through `PKG_USER_INTERFACE` in SQL Developer and use its batch actions instead. Review `show_import_quality` before and after processing. Telemetry percentile bands are statistical anomaly indicators, not engineering safety limits.
+The importer prompts for application sign-in, stages the three CSV files,
+validates them through PL/SQL, configures telemetry percentile bands, and
+processes the batches. Review the import report afterwards. Do not rerun this
+CSV importer against an already loaded database; use the protected batch
+actions to process or reprocess existing batches.
 
-## Streamlit web application
+## Running the application and reports
 
-Start the application from this directory after installing dependencies and
-setting up the `.env` file:
+Start the website from the `Lake-Burera-System` directory:
 
 ```powershell
 streamlit run app.py
 ```
 
-Sign in with an application account initialized by `PKG_SECURITY`. The web UI
-uses an Oracle connection pool, checks active account status and roles through
-`PKG_SECURITY`, and delegates writes to the protected `PKG_USER_INTERFACE`
-procedures. Its pages cover the dashboard, filtered water monitoring,
-historical and seasonal analysis, saved forecasts, risk alerts, import quality,
-administrator user management, audit history, and the grounded Ask Your
-System chat. The app uses fixed SQL with bind parameters; user questions never
-become SQL. The Streamlit deployment/developer toolbar is hidden so the app
-shows only project controls.
+Sign in with an application account. The application pages provide:
 
-The UI keeps database connections and application authentication state on the
-server. Use the sign-out control when finished. Do not expose the app directly
-to the public internet without TLS, deployment secrets, network restrictions,
-and an appropriate production session policy.
+- **Dashboard:** latest stored reading, telemetry summaries, unresolved alerts,
+  trend, recent readings, and latest saved forecast.
+- **Water Monitoring:** source/date filtering, threshold context, charts, and
+  CSV export.
+- **Historical & Seasonal Analysis:** yearly summaries, extremes, calendar
+  month patterns, selected measurements, and a 2004–2008 data-availability
+  check.
+- **Forecasting:** backtest history, saved monthly predictions and intervals,
+  actual-versus-predicted values, and authorized forecast runs.
+- **Risk Alerts:** configured statistical bands, alert history, and authorized
+  acknowledgement/resolution.
+- **Data Management:** import quality and authorized batch processing.
+- **Users & Audit:** ADMIN-only account management and audit history.
+- **Ask Your System:** answers to supported questions based on stored data.
 
-## SQL Developer interface
+## Application screenshots
 
-After signing in with `PKG_USER_INTERFACE.sign_in`, run the package procedures for dashboard and monthly reports, import quality, open alerts, forecasts, and authorized user or batch actions. `PKG_USER_INTERFACE.show_menu` lists the main calls. Protected actions verify the application account and role in PL/SQL; the database session itself does not replace application sign-in.
+These screenshots show the Streamlit interface. Displayed readings and account
+rows reflect the database state when the images were captured.
 
-Typical sequence for an existing installation:
+### Dashboard
 
-1. Sign in as the initialized administrator.
-2. Configure telemetry bands from the completed telemetry batch.
-3. Reprocess the corrected historical batch if required.
-4. Process completed pending batches and review the import report.
-5. Initialize forecast methods, run a forecast comparison, then review the results.
+![Dashboard with latest telemetry metrics and trend](screenshots/dashboard.png)
 
-Review successful changes before issuing `COMMIT`. Use `ROLLBACK` if you do not want to save the current transaction.
+### Water monitoring
 
-## Database architecture
+![Water Monitoring page with source and date filters](screenshots/water-monitoring.png)
 
-The schema contains 15 application tables:
+### Historical and seasonal analysis
 
-| Area | Tables | Purpose |
-|---|---|---|
-| Foundation | `APP_ROLES`, `APP_USERS`, `STATIONS`, `DATA_SOURCES` | Role assignments, application accounts, Ntaruka station and source metadata |
-| Import | `IMPORT_BATCHES`, `STAGING_WATER_LEVELS`, `WATER_LEVEL_READINGS`, `REJECTED_RECORDS`, `IMPORT_REPORTS` | Batch lifecycle, raw staging, accepted observations, rejected rows and reconciliation |
-| Forecasting and risk | `FORECAST_METHODS`, `FORECAST_RUNS`, `FORECASTS`, `WATER_LEVEL_THRESHOLDS`, `RISK_ALERTS` | Model metadata, validation runs, stored predictions and intervals, statistical bands and alerts |
-| Auditing | `AUDIT_LOG` | User-attributed security and data-change history |
+![Historical and Seasonal Analysis page with yearly observations](screenshots/historical-seasonal-analysis.png)
 
-Primary/unique keys and foreign keys enforce identities and relationships.
-Indexes support repeated source-file checks, recent rejected-record lookups,
-alert status/history filters, and time-ordered audit searches. A function-based
-unique index permits at most one open or acknowledged alert per station and
-alert type, including alerts generated concurrently from readings or forecasts.
-Read-only views
-include `V_CURRENT_WATER_LEVEL`, `V_WATER_LEVEL_OBSERVATIONS`,
-`V_HISTORICAL_EXTREMES`, `V_YEARLY_WATER_LEVELS`,
-`V_MONTHLY_WATER_LEVELS`, `V_SEASONAL_WATER_LEVELS`,
-`V_IMPORT_QUALITY`, `V_FORECAST_VALUES`, `V_FORECAST_COMPARISON`,
-`V_ACTIVE_RISK_THRESHOLDS`, `V_OPEN_RISK_ALERTS`, and
-`V_RISK_ALERT_HISTORY`.
+### Ask Your System
 
-The PL/SQL responsibilities are consolidated rather than split into every
-package name in some course checklists: `PKG_SECURITY` handles login,
-password hashing, role checks, user administration and audit writes;
-`PKG_DATA_VALIDATION` manages import batches and bulk validation;
-`PKG_MONITORING` configures statistical thresholds;
-`PKG_FORECASTING` evaluates and stores forecasts; `PKG_REPORTING` produces
-read-only reports; and `PKG_USER_INTERFACE` exposes protected application
-actions. Triggers enforce DML roles, record batch/user/reading/forecast/alert
-events, generate threshold alerts, and timestamp alert resolution. Reading
-changes are summarized per SQL statement so large imports do not create one
-audit row per measurement.
+![Ask Your System page while a question is processing](screenshots/ask-your-system-processing.png)
 
-## Verified data snapshot
+This image was captured while the request was still processing; it demonstrates
+the interface, not a completed answer.
 
-The connected project database contains 311,972 staged records: 5,997
-historical rows and 1,038 observer rows were accepted; telemetry contains
-186,535 accepted rows and 118,402 missing-value rejections. Import reports
-reconcile these counts. There are no accepted observations for 2004–2008, so
-the application reports that a drought-period comparison cannot be calculated
-from this dataset. Telemetry ends on 2026-09-21; the latest saved forecast runs
-were created on 2026-12-03, trained through September 2026, and contain six
-monthly targets per method (October 2026–March 2027). Forecasts are not a live
-feed and cannot establish hydropower feasibility.
+### User management
 
-The repository does not document a verified public source URL or provenance
-record for the supplied CSV files. Add the actual source citation to the final
-submission rather than inferring it from the data contents.
+![Admin user-management page](screenshots/user-management.png)
 
-## Charts and findings
-
-After data and forecasts are available, generate the analysis page:
+Generate or refresh the HTML analysis report with an authorized application
+account:
 
 ```powershell
 python scripts\generate_analysis.py
 ```
 
-The script asks for an authorized application username and password; it does
-not save the password. It writes `reports\analysis.html` using the monthly,
-import-quality, and forecast reporting views. Findings are calculated from
-the current database contents; they are not hard-coded.
+The report is written to `reports\analysis.html`. The SQL Developer interface
+is available through `PKG_USER_INTERFACE`; review successful changes and use
+`COMMIT` to save or `ROLLBACK` to undo the current transaction.
 
-The implementation and validation summary is in
-`reports\submission_report.md`.
+## Data analysis and forecasting
 
-## Ask the system
+The [Jupyter notebook](notebooks/lake_burera_analysis.ipynb) loads all three
+CSV files, normalizes timestamps, checks missing values and overlaps, plots
+monthly averages, examines seasonal patterns and data coverage, and compares
+two notebook forecasting models.
 
-Start Ollama and make sure the model tag in `.env` under `OLLAMA_MODEL` is
-installed. For example:
+### Notebook results
 
-```powershell
-ollama pull qwen2.5-coder-32k:latest
-```
+1. **Calendar-month variation:** across the combined valid observations, June
+   has the highest average calendar-month level (about **1.0964 m**) and
+   September the lowest (about **0.4432 m**). This is descriptive: the sources
+   have different sampling frequencies and coverage, so it is not a
+   source-balanced or causal seasonal analysis.
+2. **2004–2008 coverage:** the historical dataset has **zero observations**
+   in this period. No average, drought comparison, or conclusion about actual
+   water conditions during those years can be calculated from this dataset.
+3. **Notebook forecast comparison:** on its shared 12-month holdout
+   (October 2025–September 2026), Seasonal Naive scored MAE **0.7038 m** and
+   RMSE **0.8762 m**; Holt-Winters scored MAE **0.7523 m** and RMSE
+   **0.9143 m**. Seasonal Naive was lower on both metrics in this test only.
+   The test's final month is partial because telemetry ends on September 21,
+   2026; these scores do not guarantee future accuracy.
 
-The local model request timeout defaults to 120 seconds to allow for cold
-model loading. Set `OLLAMA_REQUEST_TIMEOUT_SECONDS` in `.env` if your machine
-needs more or less time.
+The notebook uses Seasonal Naive and additive, damped-trend Holt-Winters
+Exponential Smoothing. Separately, `PKG_FORECASTING` in PL/SQL compares a
+seasonal monthly-average method with a linear-trend method. Do not describe
+these as the same two models. The database package reports MAE, RMSE, and
+MAPE for its own backtest; lower MAE/RMSE indicate smaller errors on that
+comparison period.
 
-Run the question tool:
+## Ask Your System
+
+The local Ollama model classifies a question into a supported intent. Python
+then runs fixed, parameterized `SELECT` statements against reporting views and
+formats the returned records. The model does not receive database rows or
+generate SQL. The assistant can answer supported questions about:
+
+- Latest telemetry and recent-period summaries.
+- Historical yearly/date-range results, extremes, and calendar-month patterns.
+- Import totals, latest batch status, rejection reasons, and limited rejected
+  row details.
+- Telemetry timestamp gaps, reported separately from rejected missing values.
+- Configured statistical thresholds, alert counts/history, and sustained
+  threshold periods.
+- Stored monthly forecasts, forecast comparison metrics, and forecast values
+  compared with statistical bands.
+- An integrated operational brief and its own capabilities/limitations.
+
+It declines questions the project data cannot support, including rainfall,
+weather, electricity generation, engineering operating limits, other stations,
+and daily forecasts that are not stored. It reports stored observations, not
+live sensor values.
+
+**Database-account limitation:** the web application connects with the Oracle
+credentials configured in `.env`. The Q&A code uses fixed reads from reporting
+views, but the project has not been configured or verified to connect through
+a separate least-privilege Oracle read-only account. Do not claim that a
+separate AI database account is in place.
+
+To use the standalone question script, configure and start local Ollama with
+the model set in `.env`, then run:
 
 ```powershell
 python scripts\ask_system.py
 ```
 
-Ask “What can I ask?” to see the supported topics and data limits.
+## Limitations
 
-The assistant supports latest telemetry conditions, recent-period summaries,
-yearly and monthly history, calendar-month patterns, import quality, forecast
-accuracy, stored monthly forecast values, rejection-reason summaries, rejected
-records from the latest import, latest import status, telemetry coverage gaps,
-current readings against configured alert thresholds, alert counts by type,
-severity and status, sustained low/high telemetry periods, saved forecast
-values compared with those thresholds, open alerts, recent alert history, an
-integrated operational brief, and a local capabilities/limitations response.
-Sustained periods mean readings at or beyond the configured statistical
-warning bands for at least one hour; a period is split if telemetry returns
-inside the bands or the gap between samples exceeds 30 minutes.
-Historical year and date-range questions search accepted records from
-HISTORICAL, OBSERVERS, and TELEMETRY sources and identify missing years rather
-than filling them. Current-condition and recent-period questions remain limited
-to telemetry.
-Monitoring-gap answers count intervals longer than the dataset's dominant
-15-minute telemetry interval between valid staged timestamps. They report
-importer rejections for missing values separately; a long interval is not by
-itself proof of a sensor outage or an exact count of missing samples.
-Rejected-record details are limited to the latest import and at most 20 rows.
-Alert thresholds are statistical anomaly bands, not engineering or
-power-generation limits. Forecast comparisons use only saved monthly values;
-they cannot determine power feasibility. Open alert records can persist after
-the latest reading changes until they are explicitly resolved. The integrated
-brief combines the latest stored reading, threshold context, alert history,
-latest import, and saved forecasts; it is not an operating recommendation.
-It explicitly declines unsupported questions such as rainfall, electricity
-generation, engineering operating limits, and other stations.
-The stored monthly forecasts are based on the latest completed forecast run;
-they are not regenerated by a question. Check their training data date and
-target months before using them. The bundled telemetry data ends on
-2026-09-21. Daily forecasts are unavailable because no daily forecast run is
-stored in the database; the Q&A does not create predictions from raw readings.
+- The application reads imported database records; it is not a live telemetry
+  connection.
+- **118,402** telemetry rows have timestamps but no water-level value and are
+  rejected with a reason. Long timestamp gaps are not proof of an outage or an
+  exact count of missing samples.
+- Historical coverage is irregular. There are no accepted observations for
+  2004–2008, and a published start/end date does not mean data exists for every
+  intervening period.
+- Water-level values are stage relative to the gauge reference, not absolute
+  lake elevations or engineering limits.
+- Thresholds are statistical indicators, not safety or hydropower operating
+  limits.
+- Monthly forecasts depend on the accepted telemetry history and are not daily
+  forecasts, live predictions, or generation estimates.
+- Forecast evidence comes from limited test periods; results can change with
+  new observations.
+- The current Forecasting page permits entering more than the PL/SQL maximum
+  of 12 months; the database rejects horizons above 12.
 
-Ollama only classifies the question into a fixed intent. Python runs fixed,
-parameterized `SELECT` statements against read-only reporting views and formats
-the results. The model never receives database rows, generates SQL, or has a
-database write path. The data is not a live sensor feed; answers report the
-latest available observation timestamp.
-For an existing database, apply changed definitions from
-`database/03_analytics_and_monitoring.sql`,
-`database/05_security_and_automation.sql`, and
-`database/07_analytics_and_reporting.sql` before using the complete UI and
-reporting features. These scripts add the active-alert uniqueness rule,
-auditing and alert improvements, and read-only rejection-details,
-staged-timestamp, and active-threshold views.
+## Future improvements
 
-Run the local Q&A formatting and data-scope tests from this directory:
+- Record data download dates, version details, checksums, and reproducible
+  source provenance.
+- Integrate verified rainfall, inflow, and hydropower generation data to
+  support richer analysis.
+- Add and validate observations to improve coverage of historical gaps.
+- Evaluate forecast models using multiple rolling test periods and complete
+  test months.
+- Add more monitoring stations and station-specific data-quality checks.
+- Configure and verify a dedicated least-privilege Oracle read-only account for
+  analytical Q&A.
+
+## Tests
+
+From the project directory, run the Q&A and Streamlit tests with:
 
 ```powershell
 python -m unittest discover -s tests
 ```
+
+These tests cover supported question routing and data-scope safeguards, answer
+formatting, role-scoped page access, and the unauthenticated login screen. They
+do not replace testing against the target Oracle installation.
