@@ -1,14 +1,20 @@
 """CourtEdge - shared helpers for the notebooks.
 
 Connects to the local Oracle XE database (service XEPDB1) with python-oracledb
-in thin mode (no Oracle client needed). The password is asked for once and is
-never written into a notebook or a file.
+in thin mode (no Oracle client needed). Passwords (and the Groq API key) are
+read from the .env file in the project root (see .env.example) or asked for
+once. They are never written into a notebook or a file.
 """
 import getpass
 import os
+from pathlib import Path
 
 import oracledb
 import pandas as pd
+from dotenv import load_dotenv
+
+# .env is in the project root, one folder above notebooks/. It is git-ignored.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 DSN = os.environ.get("COURTEDGE_DSN", "localhost:1521/XEPDB1")
 _passwords = {}
