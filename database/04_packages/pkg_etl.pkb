@@ -686,7 +686,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_etl AS
 
     SELECT COUNT(*) INTO l_count FROM teams;
     IF l_count > 0 AND NOT p_reset THEN
-      RAISE_APPLICATION_ERROR(-20020,
+      RAISE_APPLICATION_ERROR(pkg_rules.c_err_invalid_status,   -- -20015
         'Data is already loaded. Use pkg_etl.run_load(p_user_id => ' || p_user_id ||
         ', p_reset => TRUE) to load it again.');
     END IF;
