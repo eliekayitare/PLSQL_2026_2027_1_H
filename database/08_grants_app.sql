@@ -12,7 +12,8 @@
 --   PKG_AUDIT      (log_action could write fake history)
 --   PKG_AUTOMATION (only the triggers should call it)
 --   PKG_SECURITY   (internal)
--- The interface package PKG_UI is granted when it is created (Day 3).
+-- PKG_UI (the interface) is the main door for users; run this script
+-- again after creating PKG_UI.
 -- =====================================================================
 SET SERVEROUTPUT ON
 
@@ -29,6 +30,17 @@ GRANT EXECUTE ON pkg_stats    TO courtedge_app;
 GRANT EXECUTE ON pkg_scouting TO courtedge_app;
 GRANT EXECUTE ON pkg_coach    TO courtedge_app;
 GRANT EXECUTE ON pkg_admin    TO courtedge_app;
+
+-- The interface (only if it has been created already)
+DECLARE
+  l_count NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO l_count FROM user_objects WHERE object_name = 'PKG_UI' AND object_type = 'PACKAGE';
+  IF l_count > 0 THEN
+    EXECUTE IMMEDIATE 'GRANT EXECUTE ON pkg_ui TO courtedge_app';
+  END IF;
+END;
+/
 
 -- Check: the ONLY privileges COURTEDGE_APP has on COURTEDGE objects
 SELECT grantee, table_name AS object_name, privilege
