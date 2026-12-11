@@ -1,0 +1,3 @@
+# raw dataset is large and re-downloadable from Kaggle
+*.csv
+*.zip
