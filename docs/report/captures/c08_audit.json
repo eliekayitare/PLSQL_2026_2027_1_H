@@ -10,51 +10,51 @@
    "rows": [
     [
      "session not open (-20021)",
-     "5004"
-    ],
-    [
-     "double scan (-20015)",
-     "836"
-    ],
-    [
-     "unknown QR card (-20010)",
-     "254"
-    ],
-    [
-     "expired QR card (-20011)",
-     "239"
+     "5183"
     ],
     [
      "role not allowed (-20003)",
-     "176"
+     "1921"
     ],
     [
      "outside the user's area (-20004)",
-     "34"
+     "1351"
     ],
     [
-     "inactive account (-20002)",
-     "9"
+     "double scan (-20015)",
+     "898"
     ],
     [
-     "inactive resident (-20013)",
-     "6"
+     "unknown QR card (-20010)",
+     "435"
+    ],
+    [
+     "expired QR card (-20011)",
+     "305"
     ],
     [
      "unknown account (-20001)",
-     "5"
+     "216"
+    ],
+    [
+     "inactive account (-20002)",
+     "198"
+    ],
+    [
+     "inactive resident (-20013)",
+     "122"
     ],
     [
      "revoked QR card (-20012)",
-     "4"
+     "62"
     ],
     [
      "wrong date (-20022)",
-     "3"
+     "59"
     ],
     [
      "resident of another village (-20014)",
-     "3"
+     "58"
     ]
    ]
   },
@@ -69,63 +69,63 @@
    ],
    "rows": [
     [
-     "2026-12-12 02:36",
-     "(id 2039)",
-     "ISSUE_QR",
-     "DENIED",
-     "Account t.leader1 is inactive and cannot do anything."
-    ],
-    [
-     "2026-12-12 02:36",
-     "(id 2039)",
-     "CLOSE_SESSION",
-     "DENIED",
-     "Account t.leader1 is inactive and cannot do anything."
-    ],
-    [
-     "2026-12-12 02:36",
-     "(id 2039)",
-     "SCAN_QR",
-     "DENIED",
-     "Account t.leader1 is inactive and cannot do anything."
-    ],
-    [
-     "2026-12-12 02:36",
-     "(id 2039)",
-     "SCAN_QR",
-     "DENIED",
-     "Resident Uwase Aline is inactive and cannot be recorded."
-    ],
-    [
-     "2026-12-12 02:36",
-     "(id 2039)",
-     "SCAN_QR",
-     "DENIED",
-     "Resident Ingabire Grace is inactive and cannot be recorded."
-    ],
-    [
-     "2026-12-12 02:35",
-     "officer.d1",
+     "2026-12-12 10:57",
+     "officer.d2",
      "APPROVE_REPORT",
      "DENIED",
-     "User officer.d1 does not cover village 5."
+     "User officer.d2 does not cover village 5."
     ],
     [
-     "2026-12-12 02:35",
-     "officer.s63",
+     "2026-12-12 10:57",
+     "officer.s1",
      "RUN_A_SESSION",
      "DENIED",
      "Role AREA_OFFICER may not run a session."
     ],
     [
-     "2026-12-12 02:33",
-     "(id 2030)",
-     "ADD_CHALLENGE",
+     "2026-12-12 10:57",
+     "(id 8175)",
+     "SET_RESIDENT_ACTIVE",
      "DENIED",
-     "Role AREA_OFFICER may not add challenge."
+     "Role RESIDENT may not set resident active."
+    ],
+    [
+     "2026-12-12 10:57",
+     "(id 8174)",
+     "RECORD_MATERIAL",
+     "DENIED",
+     "Role AREA_OFFICER may not record material."
+    ],
+    [
+     "2026-12-12 10:57",
+     "(id 8171)",
+     "SET_USER_ACTIVE",
+     "DENIED",
+     "Role VILLAGE_LEADER may not set user active."
+    ],
+    [
+     "2026-12-12 10:57",
+     "(id 8174)",
+     "APPROVE_REPORT",
+     "DENIED",
+     "User t.officer.d does not cover village 1."
+    ],
+    [
+     "2026-12-12 10:57",
+     "(id 8171)",
+     "RECORD_MATERIAL",
+     "DENIED",
+     "User t.leader2 does not cover village 1."
+    ],
+    [
+     "2026-12-12 10:57",
+     "(id 8170)",
+     "SET_USER_ACTIVE",
+     "DENIED",
+     "Role VILLAGE_LEADER may not set user active."
     ]
    ]
   }
  ],
- "captured_at": "2026-12-12 02:37 AFRICA/KIGALI"
+ "captured_at": "2026-12-12 10:57 AFRICA/KIGALI"
 }

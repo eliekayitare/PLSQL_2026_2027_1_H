@@ -347,12 +347,13 @@ P("Every refusal is written to `audit_log` by `audit_pkg.deny` in an autonomous 
   "the test suite, because every real account in the database is active.")
 P("In the demo (Figures [[f07_demo_1]] and [[f07_demo_2]]) the area officer who tries to scan gets \"Not allowed for your "
   "role\", and an officer from another district who tries to approve gets \"Outside your area\".")
+OFFICER_AREA = re.search(r"DISTRICT +(\w+)", cap("c09_dashboard")["output"]).group(1)
 code_where("`sql/identity/sec_pkg.sql` (`require_role`, `require_village_scope`, `covers_village`), "
            "`sql/core/core_pkg.sql` (`audit_pkg`), `sql/analytics/views.sql` (`dashboard_pkg`).")
 figure(IMG / "f08_audit.png", "AUDIT_LOG: denied actions grouped by rule, and the latest role, area and "
        f"inactive-account denials ({LIVE}; counts grow while the test suite runs)")
 figure(IMG / "f09_dashboard.png", "`EXEC app.officer_dashboard('officer.d1', DATE '2026-11-01')`: a district "
-       f"officer sees only their own district (Ngoma), down to village level ({LIVE})", max_w=5.8)
+       f"officer sees only their own district ({OFFICER_AREA}), down to village level ({LIVE})", max_w=5.8)
 page_break()
 
 # ------------------------------------------------------------------ 5
@@ -469,7 +470,7 @@ P("`py/ask.py` lets a user ask a question in normal words. A small local model (
 code_where("`py/ask.py`, `py/ask_your_system.ipynb`; the read-only account in "
            "`sql/core/sys_setup.sql` and `sql/ai_grants.sql`.")
 figure(IMG / "f22_notebook.png", "Outputs of `py/ask_your_system.ipynb`, rendered from the outputs saved in "
-       "the notebook file", max_w=6.0)
+       "the notebook file", max_w=5.2)
 P(f"Checked against the database, all four answers are right: {LOWEST} is lowest in Nov 2026 "
   f"({LOWEST_PCT}%), Rusizi has {RUSIZI} active residents still missing, \"Not enough tools\" has {TOOLS} reports, "
   f"and {GICUMBI} is the Gicumbi sector that was short most often. The queries and the cross-check are in "

@@ -18,8 +18,8 @@ Kicukiro         69.6%   68.8%    8.26    6.77  MA3         68.8%     158  LOW
 Nyagatare        67.5%     69%    9.39    8.72  MA3           69%     226  LOW
 Ngororero          70%   69.8%    6.48    5.85  MA3         69.8%     186  LOW
 Gasabo           70.5%   70.8%    8.07     7.3  MA3         70.8%     231
-Kayonza          74.9%   71.7%    8.45    8.29  MA3         71.7%     193
 Musanze          72.3%   71.7%     7.9    6.89  MA3         71.7%     220
+Kayonza          74.9%   71.7%    8.45    8.29  MA3         71.7%     193
 Nyanza             77%   74.8%    6.28    6.04  MA3         74.8%     173
 Gisagara         78.7%   75.7%    6.59    5.28  MA3         75.7%     203
 Rusizi           80.8%   77.1%    7.36    6.43  MA3         77.1%     284
@@ -127,16 +127,16 @@ Rwamagana      2026-10   64.6%
 Rwamagana      2026-11   65.1%
 Q2  Residents with 3+ missed sessions in a row
 ----------------------------------------------
-Nyamagabe       115 residents, 66 still missing
-Nyabihu         104 residents, 55 still missing
-Gakenke          99 residents, 56 still missing
-Karongi          98 residents, 60 still missing
-Gasabo           97 residents, 50 still missing
-Nyaruguru        94 residents, 54 still missing
-Rwamagana        93 residents, 44 still missing
-Nyamasheke       92 residents, 44 still missing
-Rulindo          90 residents, 48 still missing
-Ngoma            88 residents, 48 still missing
+Nyamagabe       115 residents, 31 still missing
+Nyabihu         104 residents, 32 still missing
+Gakenke          99 residents, 21 still missing
+Karongi          98 residents, 39 still missing
+Gasabo           97 residents, 18 still missing
+Nyaruguru        94 residents, 28 still missing
+Rwamagana        93 residents, 20 still missing
+Nyamasheke       92 residents, 25 still missing
+Rulindo          90 residents, 18 still missing
+Ngoma            88 residents, 24 still missing
 Q3  Planned tasks completed (all months)
 ----------------------------------------
 Kicukiro        187 of 248     75.4%

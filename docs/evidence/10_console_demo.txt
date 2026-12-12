@@ -1,12 +1,12 @@
 ===== Kagarama, Gashora, Bugesera - Umuganda on 2027-01-30 =====
 
 --- A week before: the leader plans the session and its work
-OK  Session 5466 planned for Sat 30 Jan 2027.
-OK  Task 10203 added to session 5466.
+OK  Session 6944 planned for Sat 30 Jan 2027.
+OK  Task 11028 added to session 6944.
 NO  Open session refused - No such session: Your village has no session today.
 
 --- Saturday 07:30: open, scan cards
-OK  Session 5466 is open. Scan cards with leader_scan.
+OK  Session 6944 is open. Scan cards with leader_scan.
 OK  Twagirayezu Vestine recorded. 1 present so far.
 OK  Byiringiro Pacifique recorded. 2 present so far.
 NO  Scan refused - Already scanned: Resident Twagirayezu Vestine is already recorded for this session.
@@ -17,24 +17,24 @@ OK  Hakizimana Didier recorded. 3 present so far.
 
 --- 11:00: results, materials, problems, close
 
-OK  Task 10203 completed.
-NO  Record material refused - More used than allocated: Used 9 but only 8 were allocated to session 5466.
-OK  Shovel: requested 12, allocated 8, used 8 (session 5466 of 2027-01-30).
-OK  Challenge recorded for session 5466 of 2027-01-30.
+OK  Task 11028 completed.
+NO  Record material refused - More used than allocated: Used 9 but only 8 were allocated to session 6944.
+OK  Shovel: requested 12, allocated 8, used 8 (session 6944 of 2027-01-30).
+OK  Challenge recorded for session 6944 of 2027-01-30.
 
-NO  Submit report refused - Report incomplete: Close session 5466 before submitting its report.
-OK  Session 5466 closed with 3 present. Submit the report with leader_submit_report.
-NO  Scan refused - Session not open: Session 5466 is closed; attendance is recorded only while it is open.
+NO  Submit report refused - Report incomplete: Close session 6944 before submitting its report.
+OK  Session 6944 closed with 3 present. Submit the report with leader_submit_report.
+NO  Scan refused - Session not open: Session 6944 is closed; attendance is recorded only while it is open.
 
 --- 15:00: report goes in; two officers look at it
-OK  Report for session 5466 submitted for review.
+OK  Report for session 6944 submitted for review.
 Reports waiting for you
 -----------------------
-5466  2027-01-30  Gashora / Biryogo / Kagarama
+6944  2027-01-30  Gashora / Biryogo / Kagarama
 1 report(s).
 NO  Approve report refused - Outside your area: User officer.d2 does not cover village 5.
-OK  Report 5466 approved. It can no longer be changed.
-NO  Add challenge refused - Report locked: The report for session 5466 is approved and can no longer be changed.
+OK  Report 6944 approved. It can no longer be changed.
+NO  Add challenge refused - Report locked: The report for session 6944 is approved and can no longer be changed.
 
 --- The resident, the alerts and the record of who did what
 Your QR code text: UMG1-379457a9edddf17f2a7969442b5e80cf
@@ -65,11 +65,11 @@ Open alerts
 2026-02-28  MATERIAL_SHORTAGE Burnt brick: requested 9, allocated 6 (short by 3).
 2025-12-27  MATERIAL_SHORTAGE Work gloves: requested 19, allocated 11 (short by 8).
 21 shown (at most the newest 25).
-History of SESSION_REPORT 5466
+History of SESSION_REPORT 6944
 ------------------------------
 2027-01-30 15:00  leader.v5       INSERT status: (empty) -> SUBMITTED
 2027-01-30 15:00  officer.s1      UPDATE status: SUBMITTED -> APPROVED; reviewed_by: (empty) -> 142; review_note: (empty) -> Good work
-History of UMUGANDA_SESSION 5466
+History of UMUGANDA_SESSION 6944
 --------------------------------
 2027-01-23 09:00  leader.v5       INSERT village_id: (empty) -> 5; session_date: (empty) -> 2027-01-30; status: (empty) -> PLANNED
 2027-01-30 07:30  leader.v5       UPDATE status: PLANNED -> OPEN

@@ -561,7 +561,7 @@ CREATE OR REPLACE PACKAGE BODY app AS
     END LOOP;
 
     head('Q2  Residents with 3+ missed sessions in a row');
-    FOR r IN (SELECT area, COUNT(DISTINCT resident_id) people, 
+    FOR r IN (SELECT area, COUNT(DISTINCT resident_id) people,
                      COUNT(CASE WHEN still_missing = 'Y' AND is_active = 'Y' THEN 1 END) still
                 FROM (SELECT CASE v_level WHEN 'DISTRICT' THEN district WHEN 'SECTOR' THEN sector ELSE village END area,
                              resident_id, still_missing, is_active

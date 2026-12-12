@@ -51,16 +51,16 @@ Shyara         2026-10   66.7%
 Shyara         2026-11   51.9%
 Q2  Residents with 3+ missed sessions in a row
 ----------------------------------------------
-Nyarugenge        9 residents, 5 still missing
-Nyamata           8 residents, 5 still missing
-Ngeruka           7 residents, 5 still missing
-Gashora           6 residents, 3 still missing
-Mayange           6 residents, 2 still missing
-Ntarama           6 residents, 4 still missing
-Rilima            6 residents, 4 still missing
-Shyara            6 residents, 5 still missing
-Mareba            5 residents, 4 still missing
-Musenyi           5 residents, 3 still missing
+Nyarugenge        9 residents, 4 still missing
+Nyamata           8 residents, 1 still missing
+Ngeruka           7 residents, 4 still missing
+Gashora           6 residents, 1 still missing
+Mayange           6 residents, 1 still missing
+Ntarama           6 residents, 3 still missing
+Rilima            6 residents, 1 still missing
+Shyara            6 residents, 3 still missing
+Mareba            5 residents, 3 still missing
+Musenyi           5 residents, 1 still missing
 Q3  Planned tasks completed (all months)
 ----------------------------------------
 Rilima           17 of 24      70.8%
@@ -107,7 +107,7 @@ Kagarama       2026-10   66.7%
 Kagarama       2026-11   38.9%
 Q2  Residents with 3+ missed sessions in a row
 ----------------------------------------------
-Kagarama          6 residents, 3 still missing
+Kagarama          6 residents, 1 still missing
 Q3  Planned tasks completed (all months)
 ----------------------------------------
 Kagarama         23 of 27      85.2%

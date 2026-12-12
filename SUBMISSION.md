@@ -44,7 +44,8 @@ without running Oracle. How to run everything: `README.md`.
 | 30 invariants on the full database (`./run.sh check`) | all hold (`docs/evidence/invariants.txt`) |
 | Corruption test: break the data one way per invariant (`tests/corruption.sql`) | 27 of 27 caught (`docs/evidence/corruption.txt`) |
 | Forecast recomputed independently in Python (`py/forecast_diff.py`) | 120 numbers, largest difference 2.2e-16, 0 disagreements |
-| Test suite (`./run.sh test`): one test per rule, roles, analytics, triggers, console, random walk | all 14 tests pass before the data is generated and on the full database (seed 101, 40-step walk; `docs/evidence/tests.txt`) |
+| Test suite (`./run.sh test`): one test per rule, roles, analytics, triggers, console, random walk | all 14 tests pass before the data is generated and on the full database (seed 101, 200-step walk; `docs/evidence/tests.txt`) |
+| Mutation test: break one line of rule code at a time (`tests/mutate.py`) | 17 of 17 broken versions caught; 1 more has no visible effect (`docs/evidence/mutation.txt`) |
 
 Bugs found by these checks and fixed:
 - A district officer could approve reports from any district (a NULL comparison in `sec_pkg.covers_village`).

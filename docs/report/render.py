@@ -338,7 +338,7 @@ def main():
     app = (ROOT / "sql/console/app_pkg.sql").read_text().split("\n")
     a = core[31:50]
     k = next(i for i, l in enumerate(app) if l.startswith("  PROCEDURE leader_scan(") and l.endswith(" IS"))
-    b = app[k:k + 24]
+    b = app[k:app.index("  END;", k) + 1]
     cv = Canvas("sql/core/core_pkg.sql  ·  err_pkg (named exceptions)")
     code_pane(cv, "\n".join(a), start=32, label="err_pkg: one named exception per rule, bound to its error code")
     code_pane(cv, "\n".join(b), start=k + 1, label="sql/console/app_pkg.sql: app.leader_scan catches the exceptions by name")

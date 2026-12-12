@@ -19,18 +19,18 @@
      "Eastern Province"
     ],
     [
-     "village",
-     "spacing fixed",
-     "1",
-     "Marche -commun",
-     "Marche-commun"
-    ],
-    [
      "cell",
      "cell \"Umunini\" is a prefixed spelling of cell \"Munini\" in Mahama, Kirehe",
      "1",
      "Umunini",
      "Munini"
+    ],
+    [
+     "village",
+     "spacing fixed",
+     "1",
+     "Marche -commun",
+     "Marche-commun"
     ]
    ]
   },
@@ -71,5 +71,5 @@
    ]
   }
  ],
- "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+ "captured_at": "2026-12-12 10:57 AFRICA/KIGALI"
 }

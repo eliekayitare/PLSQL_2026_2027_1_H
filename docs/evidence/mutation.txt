@@ -1,0 +1,19 @@
+killed    rule 3: scan on any date                                by t_rule3_open_on_date_only
+killed    rule 4: card valid on its expiry day                    by t_rule4_bad_codes_and_accounts
+killed    rule 2: officers can scan                               by t_rule2_only_village_leader
+killed    rule 2/4: other village's residents accepted            by t_rule4_bad_codes_and_accounts
+killed    rule 5: one over the allocation slips to the constraint by t_rule5_materials
+equivalent rule 1: duplicate check left to the primary key: the primary key still refuses the second scan, with the same error and message
+killed    rule 6: report without a task                           by t_rule6_report_lifecycle
+killed    rule 6: edits allowed under review                      by t_rule6_report_lifecycle
+killed    rule 6: report while open                               by t_rule6_report_lifecycle
+killed    inactive accounts can act                               by t_rule4_bad_codes_and_accounts
+killed    the NULL scope bug, reintroduced                        by t_rule6_report_lifecycle
+killed    ID birth year not checked                               by t_identity_cleanliness
+killed    counter not decremented                                 by t_automation_and_history
+killed    absence alert repeated every session                    by t_automation_and_history
+killed    reviewer not in history                                 by t_automation_and_history
+killed    console guesses which session a late entry belongs to   by t_console_corrections
+killed    session left open overnight cannot be closed            by t_console_corrections
+killed    officer answers include other districts' materials      by t_answers_stay_in_area
+17/17 mutants killed, 1 equivalent

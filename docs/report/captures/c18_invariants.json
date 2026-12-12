@@ -13,185 +13,185 @@
     [
      "ABSENCE_ALERT_JUSTIFIED",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "ATTENDED_COUNT_MATCHES",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "ATTENDEE_IN_VILLAGE",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "DECISIONS_IN_HISTORY",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "DENIALS_EXPLAINED",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "FORECAST_ALERTS_MATCH",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "FORECAST_BOUNDED",
      "0",
-     "2026-12-11 14:08",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "FORECAST_TABLE_SOUND",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "GEO_ACCEPTED_ARE_VILLAGES",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "GEO_NO_EMPTY_AREAS",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "GEO_PLACES_CONSERVED",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "GEO_STAGING_CONSERVED",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "LINKED_ACCOUNT_SAME_VILLAGE",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "MATERIAL_WITHIN_ALLOCATION",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "NATIONAL_ID_CONSISTENT",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "ONE_ACTIVE_LEADER",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "ONE_ACTIVE_QR",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "QR_EXPIRY_AFTER_ISSUE",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "QR_VALID_AT_SCAN",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "RATE_BOUNDED",
      "0",
-     "2026-12-11 14:08",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "REPORT_COMPLETE",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "REPORT_FROZEN",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "REVIEWER_IN_AREA",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "ROLLUP_ADDS_UP",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "SCANNED_BY_VILLAGE_LEADER",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "SCAN_ON_SESSION_DATE",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "SHORTAGE_ALERTED",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "STREAKS_ARE_REAL",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "TASK_DONE_AFTER_OPEN",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ],
     [
      "TOKENS_NOT_IN_HISTORY",
      "0",
-     "2026-12-11 14:17",
+     "2026-12-12 10:56",
      "holds"
     ]
    ]
   }
  ],
- "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+ "captured_at": "2026-12-12 10:57 AFRICA/KIGALI"
 }

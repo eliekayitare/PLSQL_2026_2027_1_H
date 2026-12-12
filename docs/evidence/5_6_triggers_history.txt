@@ -30,7 +30,7 @@ MATERIAL_SHORTAGE          3775
 ABSENT_3_IN_A_ROW          2011
 LOW_TURNOUT                 760
 REPORT_REJECTED             222
-FORECAST_LOW                 16
+FORECAST_LOW                 48
 
 History rows by table and operation (who/what/when in CHANGE_HISTORY)
 
