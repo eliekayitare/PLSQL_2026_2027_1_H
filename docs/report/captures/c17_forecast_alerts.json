@@ -1,0 +1,107 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT a.created_at, d.name AS district, a.status, a.message\n  FROM alert a JOIN district d ON d.district_id = a.district_id\n WHERE a.kind = 'FORECAST_LOW' AND a.status = 'OPEN'\n ORDER BY a.alert_id",
+   "columns": [
+    "CREATED_AT",
+    "DISTRICT",
+    "STATUS",
+    "MESSAGE"
+   ],
+   "rows": [
+    [
+     "2026-12-11 13:49",
+     "Kicukiro",
+     "OPEN",
+     "Kicukiro: about 62% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Nyaruguru",
+     "OPEN",
+     "Nyaruguru: about 61% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Rusizi",
+     "OPEN",
+     "Rusizi: about 62% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Bugesera",
+     "OPEN",
+     "Bugesera: about 62% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Rulindo",
+     "OPEN",
+     "Rulindo: about 68% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Huye",
+     "OPEN",
+     "Huye: about 70% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Ngoma",
+     "OPEN",
+     "Ngoma: about 67% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Nyarugenge",
+     "OPEN",
+     "Nyarugenge: about 59% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Gakenke",
+     "OPEN",
+     "Gakenke: about 65% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Rubavu",
+     "OPEN",
+     "Rubavu: about 62% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Gisagara",
+     "OPEN",
+     "Gisagara: about 65% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Kayonza",
+     "OPEN",
+     "Kayonza: about 67% attendance expected in Dec 2026 (LINEAR), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Ruhango",
+     "OPEN",
+     "Ruhango: about 68% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Nyamasheke",
+     "OPEN",
+     "Nyamasheke: about 67% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ],
+    [
+     "2026-12-11 13:49",
+     "Kamonyi",
+     "OPEN",
+     "Kamonyi: about 65% attendance expected in Dec 2026 (MA3), below the 70% mark."
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

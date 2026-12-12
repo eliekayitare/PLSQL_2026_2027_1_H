@@ -1,0 +1,151 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT trigger_name, table_name, trigger_type, triggering_event, status\n  FROM user_triggers\n ORDER BY table_name, trigger_name",
+   "columns": [
+    "TRIGGER_NAME",
+    "TABLE_NAME",
+    "TRIGGER_TYPE",
+    "TRIGGERING_EVENT",
+    "STATUS"
+   ],
+   "rows": [
+    [
+     "APP_USER_HIST_TRG",
+     "APP_USER",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "ATTENDANCE_COUNT_TRG",
+     "ATTENDANCE",
+     "AFTER EACH ROW",
+     "INSERT OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "ATTENDANCE_HIST_TRG",
+     "ATTENDANCE",
+     "AFTER EACH ROW",
+     "DELETE",
+     "ENABLED"
+    ],
+    [
+     "ATTENDANCE_LOCK_TRG",
+     "ATTENDANCE",
+     "BEFORE EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "QR_CODE_EXPIRY_TRG",
+     "QR_CODE",
+     "BEFORE EACH ROW",
+     "INSERT",
+     "ENABLED"
+    ],
+    [
+     "QR_CODE_HIST_TRG",
+     "QR_CODE",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "RESIDENT_HIST_TRG",
+     "RESIDENT",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_CHALLENGE_LOCK_TRG",
+     "SESSION_CHALLENGE",
+     "BEFORE EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "MATERIAL_HIST_TRG",
+     "SESSION_MATERIAL",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "MATERIAL_SHORTAGE_TRG",
+     "SESSION_MATERIAL",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_MATERIAL_LOCK_TRG",
+     "SESSION_MATERIAL",
+     "BEFORE EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "REPORT_HIST_TRG",
+     "SESSION_REPORT",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "REPORT_REJECTED_TRG",
+     "SESSION_REPORT",
+     "AFTER EACH ROW",
+     "UPDATE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_REPORT_LOCK_TRG",
+     "SESSION_REPORT",
+     "BEFORE EACH ROW",
+     "UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_TASK_LOCK_TRG",
+     "SESSION_TASK",
+     "BEFORE EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "TASK_HIST_TRG",
+     "SESSION_TASK",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_CLOSED_TRG",
+     "UMUGANDA_SESSION",
+     "COMPOUND",
+     "UPDATE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_HIST_TRG",
+     "UMUGANDA_SESSION",
+     "AFTER EACH ROW",
+     "INSERT OR UPDATE OR DELETE",
+     "ENABLED"
+    ],
+    [
+     "SESSION_LOCK_TRG",
+     "UMUGANDA_SESSION",
+     "BEFORE EACH ROW",
+     "UPDATE OR DELETE",
+     "ENABLED"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

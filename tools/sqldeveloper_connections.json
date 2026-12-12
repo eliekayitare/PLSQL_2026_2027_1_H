@@ -1,0 +1,32 @@
+{
+  "connections": [
+    {
+      "info": {
+        "role": "",
+        "SavePassword": "false",
+        "OracleConnectionType": "BASIC",
+        "RaptorConnectionType": "Oracle",
+        "serviceName": "FREEPDB1",
+        "port": "1522",
+        "hostname": "localhost",
+        "user": "umuganda"
+      },
+      "name": "Umuganda (app)",
+      "type": "jdbc"
+    },
+    {
+      "info": {
+        "role": "",
+        "SavePassword": "false",
+        "OracleConnectionType": "BASIC",
+        "RaptorConnectionType": "Oracle",
+        "serviceName": "FREEPDB1",
+        "port": "1522",
+        "hostname": "localhost",
+        "user": "umuganda_ai"
+      },
+      "name": "Umuganda AI (read only)",
+      "type": "jdbc"
+    }
+  ]
+}

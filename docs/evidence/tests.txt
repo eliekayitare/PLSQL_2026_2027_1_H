@@ -1,0 +1,20 @@
+PASS t_rule1_scan_once		       5 checks
+PASS t_rule2_only_village_leader       11 checks
+PASS t_rule3_open_on_date_only	       8 checks
+PASS t_rule4_bad_codes_and_accounts    15 checks
+PASS t_rule5_materials		       7 checks
+PASS t_rule6_report_lifecycle	       22 checks
+PASS t_roles_and_privacy	       16 checks
+PASS t_identity_cleanliness	       7 checks
+PASS t_audit_survives_rollback	       3 checks
+PASS t_analytics_known_history	       8 checks
+PASS t_automation_and_history	       20 checks
+op00 ok 		    2
+op03 refused -20020	    1
+op04 refused -20020	    1
+op06 refused -20050	    1
+op07 refused -20020	    2
+op11 refused -20020	    2
+op13 refused -20004	    1
+PASS t_random_walk		       17 checks
+all tests passed

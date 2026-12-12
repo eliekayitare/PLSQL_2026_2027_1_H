@@ -1,0 +1,34 @@
+Corrupting session 4582 / report 4579
+fired	GEO_STAGING_CONSERVED	    a staged row goes missing
+fired	GEO_PLACES_CONSERVED	    a rejected place loses its reason
+fired	GEO_ACCEPTED_ARE_VILLAGES   a staged row flips to rejected
+fired	GEO_NO_EMPTY_AREAS	    a cell with no villages
+fired	LINKED_ACCOUNT_SAME_VILLAGE resident linked to an officer account
+fired	NATIONAL_ID_CONSISTENT	    birth date no longer matches the ID
+blocked ONE_ACTIVE_QR		    second active card -> ORA-00001: unique
+constraint (UMUGANDA.QR_ONE_ACTIVE_UX) vio
+blocked ONE_ACTIVE_LEADER	    second active leader -> ORA-00001: unique
+constraint (UMUGANDA.APP_USER_ONE_LEADER_U
+fired	SCAN_ON_SESSION_DATE	    scan moved to the next day
+fired	SCANNED_BY_VILLAGE_LEADER   scan credited to the admin
+fired	ATTENDEE_IN_VILLAGE	    attendee moved to another village
+fired	QR_VALID_AT_SCAN	    card expired before the scan
+blocked MATERIAL_WITHIN_ALLOCATION  used more than allocated -> ORA-02290: check
+constraint (UMUGANDA.SESSION_MATERIAL_ALLOC
+fired	TASK_DONE_AFTER_OPEN	    task completed in a session never opened
+fired	REPORT_COMPLETE 	    report for a session with no tasks
+fired	REPORT_FROZEN		    report dated before the work it covers
+fired	REVIEWER_IN_AREA	    report reviewed by a resident
+blocked REPORT_FROZEN		    scan deleted under a submitted report ->
+ORA-20041: The report for session 4579 is under review; wait
+fired	ATTENDED_COUNT_MATCHES	    counter off by one
+fired	SHORTAGE_ALERTED	    shortage alerts deleted
+blocked QR_EXPIRY_AFTER_ISSUE	    card expiring before issue -> ORA-02290:
+check constraint (UMUGANDA.QR_DATES_CK) violated
+fired	ABSENCE_ALERT_JUSTIFIED     absence alert for someone who came
+fired	DECISIONS_IN_HISTORY	    history of closings erased
+fired	TOKENS_NOT_IN_HISTORY	    token copied into history
+fired	FORECAST_TABLE_SOUND	    worse method chosen
+fired	FORECAST_ALERTS_MATCH	    forecast warning repeated
+fired	DENIALS_EXPLAINED	    refusal without a message
+27 corruptions caught, 0 missed

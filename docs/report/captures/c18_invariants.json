@@ -1,0 +1,197 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT r.name, r.violations, r.checked_at,\n       CASE WHEN r.violations = 0 THEN 'holds' ELSE 'VIOLATED' END AS result\n  FROM inv_result r\n WHERE r.run_id = (SELECT MAX(run_id) FROM inv_result\n                    WHERE run_id IN (SELECT run_id FROM inv_result GROUP BY run_id\n                                      HAVING COUNT(*) = (SELECT COUNT(*) FROM inv_check)))\n ORDER BY r.name",
+   "columns": [
+    "NAME",
+    "VIOLATIONS",
+    "CHECKED_AT",
+    "RESULT"
+   ],
+   "rows": [
+    [
+     "ABSENCE_ALERT_JUSTIFIED",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "ATTENDED_COUNT_MATCHES",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "ATTENDEE_IN_VILLAGE",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "DECISIONS_IN_HISTORY",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "DENIALS_EXPLAINED",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "FORECAST_ALERTS_MATCH",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "FORECAST_BOUNDED",
+     "0",
+     "2026-12-11 14:08",
+     "holds"
+    ],
+    [
+     "FORECAST_TABLE_SOUND",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "GEO_ACCEPTED_ARE_VILLAGES",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "GEO_NO_EMPTY_AREAS",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "GEO_PLACES_CONSERVED",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "GEO_STAGING_CONSERVED",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "LINKED_ACCOUNT_SAME_VILLAGE",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "MATERIAL_WITHIN_ALLOCATION",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "NATIONAL_ID_CONSISTENT",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "ONE_ACTIVE_LEADER",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "ONE_ACTIVE_QR",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "QR_EXPIRY_AFTER_ISSUE",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "QR_VALID_AT_SCAN",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "RATE_BOUNDED",
+     "0",
+     "2026-12-11 14:08",
+     "holds"
+    ],
+    [
+     "REPORT_COMPLETE",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "REPORT_FROZEN",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "REVIEWER_IN_AREA",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "ROLLUP_ADDS_UP",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "SCANNED_BY_VILLAGE_LEADER",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "SCAN_ON_SESSION_DATE",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "SHORTAGE_ALERTED",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "STREAKS_ARE_REAL",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "TASK_DONE_AFTER_OPEN",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ],
+    [
+     "TOKENS_NOT_IN_HISTORY",
+     "0",
+     "2026-12-11 14:17",
+     "holds"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

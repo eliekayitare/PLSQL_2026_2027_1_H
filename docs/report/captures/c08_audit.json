@@ -1,0 +1,131 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT refusal, COUNT(*) AS n\n  FROM (SELECT CASE\n           WHEN message LIKE 'Role % may not %'        THEN 'role not allowed (-20003)'\n           WHEN message LIKE '% does not cover %'      THEN 'outside the user''s area (-20004)'\n           WHEN message LIKE '% is inactive and cannot do anything%' THEN 'inactive account (-20002)'\n           WHEN message LIKE '% is inactive and cannot be recorded%' THEN 'inactive resident (-20013)'\n           WHEN message LIKE 'No account %'            THEN 'unknown account (-20001)'\n           WHEN message LIKE '%not recognised%'        THEN 'unknown QR card (-20010)'\n           WHEN message LIKE '%expired%'               THEN 'expired QR card (-20011)'\n           WHEN message LIKE '%replaced or revoked%'   THEN 'revoked QR card (-20012)'\n           WHEN message LIKE '%in another village%'    THEN 'resident of another village (-20014)'\n           WHEN message LIKE '%already recorded%'      THEN 'double scan (-20015)'\n           WHEN message LIKE '%only while it is open%' THEN 'session not open (-20021)'\n           WHEN message LIKE '%only on that date%'     THEN 'wrong date (-20022)'\n           ELSE 'other rule' END AS refusal\n          FROM audit_log WHERE outcome = 'DENIED')\n GROUP BY refusal\n ORDER BY n DESC",
+   "columns": [
+    "REFUSAL",
+    "N"
+   ],
+   "rows": [
+    [
+     "session not open (-20021)",
+     "5004"
+    ],
+    [
+     "double scan (-20015)",
+     "836"
+    ],
+    [
+     "unknown QR card (-20010)",
+     "254"
+    ],
+    [
+     "expired QR card (-20011)",
+     "239"
+    ],
+    [
+     "role not allowed (-20003)",
+     "176"
+    ],
+    [
+     "outside the user's area (-20004)",
+     "34"
+    ],
+    [
+     "inactive account (-20002)",
+     "9"
+    ],
+    [
+     "inactive resident (-20013)",
+     "6"
+    ],
+    [
+     "unknown account (-20001)",
+     "5"
+    ],
+    [
+     "revoked QR card (-20012)",
+     "4"
+    ],
+    [
+     "wrong date (-20022)",
+     "3"
+    ],
+    [
+     "resident of another village (-20014)",
+     "3"
+    ]
+   ]
+  },
+  {
+   "sql": "SELECT a.logged_at, NVL(u.username, '(id ' || a.actor_id || ')') AS who, a.action, a.outcome, a.message\n  FROM audit_log a LEFT JOIN app_user u ON u.user_id = a.actor_id\n WHERE a.outcome = 'DENIED'\n   AND (a.message LIKE 'Role % may not %' OR a.message LIKE '% does not cover %'\n        OR a.message LIKE '% is inactive %')\n ORDER BY a.audit_id DESC FETCH FIRST 8 ROWS ONLY",
+   "columns": [
+    "LOGGED_AT",
+    "WHO",
+    "ACTION",
+    "OUTCOME",
+    "MESSAGE"
+   ],
+   "rows": [
+    [
+     "2026-12-12 02:36",
+     "(id 2039)",
+     "ISSUE_QR",
+     "DENIED",
+     "Account t.leader1 is inactive and cannot do anything."
+    ],
+    [
+     "2026-12-12 02:36",
+     "(id 2039)",
+     "CLOSE_SESSION",
+     "DENIED",
+     "Account t.leader1 is inactive and cannot do anything."
+    ],
+    [
+     "2026-12-12 02:36",
+     "(id 2039)",
+     "SCAN_QR",
+     "DENIED",
+     "Account t.leader1 is inactive and cannot do anything."
+    ],
+    [
+     "2026-12-12 02:36",
+     "(id 2039)",
+     "SCAN_QR",
+     "DENIED",
+     "Resident Uwase Aline is inactive and cannot be recorded."
+    ],
+    [
+     "2026-12-12 02:36",
+     "(id 2039)",
+     "SCAN_QR",
+     "DENIED",
+     "Resident Ingabire Grace is inactive and cannot be recorded."
+    ],
+    [
+     "2026-12-12 02:35",
+     "officer.d1",
+     "APPROVE_REPORT",
+     "DENIED",
+     "User officer.d1 does not cover village 5."
+    ],
+    [
+     "2026-12-12 02:35",
+     "officer.s63",
+     "RUN_A_SESSION",
+     "DENIED",
+     "Role AREA_OFFICER may not run a session."
+    ],
+    [
+     "2026-12-12 02:33",
+     "(id 2030)",
+     "ADD_CHALLENGE",
+     "DENIED",
+     "Role AREA_OFFICER may not add challenge."
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:37 AFRICA/KIGALI"
+}

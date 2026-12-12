@@ -1,0 +1,60 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT source, reason_kind, n AS rows_rejected, reason AS example_reason, raw_text AS example_raw_row\n  FROM (SELECT x.*, ROW_NUMBER() OVER (PARTITION BY source, reason_kind ORDER BY line_no) rn,\n               COUNT(*) OVER (PARTITION BY source, reason_kind) n\n          FROM (SELECT r.*, CASE\n                   WHEN reason LIKE 'no village named%'      THEN 'name not found in that sector'\n                   WHEN reason LIKE '%cannot tell which one' THEN 'ambiguous: several villages match'\n                   WHEN reason LIKE 'place type%'            THEN 'not a village-level place'\n                   ELSE reason END AS reason_kind\n                  FROM stg_reject r) x)\n WHERE rn = 1\n ORDER BY n DESC",
+   "columns": [
+    "SOURCE",
+    "REASON_KIND",
+    "ROWS_REJECTED",
+    "EXAMPLE_REASON",
+    "EXAMPLE_RAW_ROW"
+   ],
+   "rows": [
+    [
+     "PLACES",
+     "place has no name",
+     "9522",
+     "place has no name",
+     "node/11671691075,,village,Musanze,Busogo,29.5824499,-1.5544306"
+    ],
+    [
+     "PLACES",
+     "name not found in that sector",
+     "488",
+     "no village named \"Byangabo\" in Busogo, Musanze",
+     "node/1942591141,Byangabo,village,Musanze,Busogo,29.5513069,-1.5628558"
+    ],
+    [
+     "PLACES",
+     "not a village-level place",
+     "186",
+     "place type \"town\" is not a village-level place",
+     "node/435942219,Mukamira,town,Nyabihu,Karago,29.5010765,-1.614956"
+    ],
+    [
+     "PLACES",
+     "coordinates missing or outside Rwanda",
+     "19",
+     "coordinates missing or outside Rwanda",
+     "way/1004671051,Busanza Housing Estate,village,Kicukiro,Kanombe,,"
+    ],
+    [
+     "PLACES",
+     "no district or sector given",
+     "4",
+     "no district or sector given",
+     "node/10926664957,Kamuha,village,,,30.235421,-1.2209961"
+    ],
+    [
+     "PLACES",
+     "ambiguous: several villages match",
+     "2",
+     "2 villages named \"Nyamiyaga\" in Butaro; cannot tell which one",
+     "node/10748471430,Nyamiyaga,village,Burera,Butaro,29.8962481,-1.4102313"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

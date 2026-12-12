@@ -1,0 +1,122 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT d.name AS district, b.month, ROUND(b.actual_rate * 100, 1) AS actual_pct,\n       ROUND(b.linear_rate * 100, 1) AS linear_pct, ROUND(b.ma3_rate * 100, 1) AS ma3_pct,\n       ROUND(ABS(b.linear_rate - b.actual_rate) * 100, 1) AS err_linear,\n       ROUND(ABS(b.ma3_rate - b.actual_rate) * 100, 1) AS err_ma3\n  FROM forecast_backtest b JOIN district d ON d.district_id = b.district_id\n WHERE d.name = 'Nyarugenge'\n ORDER BY b.month",
+   "columns": [
+    "DISTRICT",
+    "MONTH",
+    "ACTUAL_PCT",
+    "LINEAR_PCT",
+    "MA3_PCT",
+    "ERR_LINEAR",
+    "ERR_MA3"
+   ],
+   "rows": [
+    [
+     "Nyarugenge",
+     "2026-03-01",
+     "67.4",
+     "72",
+     "71.2",
+     "4.6",
+     "3.8"
+    ],
+    [
+     "Nyarugenge",
+     "2026-04-01",
+     "51.5",
+     "67.8",
+     "70",
+     "16.3",
+     "18.4"
+    ],
+    [
+     "Nyarugenge",
+     "2026-05-01",
+     "65.1",
+     "53.8",
+     "63.6",
+     "11.3",
+     "1.5"
+    ],
+    [
+     "Nyarugenge",
+     "2026-06-01",
+     "66.7",
+     "57.1",
+     "61.3",
+     "9.6",
+     "5.3"
+    ],
+    [
+     "Nyarugenge",
+     "2026-07-01",
+     "70.8",
+     "59.9",
+     "61.1",
+     "10.9",
+     "9.7"
+    ],
+    [
+     "Nyarugenge",
+     "2026-08-01",
+     "62.4",
+     "63.8",
+     "67.5",
+     "1.3",
+     "5.1"
+    ],
+    [
+     "Nyarugenge",
+     "2026-09-01",
+     "65",
+     "62.5",
+     "66.6",
+     "2.5",
+     "1.6"
+    ],
+    [
+     "Nyarugenge",
+     "2026-10-01",
+     "60.3",
+     "62.7",
+     "66.1",
+     "2.4",
+     "5.8"
+    ],
+    [
+     "Nyarugenge",
+     "2026-11-01",
+     "52.5",
+     "61.2",
+     "62.6",
+     "8.8",
+     "10.1"
+    ]
+   ]
+  },
+  {
+   "sql": "SELECT COUNT(*) AS districts,\n       ROUND(AVG(linear_mae) * 100, 2) AS mean_mae_linear,\n       ROUND(AVG(ma3_mae) * 100, 2) AS mean_mae_ma3,\n       SUM(CASE WHEN chosen_method = 'LINEAR' THEN 1 ELSE 0 END) AS linear_used,\n       SUM(CASE WHEN chosen_method = 'MA3' THEN 1 ELSE 0 END) AS ma3_used,\n       SUM(CASE WHEN chosen_rate < 0.70 THEN 1 ELSE 0 END) AS under_70_pct\n  FROM attendance_forecast",
+   "columns": [
+    "DISTRICTS",
+    "MEAN_MAE_LINEAR",
+    "MEAN_MAE_MA3",
+    "LINEAR_USED",
+    "MA3_USED",
+    "UNDER_70_PCT"
+   ],
+   "rows": [
+    [
+     "30",
+     "7.06",
+     "6.74",
+     "7",
+     "23",
+     "15"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

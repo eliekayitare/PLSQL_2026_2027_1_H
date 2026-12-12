@@ -1,0 +1,60 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT kind, status, COUNT(*) AS n, MIN(created_at) AS first_at, MAX(created_at) AS last_at\n  FROM alert\n GROUP BY kind, status\n ORDER BY n DESC",
+   "columns": [
+    "KIND",
+    "STATUS",
+    "N",
+    "FIRST_AT",
+    "LAST_AT"
+   ],
+   "rows": [
+    [
+     "MATERIAL_SHORTAGE",
+     "OPEN",
+     "3810",
+     "2025-12-27 08:01",
+     "2026-11-28 08:54"
+    ],
+    [
+     "ABSENT_3_IN_A_ROW",
+     "OPEN",
+     "2093",
+     "2026-02-28 11:30",
+     "2026-11-28 11:30"
+    ],
+    [
+     "LOW_TURNOUT",
+     "OPEN",
+     "724",
+     "2025-12-27 11:30",
+     "2026-11-28 11:30"
+    ],
+    [
+     "REPORT_REJECTED",
+     "OPEN",
+     "233",
+     "2025-12-29 10:00",
+     "2026-11-30 10:00"
+    ],
+    [
+     "FORECAST_LOW",
+     "SEEN",
+     "45",
+     "2026-12-11 12:50",
+     "2026-12-11 13:49"
+    ],
+    [
+     "FORECAST_LOW",
+     "OPEN",
+     "15",
+     "2026-12-11 13:49",
+     "2026-12-11 13:49"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

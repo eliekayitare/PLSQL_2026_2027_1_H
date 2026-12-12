@@ -1,0 +1,42 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT h.changed_at, NVL(u.username, h.db_user) AS who, h.operation, h.details\n  FROM change_history h LEFT JOIN app_user u ON u.user_id = h.actor_id\n WHERE h.table_name = 'SESSION_REPORT' AND h.row_key = '1000'\n ORDER BY h.history_id",
+   "columns": [
+    "CHANGED_AT",
+    "WHO",
+    "OPERATION",
+    "DETAILS"
+   ],
+   "rows": [
+    [
+     "2026-02-28 15:00",
+     "leader.v6165",
+     "INSERT",
+     "status: (empty) -> SUBMITTED"
+    ],
+    [
+     "2026-03-02 10:00",
+     "officer.s184",
+     "UPDATE",
+     "status: SUBMITTED -> REJECTED; reviewed_by: (empty) -> 706; review_note: (empty) -> Material quantities look wrong; please check."
+    ],
+    [
+     "2026-03-03 09:00",
+     "leader.v6165",
+     "UPDATE",
+     "status: REJECTED -> SUBMITTED; reviewed_by: 706 -> (empty); review_note: Material quantities look wrong; please check. -> (empty)"
+    ],
+    [
+     "2026-03-04 10:00",
+     "officer.s184",
+     "UPDATE",
+     "status: SUBMITTED -> APPROVED; reviewed_by: (empty) -> 706"
+    ]
+   ]
+  }
+ ],
+ "row_key": "1000",
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}

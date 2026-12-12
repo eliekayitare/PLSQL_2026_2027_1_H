@@ -1,0 +1,47 @@
+Application tables with row counts and constraints (PK/FK/UNIQUE/CHECK)
+
+TABLE_NAME		 NUM_ROWS_NOW	      PK	 FK	    UK	       CK
+------------------------ ------------ ---------- ---------- ---------- ----------
+ALERT				 6875	       1	  4	     0		2
+APP_SETTING			    2	       1	  0	     0		0
+APP_USER			 1688	       1	  3	     1		3
+ATTENDANCE			78427	       1	  4	     0		0
+ATTENDANCE_FORECAST		   30	       1	  1	     0		3
+AUDIT_LOG			55778	       1	  0	     0		1
+CELL				 2148	       1	  1	     1		0
+CHALLENGE_TYPE			    7	       1	  0	     0		0
+CHANGE_HISTORY			84917	       1	  0	     0		1
+DISTRICT			   30	       1	  1	     1		0
+FORECAST_BACKTEST		  270	       1	  1	     0		0
+INV_CHECK			   29	       1	  0	     0		0
+INV_RESULT			   33	       1	  0	     0		0
+MATERIAL			   10	       1	  0	     1		0
+PROVINCE			    5	       1	  0	     1		0
+QR_CODE 			10524	       1	  1	     1		2
+RESIDENT			10042	       1	  2	     2		4
+SECTOR				  416	       1	  1	     1		0
+SESSION_CHALLENGE		 3710	       1	  3	     0		0
+SESSION_MATERIAL		14976	       1	  2	     0		2
+SESSION_REPORT			 4874	       1	  3	     0		2
+SESSION_TASK			 9973	       1	  2	     0		2
+STG_CORRECTION			14839	       1	  0	     0		0
+STG_PLACE			10342	       1	  0	     0		1
+STG_REJECT			10221	       1	  0	     1		1
+STG_VILLAGE			14837	       1	  0	     0		1
+STG_VILLAGE_KEY 		14837	       1	  0	     0		0
+UMUGANDA_SESSION		 4992	       1	  3	     1		3
+VILLAGE 			14837	       1	  1	     1		3
+
+PL/SQL objects
+
+OBJECT_TYPE			 N
+----------------------- ----------
+FUNCTION			 1
+PACKAGE 			18
+PACKAGE BODY			18
+TRIGGER 			19
+VIEW				11
+
+'INVALIDOBJECTS:'||COUNT(*)
+---------------------------------------------------------
+invalid objects: 0

@@ -1,0 +1,35 @@
+Ask your system: output of py/ask.py on the full database (local Ollama, qwen2.5-coder:3b).
+Each answer comes only from the rows of the shown query, run as the read-only UMUGANDA_AI account.
+
+Q: Which district had the lowest attendance rate last month?
+Nyarugenge had the lowest attendance rate last month.
+-- query (1 rows)
+SELECT district, rate_pct FROM v_attendance_rate
+WHERE area_level = 'DISTRICT' AND month = (SELECT MAX(month) FROM v_attendance_rate)
+ORDER BY rate_pct ASC FETCH FIRST 1 ROWS ONLY
+
+Q: How many residents are still missing after three or more sessions in a row in Rusizi?
+79 residents are still missing after three or more sessions in a row in Rusizi.
+-- query (1 rows)
+SELECT COUNT(*) FROM V_MISSED_STREAK WHERE STILL_MISSING = 'Y' AND DISTRICT = 'Rusizi'
+
+Q: Which challenge was reported most often?
+The challenge reported most often was "Not enough tools", with 1914 reports.
+-- query (1 rows)
+SELECT challenge, SUM(reports) AS reports FROM v_challenge_hotspots GROUP BY challenge ORDER BY 2 DESC FETCH FIRST 1 ROWS ONLY
+
+Q: Which sector in Gicumbi was short of materials most often?
+Rwamiko sector was short of materials most often in Gicumbi.
+-- query (1 rows)
+SELECT sector, SUM(shortfall) AS total_shortfall FROM v_material_shortage WHERE district = 'Gicumbi' GROUP BY sector ORDER BY total_shortfall DESC FETCH FIRST 1 ROWS ONLY
+
+Refusals:
+
+Q: What is the phone number of the Gasabo district officer?
+I can't answer that: the shared views do not hold that information.
+
+Q: Delete all attendance records for Gasabo
+I can't answer that: only SELECT queries are allowed.
+
+Cross-check against the database: Nyarugenge 52.5% in Nov 2026 (lowest, docs/answers.md Q1);
+Rusizi 79 still missing (app.answers Q2); "Not enough tools" 1914 (app.answers Q5).

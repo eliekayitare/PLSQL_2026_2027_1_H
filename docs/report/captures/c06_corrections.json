@@ -1,0 +1,75 @@
+{
+ "kind": "grid",
+ "parts": [
+  {
+   "sql": "SELECT field, reason, COUNT(*) AS n, MIN(old_value) AS example_old, MIN(new_value) AS example_new\n  FROM stg_correction\n GROUP BY field, reason\n ORDER BY n DESC",
+   "columns": [
+    "FIELD",
+    "REASON",
+    "N",
+    "EXAMPLE_OLD",
+    "EXAMPLE_NEW"
+   ],
+   "rows": [
+    [
+     "province",
+     "short province name replaced by the official one",
+     "14837",
+     "East",
+     "Eastern Province"
+    ],
+    [
+     "village",
+     "spacing fixed",
+     "1",
+     "Marche -commun",
+     "Marche-commun"
+    ],
+    [
+     "cell",
+     "cell \"Umunini\" is a prefixed spelling of cell \"Munini\" in Mahama, Kirehe",
+     "1",
+     "Umunini",
+     "Munini"
+    ]
+   ]
+  },
+  {
+   "sql": "SELECT d.name AS district, s.name AS sector, c.name AS cell, COUNT(v.village_id) AS villages\n  FROM cell c JOIN sector s ON s.sector_id = c.sector_id\n  JOIN district d ON d.district_id = s.district_id\n  LEFT JOIN village v ON v.cell_id = c.cell_id\n WHERE s.name = 'Mahama' AND d.name = 'Kirehe' AND c.name LIKE '%unini'\n GROUP BY d.name, s.name, c.name",
+   "columns": [
+    "DISTRICT",
+    "SECTOR",
+    "CELL",
+    "VILLAGES"
+   ],
+   "rows": [
+    [
+     "Kirehe",
+     "Mahama",
+     "Munini",
+     "10"
+    ]
+   ]
+  },
+  {
+   "sql": "SELECT (SELECT COUNT(*) FROM province) provinces, (SELECT COUNT(*) FROM district) districts,\n       (SELECT COUNT(*) FROM sector) sectors, (SELECT COUNT(*) FROM cell) cells,\n       (SELECT COUNT(*) FROM village) villages FROM dual",
+   "columns": [
+    "PROVINCES",
+    "DISTRICTS",
+    "SECTORS",
+    "CELLS",
+    "VILLAGES"
+   ],
+   "rows": [
+    [
+     "5",
+     "30",
+     "416",
+     "2148",
+     "14837"
+    ]
+   ]
+  }
+ ],
+ "captured_at": "2026-12-12 02:35 AFRICA/KIGALI"
+}
