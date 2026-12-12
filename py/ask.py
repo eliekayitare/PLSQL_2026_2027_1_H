@@ -92,10 +92,13 @@ def schema(conn: oracledb.Connection) -> dict[str, list[str]]:
 VIEW_NOTES = {
     "V_ATTENDANCE_RATE": "AREA_LEVEL is VILLAGE, CELL, SECTOR, DISTRICT or COUNTRY; MONTH is the 1st of the month; "
     "RATE_PCT = 100*ATTENDED/EXPECTED. Filter AREA_LEVEL to the level asked about.",
-    "V_MISSED_STREAK": "One row per run of 3+ missed sessions in a row; STILL_MISSING='Y' if the run is ongoing.",
+    "V_MISSED_STREAK": "One row per run of 3+ missed sessions in a row; STILL_MISSING='Y' if the run is ongoing. "
+    "To count residents still missing use STILL_MISSING='Y' AND IS_ACTIVE='Y', and filter DISTRICT or SECTOR "
+    "when the question names a place.",
     "V_TASK_COMPLETION": "Per district and month: PLANNED_TASKS, COMPLETED, NOT_DONE, COMPLETED_PCT.",
     "V_MATERIAL_USAGE": "Per material across all sessions.",
-    "V_MATERIAL_SHORTAGE": "Per district, sector and material where less was allocated than requested.",
+    "V_MATERIAL_SHORTAGE": "Per district, sector and material where less was allocated than requested. "
+    "SESSIONS_SHORT = how many times it was short (use for 'most often'); SHORTFALL = quantity missing.",
     "V_CHALLENGE_HOTSPOTS": "One row per challenge, district and sector. REPORTS counts that place; "
     "to rank challenges nationally use SUM(REPORTS) grouped by CHALLENGE.",
     "V_FORECAST": "Next month's expected attendance per district by two methods (LINEAR, MA3) and the one used.",
@@ -109,6 +112,9 @@ SELECT district, rate_pct FROM v_attendance_rate
  ORDER BY rate_pct DESC FETCH FIRST 1 ROWS ONLY
 Q: Which challenges are reported most?
 SELECT challenge, SUM(reports) AS reports FROM v_challenge_hotspots GROUP BY challenge ORDER BY 2 DESC
+Q: Which sector in Huye was short of materials most often?
+SELECT sector, SUM(sessions_short) AS times_short FROM v_material_shortage WHERE district = 'Huye'
+ GROUP BY sector ORDER BY 2 DESC FETCH FIRST 1 ROWS ONLY
 Q: How did Huye's attendance change month by month?
 SELECT month, rate_pct FROM v_attendance_rate WHERE area_level = 'DISTRICT' AND district = 'Huye' ORDER BY month"""
 

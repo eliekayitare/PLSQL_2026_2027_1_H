@@ -36,6 +36,14 @@ SQL
 WHENEVER SQLERROR EXIT FAILURE
 SET SERVEROUTPUT ON SIZE UNLIMITED FEEDBACK OFF
 EXEC gen_pkg.run('${ADMIN}', p_months => ${MONTHS:-12}, p_villages_per_sector => ${PER_SECTOR:-1}, p_seed => ${SEED:-42})
+DECLARE v_admin NUMBER; n NUMBER;
+BEGIN
+  SELECT user_id INTO v_admin FROM app_user WHERE username = '${ADMIN}';
+  n := forecast_pkg.refresh(v_admin);
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('  forecast ready, ' || n || ' district(s) flagged');
+END;
+/
 EXIT
 SQL
     ;;
@@ -49,6 +57,6 @@ EXIT
 SQL
     ;;
   sql) docker exec -it "$C" sqlplus -L "$CONN" ;;
-  all) "$0" up; "$0" install; "$0" load; "$0" test; "$0" generate; "$0" check ;;
+  all) ./run.sh up; ./run.sh install; ./run.sh load; ./run.sh test; ./run.sh generate; ./run.sh check ;;
   *) echo "usage: $0 up|install|load|test|generate|check|all|sql"; exit 2 ;;
 esac

@@ -12,6 +12,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONN = "umuganda/umuganda_app@//localhost/FREEPDB1"
 
+# Mutants that cannot change what a user sees, with the reason. They are run and
+# listed, but not counted.
+EQUIVALENT = {
+    "rule 1: duplicate check left to the primary key":
+        "the primary key still refuses the second scan, with the same error and message",
+}
+
 # (file, original text, mutant text, what the mutant breaks)
 MUTANTS = [
     ("sql/sessions/session_pkg.sql", "ELSIF s.session_date <> clock_pkg.today THEN\n      refuse(",
@@ -44,6 +51,13 @@ MUTANTS = [
      "AND 1 = 1) LOOP", "absence alert repeated every session"),
     ("sql/history/history.sql", "hist_pkg.diff(d, 'reviewed_by', :old.reviewed_by, :new.reviewed_by);",
      "NULL;", "reviewer not in history"),
+    ("sql/console/app_pkg.sql", "IF v_today IS NULL AND v_earlier IS NOT NULL AND v_next IS NOT NULL THEN",
+     "IF 1 = 0 THEN", "console guesses which session a late entry belongs to"),
+    ("sql/console/app_pkg.sql", "FROM umuganda_session WHERE village_id = u.village_id AND status = 'OPEN';",
+     "FROM umuganda_session WHERE village_id = u.village_id AND status = 'OPEN' AND session_date = clock_pkg.today;",
+     "session left open overnight cannot be closed"),
+    ("sql/console/app_pkg.sql", "WHERE sm.qty_used > 0\n                 AND (v_district IS NULL OR g.district = v_district)",
+     "WHERE sm.qty_used > 0\n                 AND (1 = 1)", "officer answers include other districts' materials"),
 ]
 
 
@@ -90,7 +104,10 @@ for path, old, new, what in MUTANTS:
     if failed:
         killed += 1
         print(f"killed    {what:55s} by {', '.join(failed)}")
+    elif what in EQUIVALENT:
+        print(f"equivalent {what}: {EQUIVALENT[what]}")
     else:
         print(f"SURVIVED  {what}")
-print(f"{killed}/{len(MUTANTS)} mutants killed")
-sys.exit(0 if killed == len(MUTANTS) else 1)
+real = len(MUTANTS) - len(EQUIVALENT)
+print(f"{killed}/{real} mutants killed, {len(EQUIVALENT)} equivalent")
+sys.exit(0 if killed == real else 1)

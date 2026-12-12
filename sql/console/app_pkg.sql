@@ -23,9 +23,13 @@ CREATE OR REPLACE PACKAGE app AS
   PROCEDURE leader_scan(p_leader VARCHAR2, p_token VARCHAR2);
   PROCEDURE leader_add_task(p_leader VARCHAR2, p_category VARCHAR2, p_description VARCHAR2);
   PROCEDURE leader_task_result(p_leader VARCHAR2, p_task_id NUMBER, p_done VARCHAR2);
+  -- p_session_id is only needed to correct an earlier session, for example
+  -- after its report was sent back; the procedure says so when it is.
   PROCEDURE leader_record_material(p_leader VARCHAR2, p_material VARCHAR2, p_requested NUMBER,
-                                   p_allocated NUMBER, p_used NUMBER);
-  PROCEDURE leader_add_challenge(p_leader VARCHAR2, p_code VARCHAR2, p_description VARCHAR2 DEFAULT NULL);
+                                   p_allocated NUMBER, p_used NUMBER, p_session_id NUMBER DEFAULT NULL);
+  PROCEDURE leader_add_challenge(p_leader VARCHAR2, p_code VARCHAR2, p_description VARCHAR2 DEFAULT NULL,
+                                 p_session_id NUMBER DEFAULT NULL);
+  -- Closes the open session, also one left open on an earlier day.
   PROCEDURE leader_close_session(p_leader VARCHAR2);
   PROCEDURE leader_submit_report(p_leader VARCHAR2, p_session_id NUMBER, p_summary VARCHAR2);
 
@@ -125,6 +129,61 @@ CREATE OR REPLACE PACKAGE BODY app AS
              ELSE 'Your village has no upcoming session; plan one first.' END);
     END IF;
     RETURN v;
+  END;
+
+  -- The session a material or challenge belongs to. Named by the caller, or
+  -- today's; otherwise the earlier session whose report is unsent or was sent
+  -- back, or the next one. When both exist the leader must say which, so a
+  -- correction can never land in next month's session.
+  FUNCTION session_to_record(p_leader VARCHAR2, p_session_id NUMBER) RETURN NUMBER IS
+    u         app_user%ROWTYPE := user_row(p_leader);
+    x         sec_pkg.t_user := sec_pkg.require_role(u.user_id, 'VILLAGE_LEADER', 'RUN_A_SESSION');
+    v_today   NUMBER;
+    v_earlier NUMBER;
+    v_next    NUMBER;
+  BEGIN
+    IF p_session_id IS NOT NULL THEN
+      RETURN p_session_id;  -- session_pkg checks that it is in the leader's village
+    END IF;
+    SELECT MAX(CASE WHEN s.session_date = clock_pkg.today THEN s.session_id END),
+           MAX(CASE WHEN s.session_date < clock_pkg.today AND s.status <> 'PLANNED'
+                     AND NVL(r.status, 'REJECTED') = 'REJECTED' THEN s.session_id END)
+             KEEP (DENSE_RANK LAST ORDER BY CASE WHEN s.session_date < clock_pkg.today AND s.status <> 'PLANNED'
+                     AND NVL(r.status, 'REJECTED') = 'REJECTED' THEN s.session_date END NULLS FIRST),
+           MAX(CASE WHEN s.session_date > clock_pkg.today THEN s.session_id END)
+             KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN s.session_date > clock_pkg.today THEN s.session_date END NULLS LAST)
+      INTO v_today, v_earlier, v_next
+      FROM umuganda_session s LEFT JOIN session_report r ON r.session_id = s.session_id
+     WHERE s.village_id = u.village_id;
+    IF v_today IS NULL AND v_earlier IS NOT NULL AND v_next IS NOT NULL THEN
+      err_pkg.raise_error(err_pkg.c_bad_input, 'Which session? Add p_session_id => ' || v_earlier
+        || ' to correct the last one, or p_session_id => ' || v_next || ' for the next one.');
+    END IF;
+    IF COALESCE(v_today, v_earlier, v_next) IS NULL THEN
+      err_pkg.raise_error(err_pkg.c_session_missing, 'Your village has no session to record this in; plan one first.');
+    END IF;
+    RETURN COALESCE(v_today, v_earlier, v_next);
+  END;
+
+  -- The session to close: the oldest one still open, whatever its date.
+  FUNCTION session_to_close(p_leader VARCHAR2) RETURN NUMBER IS
+    u app_user%ROWTYPE := user_row(p_leader);
+    x sec_pkg.t_user := sec_pkg.require_role(u.user_id, 'VILLAGE_LEADER', 'CLOSE_SESSION');
+    v NUMBER;
+  BEGIN
+    SELECT MIN(session_id) KEEP (DENSE_RANK FIRST ORDER BY session_date) INTO v
+      FROM umuganda_session WHERE village_id = u.village_id AND status = 'OPEN';
+    IF v IS NULL THEN
+      err_pkg.raise_error(err_pkg.c_session_not_open, 'Your village has no open session to close.');
+    END IF;
+    RETURN v;
+  END;
+
+  FUNCTION session_label(p_session_id NUMBER) RETURN VARCHAR2 IS
+    v_date DATE;
+  BEGIN
+    SELECT session_date INTO v_date FROM umuganda_session WHERE session_id = p_session_id;
+    RETURN 'session ' || p_session_id || ' of ' || TO_CHAR(v_date, 'YYYY-MM-DD');
   END;
 
   ------------------------------------------------------------ administrator
@@ -259,27 +318,29 @@ CREATE OR REPLACE PACKAGE BODY app AS
   END;
 
   PROCEDURE leader_record_material(p_leader VARCHAR2, p_material VARCHAR2, p_requested NUMBER,
-                                   p_allocated NUMBER, p_used NUMBER) IS
+                                   p_allocated NUMBER, p_used NUMBER, p_session_id NUMBER DEFAULT NULL) IS
     s NUMBER;
     m NUMBER;
   BEGIN
-    s := leader_session(p_leader, FALSE);
+    s := session_to_record(p_leader, p_session_id);
     SELECT MAX(material_id) INTO m FROM material WHERE UPPER(name) = UPPER(TRIM(p_material));
     IF m IS NULL THEN
       err_pkg.raise_error(err_pkg.c_bad_input, 'Unknown material "' || p_material || '".');
     END IF;
     session_pkg.record_material(user_id_of(p_leader), s, m, p_requested, p_allocated, p_used);
-    done(p_material || ': requested ' || p_requested || ', allocated ' || p_allocated || ', used ' || p_used || '.');
+    done(p_material || ': requested ' || p_requested || ', allocated ' || p_allocated || ', used ' || p_used
+         || ' (' || session_label(s) || ').');
   EXCEPTION WHEN OTHERS THEN refused('Record material');
   END;
 
-  PROCEDURE leader_add_challenge(p_leader VARCHAR2, p_code VARCHAR2, p_description VARCHAR2 DEFAULT NULL) IS
+  PROCEDURE leader_add_challenge(p_leader VARCHAR2, p_code VARCHAR2, p_description VARCHAR2 DEFAULT NULL,
+                                 p_session_id NUMBER DEFAULT NULL) IS
     s NUMBER;
     v NUMBER;
   BEGIN
-    s := leader_session(p_leader, FALSE);
+    s := session_to_record(p_leader, p_session_id);
     v := session_pkg.add_challenge(user_id_of(p_leader), s, UPPER(p_code), p_description);
-    done('Challenge recorded for session ' || s || '.');
+    done('Challenge recorded for ' || session_label(s) || '.');
   EXCEPTION WHEN OTHERS THEN refused('Add challenge');
   END;
 
@@ -287,7 +348,7 @@ CREATE OR REPLACE PACKAGE BODY app AS
     s NUMBER;
     n NUMBER;
   BEGIN
-    s := leader_session(p_leader, TRUE);
+    s := session_to_close(p_leader);
     session_pkg.close_session(user_id_of(p_leader), s);
     SELECT attended_count INTO n FROM umuganda_session WHERE session_id = s;
     done('Session ' || s || ' closed with ' || n || ' present. Submit the report with leader_submit_report.');
@@ -465,56 +526,109 @@ CREATE OR REPLACE PACKAGE BODY app AS
   EXCEPTION WHEN OTHERS THEN refused('Alerts');
   END;
 
+  -- An administrator sees the country by district, a district officer their
+  -- district by sector, a sector officer their sector by village. Every query
+  -- carries the same two-part area filter (both NULL for an administrator).
   PROCEDURE answers(p_username VARCHAR2) IS
-    u sec_pkg.t_user;
+    u          sec_pkg.t_user;
+    v_district district.name%TYPE;
+    v_sector   sector.name%TYPE;
+    v_level    VARCHAR2(10) := 'DISTRICT';
   BEGIN
     u := sec_pkg.require_role(user_id_of(p_username), 'AREA_OFFICER,ADMIN', 'VIEW_ANSWERS');
+    IF u.sector_id IS NOT NULL THEN
+      SELECT d.name, s.name INTO v_district, v_sector
+        FROM sector s JOIN district d ON d.district_id = s.district_id WHERE s.sector_id = u.sector_id;
+      v_level := 'VILLAGE';
+      say('Your area: ' || v_sector || ' sector, ' || v_district || ' district');
+    ELSIF u.district_id IS NOT NULL THEN
+      SELECT name INTO v_district FROM district WHERE district_id = u.district_id;
+      v_level := 'SECTOR';
+      say('Your area: ' || v_district || ' district');
+    END IF;
 
-    head('Q1  Monthly attendance rate by district (last 3 months)');
-    FOR r IN (SELECT district, month, rate_pct FROM v_attendance_rate
-               WHERE area_level = 'DISTRICT' AND month >= ADD_MONTHS((SELECT MAX(month) FROM v_attendance_rate), -2)
-                 AND (u.role = 'ADMIN' OR district_id = u.district_id
-                      OR district_id = (SELECT district_id FROM sector WHERE sector_id = u.sector_id))
-               ORDER BY district, month) LOOP
-      say(RPAD(r.district, 14) || TO_CHAR(r.month, 'YYYY-MM') || LPAD(r.rate_pct || '%', 8));
+    head('Q1  Monthly attendance rate by ' || LOWER(v_level) || ' (last 3 months)');
+    FOR r IN (SELECT area, month, rate_pct
+                FROM (SELECT CASE v_level WHEN 'DISTRICT' THEN district WHEN 'SECTOR' THEN sector ELSE village END area,
+                             month, rate_pct, MAX(month) OVER () last_month
+                        FROM v_attendance_rate
+                       WHERE area_level = v_level
+                         AND (v_district IS NULL OR district = v_district)
+                         AND (v_sector IS NULL OR sector = v_sector))
+               WHERE month >= ADD_MONTHS(last_month, -2)
+               ORDER BY area, month) LOOP
+      say(RPAD(r.area, 14) || ' ' || TO_CHAR(r.month, 'YYYY-MM') || LPAD(r.rate_pct || '%', 8));
     END LOOP;
 
     head('Q2  Residents with 3+ missed sessions in a row');
-    FOR r IN (SELECT district, COUNT(DISTINCT resident_id) people, SUM(CASE WHEN still_missing = 'Y' THEN 1 ELSE 0 END) still
-                FROM v_missed_streak GROUP BY district ORDER BY people DESC FETCH FIRST 10 ROWS ONLY) LOOP
-      say(RPAD(r.district, 14) || LPAD(r.people, 5) || ' residents, ' || r.still || ' still missing');
+    FOR r IN (SELECT area, COUNT(DISTINCT resident_id) people, 
+                     COUNT(CASE WHEN still_missing = 'Y' AND is_active = 'Y' THEN 1 END) still
+                FROM (SELECT CASE v_level WHEN 'DISTRICT' THEN district WHEN 'SECTOR' THEN sector ELSE village END area,
+                             resident_id, still_missing, is_active
+                        FROM v_missed_streak
+                       WHERE (v_district IS NULL OR district = v_district)
+                         AND (v_sector IS NULL OR sector = v_sector))
+               GROUP BY area ORDER BY people DESC, area FETCH FIRST 10 ROWS ONLY) LOOP
+      say(RPAD(r.area, 14) || LPAD(r.people, 5) || ' residents, ' || r.still || ' still missing');
     END LOOP;
 
     head('Q3  Planned tasks completed (all months)');
-    FOR r IN (SELECT district, SUM(planned_tasks) p, SUM(completed) c FROM v_task_completion
-               GROUP BY district ORDER BY SUM(completed) / SUM(planned_tasks) FETCH FIRST 10 ROWS ONLY) LOOP
-      say(RPAD(r.district, 14) || LPAD(r.c, 5) || ' of ' || RPAD(r.p, 5) || LPAD(ROUND(100 * r.c / r.p, 1) || '%', 8));
+    FOR r IN (SELECT area, COUNT(*) p, COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) c
+                FROM (SELECT CASE v_level WHEN 'DISTRICT' THEN g.district WHEN 'SECTOR' THEN g.sector ELSE g.village END area,
+                             t.status
+                        FROM session_task t
+                        JOIN umuganda_session s ON s.session_id = t.session_id AND s.status = 'CLOSED'
+                        JOIN v_village_geo g ON g.village_id = s.village_id
+                       WHERE (v_district IS NULL OR g.district = v_district)
+                         AND (v_sector IS NULL OR g.sector = v_sector))
+               GROUP BY area ORDER BY c / p, area FETCH FIRST 10 ROWS ONLY) LOOP
+      say(RPAD(r.area, 14) || LPAD(r.c, 5) || ' of ' || RPAD(r.p, 5) || LPAD(ROUND(100 * r.c / r.p, 1) || '%', 8));
     END LOOP;
 
     head('Q4  Materials used most, and the worst shortages');
-    FOR r IN (SELECT * FROM v_material_usage ORDER BY rank_by_sessions FETCH FIRST 5 ROWS ONLY) LOOP
+    FOR r IN (SELECT m.name material, m.unit, COUNT(*) sessions_using, SUM(sm.qty_used) total_used
+                FROM session_material sm
+                JOIN material m ON m.material_id = sm.material_id
+                JOIN umuganda_session s ON s.session_id = sm.session_id
+                JOIN v_village_geo g ON g.village_id = s.village_id
+               WHERE sm.qty_used > 0
+                 AND (v_district IS NULL OR g.district = v_district)
+                 AND (v_sector IS NULL OR g.sector = v_sector)
+               GROUP BY m.name, m.unit ORDER BY sessions_using DESC, m.name FETCH FIRST 5 ROWS ONLY) LOOP
       say(RPAD(r.material, 16) || LPAD(r.sessions_using, 6) || ' sessions' || LPAD(r.total_used, 9) || ' ' || r.unit);
     END LOOP;
-    FOR r IN (SELECT district, material, SUM(sessions_short) n, SUM(shortfall) s FROM v_material_shortage
-               GROUP BY district, material ORDER BY SUM(sessions_short) DESC FETCH FIRST 5 ROWS ONLY) LOOP
-      say('  short: ' || RPAD(r.district, 12) || RPAD(r.material, 16) || r.n || ' sessions, ' || r.s || ' missing');
+    FOR r IN (SELECT area, material, SUM(sessions_short) n, SUM(shortfall) s
+                FROM (SELECT CASE v_level WHEN 'DISTRICT' THEN district ELSE sector END area,
+                             material, sessions_short, shortfall
+                        FROM v_material_shortage
+                       WHERE (v_district IS NULL OR district = v_district)
+                         AND (v_sector IS NULL OR sector = v_sector))
+               GROUP BY area, material ORDER BY n DESC, s DESC, area, material FETCH FIRST 5 ROWS ONLY) LOOP
+      say('  short: ' || RPAD(r.area, 14) || RPAD(r.material, 16) || r.n || ' sessions, ' || r.s || ' missing');
     END LOOP;
 
     head('Q5  Challenges reported most often, and where');
-    FOR r IN (SELECT challenge, national_reports, top_place, reports,
-                     (SELECT COUNT(*) FROM v_challenge_hotspots h2
-                       WHERE h2.challenge = x.challenge AND h2.rank_in_challenge = 1) - 1 AS ties
-                FROM (SELECT challenge, national_reports, district || ' / ' || sector top_place, reports,
-                             ROW_NUMBER() OVER (PARTITION BY challenge ORDER BY reports DESC, district, sector) rn
-                        FROM v_challenge_hotspots) x
-               WHERE rn = 1 ORDER BY national_reports DESC) LOOP
-      say(RPAD(r.challenge, 26) || LPAD(r.national_reports, 6) || '  most in ' || r.top_place || ' (' || r.reports || ')'
+    FOR r IN (SELECT * FROM (
+                SELECT challenge, district || ' / ' || sector top_place, reports,
+                       SUM(reports) OVER (PARTITION BY challenge) total,
+                       COUNT(*) OVER (PARTITION BY challenge, reports) - 1 ties,
+                       ROW_NUMBER() OVER (PARTITION BY challenge ORDER BY reports DESC, district, sector) rn
+                  FROM v_challenge_hotspots
+                 WHERE (v_district IS NULL OR district = v_district)
+                   AND (v_sector IS NULL OR sector = v_sector))
+               WHERE rn = 1 ORDER BY total DESC, challenge) LOOP
+      say(RPAD(r.challenge, 26) || LPAD(r.total, 6) || '  most in ' || r.top_place || ' (' || r.reports || ')'
           || CASE WHEN r.ties > 0 THEN ', tied with ' || r.ties || ' other sector(s)' END);
     END LOOP;
 
     head('Q6  Expected attendance next month');
-    say('Run app.officer_forecast(''' || p_username || ''') for the full table; the lowest five:');
-    FOR r IN (SELECT * FROM v_forecast ORDER BY forecast_pct FETCH FIRST 5 ROWS ONLY) LOOP
+    IF v_district IS NULL THEN
+      say('Run app.officer_forecast(''' || p_username || ''') for the full table; the lowest five:');
+    ELSE
+      say('Forecasts are made per district:');
+    END IF;
+    FOR r IN (SELECT * FROM v_forecast WHERE v_district IS NULL OR district = v_district
+               ORDER BY forecast_pct, district FETCH FIRST 5 ROWS ONLY) LOOP
       say(RPAD(r.district, 14) || LPAD(r.forecast_pct || '%', 8) || ' (' || r.chosen_method || '), about '
           || r.expected_attendees || ' of ' || r.active_residents || ' residents');
     END LOOP;

@@ -11,6 +11,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
   PRAGMA EXCEPTION_INIT(e_no_error, -20096);
 
   g_checks PLS_INTEGER;
+  g_held   DBMS_OUTPUT.CHARARR;  -- output set aside while a console test runs
+  g_nheld  INTEGER;
 
   TYPE t_fix IS RECORD (
     admin_id   NUMBER,
@@ -266,8 +268,11 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
   END;
 
   PROCEDURE t_rule4_bad_codes_and_accounts IS
-    s NUMBER; x NUMBER; v_old VARCHAR2(64); v_short NUMBER; v_dtok VARCHAR2(64); d NUMBER;
+    s NUMBER; x NUMBER; v_old VARCHAR2(64); v_short NUMBER; v_dtok VARCHAR2(64); d NUMBER; v_edge VARCHAR2(64);
   BEGIN
+    -- A card whose expiry date is the session day itself.
+    UPDATE app_setting SET value = '30' WHERE name = 'QR_VALID_DAYS';
+    v_edge := identity_pkg.issue_qr(f.leader1, person(f.leader1, f.v1, 'Uwera Solange'));
     -- A card valid for 10 days, issued now (30 days before the session).
     UPDATE app_setting SET value = '10' WHERE name = 'QR_VALID_DAYS';
     v_short := person(f.leader1, f.v1, 'Nshimiyimana Yves');
@@ -296,6 +301,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
     SELECT token INTO v_old FROM qr_code WHERE resident_id = v_short;
     BEGIN x := session_pkg.scan_qr(f.leader1, s, v_old); should_have_failed;
     EXCEPTION WHEN OTHERS THEN refused(err_pkg.c_qr_expired, 'expired card'); END;
+    BEGIN x := session_pkg.scan_qr(f.leader1, s, v_edge); should_have_failed;
+    EXCEPTION WHEN OTHERS THEN refused(err_pkg.c_qr_expired, 'card on its expiry day'); END;
     BEGIN x := session_pkg.scan_qr(f.leader1, s, f.tok_c); should_have_failed;
     EXCEPTION WHEN OTHERS THEN refused(err_pkg.c_resident_inactive, 'inactive resident'); END;
     BEGIN x := session_pkg.scan_qr(f.leader1, s, f.tok_a); should_have_failed;
@@ -361,6 +368,17 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
     -- Tasks cannot be added once closed, so this session can never be reported: use a full one.
     BEGIN t := session_pkg.add_task(f.leader1, s, 'CLEANING', 'late'); should_have_failed;
     EXCEPTION WHEN OTHERS THEN refused(err_pkg.c_session_not_open, 'task after closing'); END;
+
+    -- Complete in every other way, but still open.
+    at_day(f.day - 7);
+    s := session_pkg.plan_session(f.leader2, f.v2, f.day);
+    t := session_pkg.add_task(f.leader2, s, 'CLEANING', 'Clean the market');
+    at_day(f.day, 8);
+    session_pkg.open_session(f.leader2, s);
+    x := session_pkg.scan_qr(f.leader2, s, f.tok_v2);
+    session_pkg.record_material(f.leader2, s, f.mat, 1, 1, 1);
+    BEGIN report_pkg.submit_report(f.leader2, s, 'still open'); should_have_failed;
+    EXCEPTION WHEN OTHERS THEN refused(err_pkg.c_report_incomplete, 'submit a complete session while open'); END;
 
     s := NULL;
     -- full_session uses v1 on f.day; move the incomplete one out of the way by testing v2's leader path instead.
@@ -572,8 +590,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
     SELECT issued_on, expires_on INTO v_iss, v_exp FROM qr_code WHERE resident_id = f.res_a AND status = 'ACTIVE';
     eq(730, v_exp - v_iss, 'expiry computed from QR_VALID_DAYS');
 
-    -- Three sessions; C never comes. Turnout 1/3 and 2/3.
-    FOR i IN 1 .. 3 LOOP
+    -- Four sessions; C never comes. Turnout 1/3, then 2/3.
+    FOR i IN 1 .. 4 LOOP
       d := gen_pkg.umuganda_day(ADD_MONTHS(f.day, i - 1));
       at_day(d - 7);
       s := session_pkg.plan_session(f.leader1, f.v1, d);
@@ -597,6 +615,14 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
       eq(0, n, 'nobody else flagged');
     END LOOP;
 
+    -- A removed scan takes the count down and leaves a history row.
+    DELETE FROM attendance WHERE session_id = s AND resident_id = f.res_b;
+    SELECT attended_count INTO n FROM umuganda_session WHERE session_id = s;
+    eq(1, n, 'attended_count goes down when a scan is removed');
+    SELECT COUNT(*) INTO n FROM change_history WHERE table_name = 'ATTENDANCE' AND operation = 'DELETE'
+       AND changed_at >= clock_pkg.now - INTERVAL '1' DAY;
+    ok(n >= 1, 'history keeps the removed scan');
+
     -- Rejection reaches the village; history records who decided.
     report_pkg.submit_report(f.leader1, s, 'x');
     report_pkg.reject_report(f.officer_s1, s, 'Count again');
@@ -606,8 +632,127 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
      WHERE table_name = 'SESSION_REPORT' AND row_key = TO_CHAR(s) AND details LIKE '%SUBMITTED -> REJECTED%';
     eq(f.officer_s1, v_who, 'history names the officer who rejected');
     SELECT COUNT(*) INTO n FROM change_history
+     WHERE table_name = 'SESSION_REPORT' AND row_key = TO_CHAR(s)
+       AND details LIKE '%reviewed\_by: (empty) -> ' || f.officer_s1 || ';%' ESCAPE '\';
+    eq(1, n, 'history keeps the reviewer as a changed value');
+    SELECT COUNT(*) INTO n FROM change_history
      WHERE table_name = 'APP_USER' AND row_key = TO_CHAR(f.leader1) AND operation = 'INSERT' AND actor_id = f.admin_id;
     eq(1, n, 'history names the admin who created the leader');
+  END;
+
+  ---------------------------------------------------------------- console (app)
+  -- The console prints as it works. hold_output sets the earlier test results
+  -- aside; the runner calls release_output, which drops what the console
+  -- printed meanwhile and puts those results back.
+  PROCEDURE hold_output IS
+  BEGIN
+    g_nheld := 1000000;
+    DBMS_OUTPUT.GET_LINES(g_held, g_nheld);
+  END;
+
+  -- What was printed since the last call.
+  FUNCTION printed RETURN VARCHAR2 IS
+    v_lines DBMS_OUTPUT.CHARARR;
+    v_n     INTEGER := 1000000;
+    v_out   VARCHAR2(32767);
+  BEGIN
+    DBMS_OUTPUT.GET_LINES(v_lines, v_n);
+    FOR i IN 1 .. v_n LOOP v_out := v_out || v_lines(i) || CHR(10); END LOOP;
+    RETURN v_out;
+  END;
+
+  PROCEDURE release_output IS
+    v_dropped VARCHAR2(32767);
+  BEGIN
+    IF g_nheld IS NOT NULL THEN
+      v_dropped := printed;
+      FOR i IN 1 .. g_nheld LOOP DBMS_OUTPUT.PUT_LINE(g_held(i)); END LOOP;
+      g_nheld := NULL;
+    END IF;
+  END;
+
+  FUNCTION answers_text(p_username VARCHAR2) RETURN VARCHAR2 IS
+    v_before VARCHAR2(32767) := printed;
+  BEGIN
+    app.answers(p_username);
+    RETURN printed;
+  END;
+
+  PROCEDURE t_console_corrections IS
+    s NUMBER; s_next NUMBER; x NUMBER; n NUMBER; v_mat material.name%TYPE; v_status VARCHAR2(20);
+  BEGIN
+    hold_output;
+    app.set_dry_run(TRUE);
+    SELECT name INTO v_mat FROM material WHERE material_id = f.mat;
+    -- Left open past midnight: the leader can still close it the next day.
+    at_day(f.day - 7);
+    s := session_pkg.plan_session(f.leader1, f.v1, f.day);
+    x := session_pkg.add_task(f.leader1, s, 'CLEANING', 'Clean the market');
+    at_day(f.day, 8);
+    session_pkg.open_session(f.leader1, s);
+    x := session_pkg.scan_qr(f.leader1, s, f.tok_a);
+    at_day(f.day + 1);
+    app.leader_close_session('t.leader1');
+    SELECT status INTO v_status FROM umuganda_session WHERE session_id = s;
+    ok(v_status = 'CLOSED', 'session left open overnight is closed from the console');
+    -- With no other session in sight, a late entry goes to the one just closed.
+    app.leader_record_material('t.leader1', v_mat, 10, 8, 6);
+    SELECT COUNT(*) INTO n FROM session_material WHERE session_id = s AND qty_used = 6;
+    eq(1, n, 'material recorded the day after goes to that session');
+
+    -- Report sent back after next month's session is already planned.
+    app.leader_submit_report('t.leader1', s, 'One resident.');
+    s_next := session_pkg.plan_session(f.leader1, f.v1, gen_pkg.umuganda_day(ADD_MONTHS(f.day, 1)));
+    app.officer_reject('t.officer.s', s, 'Check the material.');
+    app.leader_record_material('t.leader1', v_mat, 10, 8, 5);
+    app.leader_add_challenge('t.leader1', 'HEAVY_RAIN');
+    ok(printed LIKE '%p_session_id => ' || s || ' to correct%p_session_id => ' || s_next || ' for the next%',
+       'the leader is asked which session, with both ids');
+    SELECT COUNT(*) INTO n FROM session_material WHERE session_id = s_next;
+    SELECT n + COUNT(*) INTO n FROM session_challenge WHERE session_id = s_next;
+    eq(0, n, 'a correction never lands in next month''s session');
+    SELECT qty_used INTO n FROM session_material WHERE session_id = s;
+    eq(6, n, 'nothing changes until the leader says which session');
+    app.leader_record_material('t.leader1', v_mat, 10, 8, 5, p_session_id => s);
+    app.leader_add_challenge('t.leader1', 'HEAVY_RAIN', p_session_id => s);
+    SELECT qty_used INTO n FROM session_material WHERE session_id = s;
+    eq(5, n, 'rejected report corrected from the console');
+    SELECT COUNT(*) INTO n FROM session_challenge WHERE session_id = s;
+    eq(1, n, 'challenge added to the rejected session');
+    app.leader_record_material('t.leader2', v_mat, 1, 1, 1, p_session_id => s);
+    SELECT qty_used INTO n FROM session_material WHERE session_id = s;
+    eq(5, n, 'naming a session does not get round the village check');
+    app.leader_submit_report('t.leader1', s, 'Corrected.');
+    app.officer_approve('t.officer.s', s);
+    SELECT status INTO v_status FROM session_report WHERE session_id = s;
+    ok(v_status = 'APPROVED', 'corrected report approved');
+    -- The last session is settled now, so the next one is the only choice.
+    app.leader_record_material('t.leader1', v_mat, 4, 4, 0);
+    SELECT COUNT(*) INTO n FROM session_material WHERE session_id = s_next;
+    eq(1, n, 'planning materials for the next session still works');
+  END;
+
+  -- An officer's answers depend only on their own area: work recorded in
+  -- another district changes nothing they see, work in their own does.
+  PROCEDURE t_answers_stay_in_area IS
+    s NUMBER; v_other VARCHAR2(32767); v_own VARCHAR2(32767); v_admin VARCHAR2(60); v_country VARCHAR2(32767);
+  BEGIN
+    hold_output;
+    app.set_dry_run(TRUE);
+    SELECT username INTO v_admin FROM app_user WHERE user_id = f.admin_id;
+    v_other := answers_text('t.officer.d');
+    v_own := answers_text('t.officer.s');
+    v_country := answers_text(v_admin);
+    s := full_session;
+    -- Quantities large enough to show in any top list that wrongly counts them.
+    FOR m IN (SELECT material_id FROM material) LOOP
+      session_pkg.record_material(f.leader1, s, m.material_id, 90000, 80000, 70000);
+    END LOOP;
+    s := session_pkg.add_challenge(f.leader1, s, 'HEAVY_RAIN');
+    ok(answers_text('t.officer.d') = v_other, 'another district''s session changes nothing for this officer');
+    ok(answers_text('t.officer.s') <> v_own, 'the officer over the village sees it');
+    ok(answers_text(v_admin) <> v_country, 'the administrator sees it');
+    ok(INSTR(answers_text('t.leader1'), 'Not allowed for your role') > 0, 'a leader has no area answers');
   END;
 
   ----------------------------------------------------- random walk (invariants)
@@ -734,7 +879,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
     v_tests  t_list := t_list('t_rule1_scan_once', 't_rule2_only_village_leader', 't_rule3_open_on_date_only',
                               't_rule4_bad_codes_and_accounts', 't_rule5_materials', 't_rule6_report_lifecycle',
                               't_roles_and_privacy', 't_identity_cleanliness', 't_audit_survives_rollback',
-                              't_analytics_known_history', 't_automation_and_history', 't_random_walk');
+                              't_analytics_known_history', 't_automation_and_history', 't_console_corrections',
+                              't_answers_stay_in_area', 't_random_walk');
     v_run    NUMBER := inv_run_seq.NEXTVAL;
     v_failed NUMBER := 0;
     v_msg    VARCHAR2(1000);
@@ -758,6 +904,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
           WHEN 't_audit_survives_rollback' THEN t_audit_survives_rollback;
           WHEN 't_analytics_known_history' THEN t_analytics_known_history;
           WHEN 't_automation_and_history' THEN t_automation_and_history;
+          WHEN 't_console_corrections' THEN t_console_corrections;
+          WHEN 't_answers_stay_in_area' THEN t_answers_stay_in_area;
           WHEN 't_random_walk' THEN t_random_walk(p_walk_steps, p_seed);
         END CASE;
         inv_pkg.assert_all(p_context => v_tests(i));
@@ -767,6 +915,8 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
           v_msg := SUBSTR(SQLERRM || ' @ ' || DBMS_UTILITY.FORMAT_ERROR_BACKTRACE, 1, 1000);
       END;
       ROLLBACK TO SAVEPOINT test_start;
+      app.set_dry_run(FALSE);
+      release_output;
       clock_pkg.reset;
       INSERT INTO test_result (run_id, name, passed, message)
       VALUES (v_run, v_tests(i), CASE WHEN v_msg IS NULL THEN 'Y' ELSE 'N' END, v_msg);

@@ -9,12 +9,33 @@ PASS t_identity_cleanliness	       7 checks
 PASS t_audit_survives_rollback	       3 checks
 PASS t_analytics_known_history	       8 checks
 PASS t_automation_and_history	       20 checks
+PASS t_console_corrections	       11 checks
+PASS t_answers_stay_in_area	       5 checks
 op00 ok 		    2
+op01 ok 		    2
+op02 refused -20003	    1
+op03 refused -20003	    1
 op03 refused -20020	    1
-op04 refused -20020	    1
+op03 refused -20021	    2
+op04 refused -20003	    3
+op04 refused -20004	    1
+op04 refused -20020	    2
 op06 refused -20050	    1
+op07 ok 		    1
 op07 refused -20020	    2
+op07 refused -20030	    1
+op08 refused -20004	    3
+op08 refused -20020	    2
+op09 refused -20001	    1
+op09 refused -20003	    1
+op10 refused -20003	    2
+op10 refused -20042	    1
+op11 refused -20003	    2
+op11 refused -20004	    1
 op11 refused -20020	    2
+op12 refused -20001	    1
 op13 refused -20004	    1
-PASS t_random_walk		       17 checks
+op14 refused -20003	    2
+op15 refused -20003	    1
+PASS t_random_walk		       71 checks
 all tests passed

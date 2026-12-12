@@ -4,7 +4,7 @@ drawn exactly as captured; any omitted lines are marked in grey italics.
 
 Run: cd py && uv run --with pillow python ../docs/report/render.py
 """
-import json, re, pathlib, textwrap
+import json, os, re, pathlib, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).parent
@@ -14,7 +14,7 @@ ROOT = HERE.parent.parent
 IMG.mkdir(exist_ok=True)
 
 S = 2  # supersampling
-FD = "/usr/share/fonts/truetype/dejavu/"
+FD = os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu") + "/"
 MONO = ImageFont.truetype(FD + "DejaVuSansMono.ttf", 13 * S)
 MONO_B = ImageFont.truetype(FD + "DejaVuSansMono-Bold.ttf", 13 * S)
 MONO_I = ImageFont.truetype(FD + "DejaVuSansMono-Oblique.ttf", 13 * S)
@@ -337,10 +337,11 @@ def main():
     core = (ROOT / "sql/core/core_pkg.sql").read_text().split("\n")
     app = (ROOT / "sql/console/app_pkg.sql").read_text().split("\n")
     a = core[31:50]
-    b = app[220:241]
+    k = next(i for i, l in enumerate(app) if l.startswith("  PROCEDURE leader_scan(") and l.endswith(" IS"))
+    b = app[k:k + 24]
     cv = Canvas("sql/core/core_pkg.sql  ·  err_pkg (named exceptions)")
     code_pane(cv, "\n".join(a), start=32, label="err_pkg: one named exception per rule, bound to its error code")
-    code_pane(cv, "\n".join(b), start=221, label="sql/console/app_pkg.sql: app.leader_scan catches the exceptions by name")
+    code_pane(cv, "\n".join(b), start=k + 1, label="sql/console/app_pkg.sql: app.leader_scan catches the exceptions by name")
     cv.save("f15_code_exceptions")
 
     # app.answers: Q1 is 90 lines (30 districts x 3 months); show it in part
@@ -360,7 +361,7 @@ def main():
 
     corr = (ROOT / "docs/evidence/corruption.txt").read_text().rstrip("\n").split("\n")
     text_fig("f21_corruption",
-             "-- Saved output of tests/corruption.sql (not re-run for this report)\n"
+             "-- Saved output of tests/corruption.sql\n"
              "-- File: docs/evidence/corruption.txt",
              corr, None, label="Saved Output")
 

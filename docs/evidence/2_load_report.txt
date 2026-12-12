@@ -1,40 +1,40 @@
 LOAD REPORT
 Administrative divisions (knowbee/rwanda, villages.csv)
-raw lines read................................	     14,837
-accepted......................................	     14,837
-rejected......................................		  0
-provinces / districts.........................	     5 / 30
-sectors / cells...............................	416 / 2,148
-villages......................................	     14,837
-values corrected and kept.....................	     14,839
+raw lines read................................       14,837
+accepted......................................       14,837
+rejected......................................            0
+provinces / districts.........................       5 / 30
+sectors / cells...............................  416 / 2,148
+villages......................................       14,837
+values corrected and kept.....................       14,839
 corrected  14837  short province name replaced by the official one
-corrected      1  spacing fixed
 corrected      1  cell "Umunini" is a prefixed spelling of cell "Munini" in Mahama, Kirehe
+corrected      1  spacing fixed
 Populated places (HOTOSM / OpenStreetMap, places.csv)
-raw lines read................................	     10,342
-accepted (village located)....................		121
-rejected......................................	     10,221
-rejected: place has no name.................	     9522
-rejected: name not found in that sector.....	      488
-rejected: not a village-level place.........	      186
-rejected: coordinates missing or outside Rwa	       19
-rejected: no district or sector given.......		4
-rejected: ambiguous: several villages match.		2
-villages with coordinates.....................		121
+raw lines read................................       10,342
+accepted (village located)....................          121
+rejected......................................       10,221
+rejected: place has no name.................         9522
+rejected: name not found in that sector.....          488
+rejected: not a village-level place.........          186
+rejected: coordinates missing or outside Rwa           19
+rejected: no district or sector given.......            4
+rejected: ambiguous: several villages match.            2
+villages with coordinates.....................          121
 
 Rejected rows are kept in STG_REJECT with a reason; two examples of each kind:
 
-SOURCE	REASON							       RAW_ROW
+SOURCE  REASON                                                         RAW_ROW
 ------- -------------------------------------------------------------- ------------------------------------------------------------------------------------------
-PLACES	2 villages named "Nyamiyaga" in Butaro; cannot tell which one  node/10748471430,Nyamiyaga,village,Burera,Butaro,29.8962481,-1.4102313
-PLACES	2 villages named "Rugarama" in Rusatira; cannot tell which one node/317571867,Rugarama,village,Huye,Rusatira,29.755535,-2.4672401
-PLACES	coordinates missing or outside Rwanda			       way/1004671051,Busanza Housing Estate,village,Kicukiro,Kanombe,,
-PLACES	coordinates missing or outside Rwanda			       way/306137121,Buhabwa,hamlet,Kayonza,Murundi,,
-PLACES	no district or sector given				       node/10926664957,Kamuha,village,,,30.235421,-1.2209961
-PLACES	no district or sector given				       node/10926664953,Kitinda,village,,,30.2357466,-1.2290719
-PLACES	no village named "Byangabo" in Busogo, Musanze		       node/1942591141,Byangabo,village,Musanze,Busogo,29.5513069,-1.5628558
-PLACES	no village named "Nyabihu" in Mukamira, Nyabihu 	       node/4709310723,Nyabihu,village,Nyabihu,Mukamira,29.5110997,-1.6051011
-PLACES	place has no name					       node/11671691075,,village,Musanze,Busogo,29.5824499,-1.5544306
-PLACES	place has no name					       node/11671690865,,village,Musanze,Busogo,29.5693141,-1.5554123
-PLACES	place type "town" is not a village-level place		       node/435942219,Mukamira,town,Nyabihu,Karago,29.5010765,-1.614956
-PLACES	place type "town" is not a village-level place		       node/3896053957,Kabaya,town,Ngororero,Kabaya,29.5397206,-1.746236
+PLACES  2 villages named "Nyamiyaga" in Butaro; cannot tell which one  node/10748471430,Nyamiyaga,village,Burera,Butaro,29.8962481,-1.4102313
+PLACES  2 villages named "Rugarama" in Rusatira; cannot tell which one node/317571867,Rugarama,village,Huye,Rusatira,29.755535,-2.4672401
+PLACES  coordinates missing or outside Rwanda                          way/1004671051,Busanza Housing Estate,village,Kicukiro,Kanombe,,
+PLACES  coordinates missing or outside Rwanda                          way/306137121,Buhabwa,hamlet,Kayonza,Murundi,,
+PLACES  no district or sector given                                    node/10926664953,Kitinda,village,,,30.2357466,-1.2290719
+PLACES  no district or sector given                                    node/10926664957,Kamuha,village,,,30.235421,-1.2209961
+PLACES  no village named "Byangabo" in Busogo, Musanze                 node/1942591141,Byangabo,village,Musanze,Busogo,29.5513069,-1.5628558
+PLACES  no village named "Nyabihu" in Mukamira, Nyabihu                node/4709310723,Nyabihu,village,Nyabihu,Mukamira,29.5110997,-1.6051011
+PLACES  place has no name                                              node/11671691075,,village,Musanze,Busogo,29.5824499,-1.5544306
+PLACES  place has no name                                              node/11671690865,,village,Musanze,Busogo,29.5693141,-1.5554123
+PLACES  place type "town" is not a village-level place                 node/435942219,Mukamira,town,Nyabihu,Karago,29.5010765,-1.614956
+PLACES  place type "town" is not a village-level place                 node/3896053957,Kabaya,town,Ngororero,Kabaya,29.5397206,-1.746236

@@ -1,0 +1,139 @@
+The same procedure answers for the caller's own area.
+
+===== A district officer: EXEC app.answers('officer.d1') =====
+Your area: Bugesera district
+Q1  Monthly attendance rate by sector (last 3 months)
+-----------------------------------------------------
+Gashora        2026-09   83.3%
+Gashora        2026-10   66.7%
+Gashora        2026-11   38.9%
+Juru           2026-09     80%
+Juru           2026-10     75%
+Juru           2026-11   62.5%
+Kamabuye       2026-09     75%
+Kamabuye       2026-10   70.8%
+Kamabuye       2026-11   58.3%
+Mareba         2026-09   66.7%
+Mareba         2026-10   36.8%
+Mareba         2026-11   78.9%
+Mayange        2026-09   85.2%
+Mayange        2026-10   60.7%
+Mayange        2026-11   51.7%
+Musenyi        2026-09   63.6%
+Musenyi        2026-10   68.2%
+Musenyi        2026-11   65.2%
+Mwogo          2026-09     80%
+Mwogo          2026-10   73.3%
+Mwogo          2026-11   81.3%
+Ngeruka        2026-09   52.4%
+Ngeruka        2026-10   63.6%
+Ngeruka        2026-11   57.1%
+Ntarama        2026-09   59.1%
+Ntarama        2026-10   59.1%
+Ntarama        2026-11   81.8%
+Nyamata        2026-09   87.5%
+Nyamata        2026-10     76%
+Nyamata        2026-11     60%
+Nyarugenge     2026-09   63.2%
+Nyarugenge     2026-10   47.4%
+Nyarugenge     2026-11   57.9%
+Rilima         2026-09   78.1%
+Rilima         2026-10   72.7%
+Rilima         2026-11   73.5%
+Ruhuha         2026-09   81.3%
+Ruhuha         2026-10   76.5%
+Ruhuha         2026-11     50%
+Rweru          2026-09   68.4%
+Rweru          2026-10   52.6%
+Rweru          2026-11   63.2%
+Shyara         2026-09   70.4%
+Shyara         2026-10   66.7%
+Shyara         2026-11   51.9%
+Q2  Residents with 3+ missed sessions in a row
+----------------------------------------------
+Nyarugenge        9 residents, 5 still missing
+Nyamata           8 residents, 5 still missing
+Ngeruka           7 residents, 5 still missing
+Gashora           6 residents, 3 still missing
+Mayange           6 residents, 2 still missing
+Ntarama           6 residents, 4 still missing
+Rilima            6 residents, 4 still missing
+Shyara            6 residents, 5 still missing
+Mareba            5 residents, 4 still missing
+Musenyi           5 residents, 3 still missing
+Q3  Planned tasks completed (all months)
+----------------------------------------
+Rilima           17 of 24      70.8%
+Juru             20 of 27      74.1%
+Kamabuye         18 of 24        75%
+Musenyi          20 of 26      76.9%
+Ruhuha           17 of 22      77.3%
+Mwogo            20 of 25        80%
+Rweru            17 of 21        81%
+Gashora          23 of 27      85.2%
+Mareba           24 of 28      85.7%
+Ntarama          24 of 27      88.9%
+Q4  Materials used most, and the worst shortages
+------------------------------------------------
+Cement              60 sessions      671 bag
+Shovel              58 sessions      609 piece
+Gravel              57 sessions      530 cubic metre
+Broom               56 sessions      613 piece
+Machete             52 sessions      479 piece
+short: Rilima        Broom           4 sessions, 39 missing
+short: Ntarama       Shovel          3 sessions, 27 missing
+short: Kamabuye      Shovel          3 sessions, 26 missing
+short: Nyarugenge    Hoe             3 sessions, 26 missing
+short: Musenyi       Gravel          3 sessions, 25 missing
+Q5  Challenges reported most often, and where
+---------------------------------------------
+Not enough tools              80  most in Bugesera / Gashora (8), tied with 1 other sector(s)
+Low turnout                   27  most in Bugesera / Nyarugenge (6)
+Heavy rain                    18  most in Bugesera / Gashora (4)
+Session started late           6  most in Bugesera / Ngeruka (2)
+Minor injury on site           4  most in Bugesera / Ngeruka (1), tied with 3 other sector(s)
+Work site hard to reach        4  most in Bugesera / Gashora (1), tied with 3 other sector(s)
+Q6  Expected attendance next month
+----------------------------------
+Forecasts are made per district:
+Bugesera           63% (LINEAR), about 208 of 330 residents
+
+===== A sector officer in that district: EXEC app.answers('officer.s1') =====
+Your area: Gashora sector, Bugesera district
+Q1  Monthly attendance rate by village (last 3 months)
+------------------------------------------------------
+Kagarama       2026-09   83.3%
+Kagarama       2026-10   66.7%
+Kagarama       2026-11   38.9%
+Q2  Residents with 3+ missed sessions in a row
+----------------------------------------------
+Kagarama          6 residents, 3 still missing
+Q3  Planned tasks completed (all months)
+----------------------------------------
+Kagarama         23 of 27      85.2%
+Q4  Materials used most, and the worst shortages
+------------------------------------------------
+Gravel               5 sessions       39 cubic metre
+Machete              5 sessions       40 piece
+Hoe                  4 sessions       51 piece
+Wheelbarrow          4 sessions       33 piece
+Burnt brick          3 sessions       10 brick
+short: Gashora       Work gloves     3 sessions, 17 missing
+short: Gashora       Burnt brick     3 sessions, 8 missing
+short: Gashora       Cement          1 sessions, 5 missing
+short: Gashora       Wheelbarrow     1 sessions, 5 missing
+short: Gashora       Shovel          1 sessions, 3 missing
+Q5  Challenges reported most often, and where
+---------------------------------------------
+Not enough tools               8  most in Bugesera / Gashora (8)
+Heavy rain                     4  most in Bugesera / Gashora (4)
+Low turnout                    3  most in Bugesera / Gashora (3)
+Session started late           1  most in Bugesera / Gashora (1)
+Work site hard to reach        1  most in Bugesera / Gashora (1)
+Q6  Expected attendance next month
+----------------------------------
+Forecasts are made per district:
+Bugesera           63% (LINEAR), about 208 of 330 residents
+
+===== A village leader has no area answers =====
+NO  Answers refused - Not allowed for your role: Role VILLAGE_LEADER may not view answers.

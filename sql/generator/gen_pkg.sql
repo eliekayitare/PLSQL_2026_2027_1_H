@@ -1,7 +1,9 @@
 -- generator: builds residents, sessions and attendance on top of the real
 -- villages. It only goes through the public package APIs, under the role
 -- that would do each step in real life, so every generated row has passed
--- the same rules a real one would. Deterministic for a given seed.
+-- the same rules a real one would. The same seed and dates give the same data:
+-- random numbers are only drawn in PL/SQL, over rows in a fixed order, and
+-- people are told apart by national ID, not by a sequence the tests also use.
 
 -- What the simulation knows that the system must not: each resident's habit
 -- and the token printed on the card they carry.
@@ -204,6 +206,7 @@ CREATE OR REPLACE PACKAGE BODY gen_pkg AS
     v_hours   NUMBER := 8;
     v_token   gen_resident.token%TYPE;
     v_code    NUMBER;
+    v_salt    NUMBER := TRUNC(DBMS_RANDOM.VALUE(0, 4294967295));  -- shuffles this session's queue and materials
   BEGIN
     -- A week before: plan the session and its tasks.
     at_time(p_day - 7, 10);
@@ -230,7 +233,7 @@ CREATE OR REPLACE PACKAGE BODY gen_pkg AS
     FOR r IN (SELECT gr.resident_id, gr.propensity, gr.token
                 FROM gen_resident gr JOIN resident re ON re.resident_id = gr.resident_id
                WHERE re.village_id = gv.village_id AND re.is_active = 'Y' AND re.registered_on <= p_day
-               ORDER BY DBMS_RANDOM.VALUE) LOOP
+               ORDER BY ORA_HASH(re.national_id, 4294967295, v_salt), re.national_id) LOOP
       v_expected := v_expected + 1;
       v_p := r.propensity * gv.district_factor * v_season * (1 + gv.monthly_trend * p_month_no)
              * CASE WHEN v_rain THEN 0.8 ELSE 1 END;
@@ -279,7 +282,7 @@ CREATE OR REPLACE PACKAGE BODY gen_pkg AS
       session_pkg.set_task_status(gv.leader_id, v_tasks(i),
         CASE WHEN rnd < 0.82 * CASE WHEN v_rain THEN 0.7 ELSE 1 END THEN 'COMPLETED' ELSE 'NOT_DONE' END);
     END LOOP;
-    FOR m IN (SELECT material_id FROM material ORDER BY DBMS_RANDOM.VALUE FETCH FIRST 3 ROWS ONLY) LOOP
+    FOR m IN (SELECT material_id FROM material ORDER BY ORA_HASH(name, 4294967295, v_salt), name FETCH FIRST 3 ROWS ONLY) LOOP
       v_req   := TRUNC(DBMS_RANDOM.VALUE(2, 30));
       v_alloc := CASE WHEN rnd < 0.25 THEN TRUNC(v_req * DBMS_RANDOM.VALUE(0.3, 0.9)) ELSE v_req END;
       IF rnd < 0.02 THEN
@@ -374,7 +377,7 @@ CREATE OR REPLACE PACKAGE BODY gen_pkg AS
     FOR r IN (SELECT gr.resident_id, gv.leader_id FROM gen_resident gr
                 JOIN resident re ON re.resident_id = gr.resident_id
                 JOIN gen_village gv ON gv.village_id = re.village_id
-               WHERE ORA_HASH(gr.resident_id, 99, p_seed) < 3 AND re.user_id IS NULL) LOOP
+               WHERE ORA_HASH(re.national_id, 99, p_seed) < 3 AND re.user_id IS NULL) LOOP
       v_token := identity_pkg.issue_qr(r.leader_id, r.resident_id);
       UPDATE gen_resident SET token = v_token WHERE resident_id = r.resident_id;
     END LOOP;
@@ -394,8 +397,10 @@ CREATE OR REPLACE PACKAGE BODY gen_pkg AS
       FOR gv IN (SELECT * FROM gen_village WHERE v_done = 0 ORDER BY village_id) LOOP
         FOR r IN (SELECT re.resident_id FROM resident re
                    WHERE re.village_id = gv.village_id AND re.is_active = 'Y' AND re.user_id IS NULL
-                     AND DBMS_RANDOM.VALUE < 0.008) LOOP
-          identity_pkg.set_resident_active(gv.leader_id, r.resident_id, FALSE);
+                   ORDER BY re.national_id) LOOP
+          IF rnd < 0.008 THEN
+            identity_pkg.set_resident_active(gv.leader_id, r.resident_id, FALSE);
+          END IF;
         END LOOP;
         IF rnd < 0.3 THEN
           DECLARE x NUMBER; BEGIN x := new_resident(gv.leader_id, gv.village_id, habit); END;

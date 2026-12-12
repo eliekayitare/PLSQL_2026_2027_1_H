@@ -1,5 +1,5 @@
 // Turns the two public sources into flat CSV files that Oracle reads through
-// external tables (sql/03_staging.sql). Nothing is cleaned here on purpose:
+// external tables (sql/geo/staging.sql). Nothing is cleaned here on purpose:
 // every cleaning rule lives in PL/SQL so rejected rows keep their reason.
 //
 //   bun scripts/extract.ts <knowbee-rwanda-checkout> <hotosm populated_places.geojson>

@@ -165,17 +165,22 @@ INSERT INTO inv_check VALUES ('RATE_BOUNDED', 'analytics',
 
 INSERT INTO inv_check VALUES ('ROLLUP_ADDS_UP', 'analytics',
  'Each area''s attended and expected counts equal the sums of the areas inside it.',
- q'[SELECT p.area_level || ' ' || p.month || ' ' || NVL(p.district, 'Rwanda')
-      FROM v_attendance_rate p
-     WHERE p.area_level IN ('COUNTRY', 'DISTRICT', 'SECTOR', 'CELL')
-       AND (p.attended, p.expected) NOT IN (
-         SELECT SUM(c.attended), SUM(c.expected) FROM v_attendance_rate c
-          WHERE c.month = p.month
-            AND c.area_level = CASE p.area_level WHEN 'COUNTRY' THEN 'DISTRICT' WHEN 'DISTRICT' THEN 'SECTOR'
-                                                 WHEN 'SECTOR' THEN 'CELL' ELSE 'VILLAGE' END
-            AND (p.district_id IS NULL OR c.district_id = p.district_id)
-            AND (p.sector_id IS NULL OR c.sector_id = p.sector_id)
-            AND (p.cell_id IS NULL OR c.cell_id = p.cell_id))]');
+ -- The rollup is computed once, then each area is joined to the sum of its children.
+ q'[WITH r AS (SELECT /*+ MATERIALIZE */ month, area_level, district, attended, expected,
+                     CASE area_level WHEN 'VILLAGE' THEN village_id WHEN 'CELL' THEN cell_id
+                                     WHEN 'SECTOR' THEN sector_id WHEN 'DISTRICT' THEN district_id ELSE 0 END AS area_id,
+                     CASE area_level WHEN 'VILLAGE' THEN 'CELL' WHEN 'CELL' THEN 'SECTOR'
+                                     WHEN 'SECTOR' THEN 'DISTRICT' WHEN 'DISTRICT' THEN 'COUNTRY' END AS parent_level,
+                     CASE area_level WHEN 'VILLAGE' THEN cell_id WHEN 'CELL' THEN sector_id
+                                     WHEN 'SECTOR' THEN district_id ELSE 0 END AS parent_id
+                FROM v_attendance_rate),
+          inside AS (SELECT month, parent_level, parent_id, SUM(attended) AS attended, SUM(expected) AS expected
+                       FROM r WHERE parent_level IS NOT NULL GROUP BY month, parent_level, parent_id)
+     SELECT p.area_level || ' ' || p.month || ' ' || NVL(p.district, 'Rwanda')
+       FROM r p LEFT JOIN inside i
+         ON i.month = p.month AND i.parent_level = p.area_level AND i.parent_id = p.area_id
+      WHERE p.area_level <> 'VILLAGE'
+        AND (i.month IS NULL OR i.attended <> p.attended OR i.expected <> p.expected)]');
 
 INSERT INTO inv_check VALUES ('STREAKS_ARE_REAL', 'analytics',
  'Every reported streak covers at least three closed sessions, none of which the resident attended.',

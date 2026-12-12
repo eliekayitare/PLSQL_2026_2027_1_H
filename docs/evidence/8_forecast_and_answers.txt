@@ -1,181 +1,181 @@
 Expected attendance next month
 ------------------------------
-District	Linear	   MA3	 Err L	 Err M	Used	 Forecast  People
-Nyarugenge	 57.5%	 59.3%	   7.5	  6.82	MA3	    59.3%     145  LOW
-Nyaruguru	 61.3%	 62.6%	  7.55	  7.92	LINEAR	    61.3%     199  LOW
-Rusizi		 61.7%	 63.1%	  5.31	  5.58	LINEAR	    61.7%     266  LOW
-Kicukiro	 61.8%	 63.8%	  5.21	   5.7	LINEAR	    61.8%     135  LOW
-Rubavu		 62.3%	 65.4%	  6.93	  8.05	LINEAR	    62.3%     128  LOW
-Bugesera	 62.4%	 64.6%	   6.9	  7.18	LINEAR	    62.4%     223  LOW
-Gakenke 	 65.7%	 64.7%	   6.9	  6.08	MA3	    64.7%     309  LOW
-Gisagara	 65.3%	 64.3%	   6.3	  6.83	LINEAR	    65.3%     203  LOW
-Kamonyi 	 65.2%	 65.4%	  7.88	  7.34	MA3	    65.4%     142  LOW
-Kayonza 	 66.7%	 66.1%	  5.06	  5.58	LINEAR	    66.7%     175  LOW
-Nyamasheke	 65.7%	 67.1%	  8.35	  7.87	MA3	    67.1%     216  LOW
-Ngoma		 65.4%	 67.4%	  7.56	  7.44	MA3	    67.4%     222  LOW
-Rulindo 	 67.5%	 67.5%	  7.44	  6.86	MA3	    67.5%     222  LOW
-Ruhango 	 68.4%	 68.3%	  5.12	  5.06	MA3	    68.3%     141  LOW
-Huye		 70.8%	 69.7%	  7.78	  7.04	MA3	    69.7%     226  LOW
-Nyanza		   71%	 70.3%	  6.36	  5.53	MA3	    70.3%     155
-Gicumbi 	 72.5%	 70.6%	   7.9	  7.88	MA3	    70.6%     350
-Muhanga 	 68.9%	   71%	  8.78	  7.47	MA3	      71%     180
-Karongi 	 73.1%	 73.4%	  6.46	   6.1	MA3	    73.4%     203
-Nyamagabe	 77.6%	   76%	  8.65	  8.35	MA3	      76%     289
-Rutsiro 	   79%	 76.6%	  7.21	  6.57	MA3	    76.6%     232
-Burera		 77.9%	 76.9%	  6.49	   6.2	MA3	    76.9%     302
-Rwamagana	 79.4%	   78%	  6.32	   6.1	MA3	      78%     211
-Nyagatare	 78.1%	 78.6%	  6.15	  5.47	MA3	    78.6%     273
-Gasabo		 79.3%	   79%	  6.62	  6.36	MA3	      79%     253
-Gatsibo 	 80.3%	 79.9%	  7.36	  6.71	MA3	    79.9%     251
-Musanze 	 82.8%	 80.5%	  9.41	  8.75	MA3	    80.5%     250
-Nyabihu 	 83.3%	   81%	  6.79	  6.55	MA3	      81%     246
-Ngororero	 85.4%	   83%	  6.98	  5.63	MA3	      83%     250
-Kirehe		 84.6%	   83%	  8.53	  7.22	MA3	      83%     231
+District        Linear     MA3   Err L   Err M  Used     Forecast  People
+Kamonyi          58.8%   62.1%     7.3    7.56  LINEAR      58.8%     154  LOW
+Karongi          59.6%   60.1%    4.07    5.14  LINEAR      59.6%     174  LOW
+Nyabihu          60.1%   60.9%    6.39    6.12  MA3         60.9%     174  LOW
+Bugesera           63%   66.6%    6.28    6.62  LINEAR        63%     208  LOW
+Nyamasheke         63%   64.2%    4.85     5.3  LINEAR        63%     190  LOW
+Rubavu           62.1%   63.1%    7.04    6.47  MA3         63.1%     160  LOW
+Nyarugenge       63.8%   64.3%    6.15    6.52  LINEAR      63.8%     142  LOW
+Gatsibo          62.3%   63.9%    8.24    8.09  MA3         63.9%     181  LOW
+Nyaruguru          62%   65.8%    6.23    5.41  MA3         65.8%     206  LOW
+Ngoma            68.2%   67.4%     5.4    4.94  MA3         67.4%     217  LOW
+Rwamagana        67.8%   69.1%    7.37    7.42  LINEAR      67.8%     214  LOW
+Nyamagabe        68.1%   68.2%    4.12    4.18  LINEAR      68.1%     281  LOW
+Kirehe           69.3%   68.3%    7.61    7.24  MA3         68.3%     180  LOW
+Kicukiro         69.6%   68.8%    8.26    6.77  MA3         68.8%     158  LOW
+Nyagatare        67.5%     69%    9.39    8.72  MA3           69%     226  LOW
+Ngororero          70%   69.8%    6.48    5.85  MA3         69.8%     186  LOW
+Gasabo           70.5%   70.8%    8.07     7.3  MA3         70.8%     231
+Kayonza          74.9%   71.7%    8.45    8.29  MA3         71.7%     193
+Musanze          72.3%   71.7%     7.9    6.89  MA3         71.7%     220
+Nyanza             77%   74.8%    6.28    6.04  MA3         74.8%     173
+Gisagara         78.7%   75.7%    6.59    5.28  MA3         75.7%     203
+Rusizi           80.8%   77.1%    7.36    6.43  MA3         77.1%     284
+Ruhango          77.5%   77.5%   10.06    8.88  MA3         77.5%     166
+Gicumbi          77.8%   77.8%    7.44    7.75  LINEAR      77.8%     342
+Huye             79.2%   78.5%     7.7    7.48  MA3         78.5%     273
+Rulindo          80.1%   79.2%    6.95    6.95  MA3         79.2%     301
+Gakenke          81.9%   81.5%    7.17    6.89  MA3         81.5%     357
+Rutsiro            85%     83%    6.25    5.19  MA3           83%     259
+Burera           86.3%   83.5%    7.58    6.87  MA3         83.5%     348
+Muhanga          84.7%   83.5%    7.74    7.23  MA3         83.5%     227
 Err = mean absolute error of each method when it predicted past months (percentage points).
-15 district(s) flagged below 70%.
+16 district(s) flagged below 70%.
 Q1  Monthly attendance rate by district (last 3 months)
 -------------------------------------------------------
-Bugesera      2026-09	71.2%
-Bugesera      2026-10	58.4%
-Bugesera      2026-11	64.2%
-Burera	      2026-09	81.8%
-Burera	      2026-10	74.4%
-Burera	      2026-11	74.6%
-Gakenke       2026-09	73.2%
-Gakenke       2026-10	  58%
-Gakenke       2026-11	  63%
-Gasabo	      2026-09	83.7%
-Gasabo	      2026-10	77.6%
-Gasabo	      2026-11	75.6%
-Gatsibo       2026-09	86.9%
-Gatsibo       2026-10	72.4%
-Gatsibo       2026-11	80.3%
-Gicumbi       2026-09	78.5%
-Gicumbi       2026-10	65.2%
-Gicumbi       2026-11	68.1%
-Gisagara      2026-09	68.3%
-Gisagara      2026-10	62.8%
-Gisagara      2026-11	61.7%
-Huye	      2026-09	75.5%
-Huye	      2026-10	  66%
-Huye	      2026-11	67.4%
-Kamonyi       2026-09	68.7%
-Kamonyi       2026-10	65.3%
-Kamonyi       2026-11	62.2%
-Karongi       2026-09	  80%
-Karongi       2026-10	71.2%
-Karongi       2026-11	  69%
-Kayonza       2026-09	72.8%
-Kayonza       2026-10	63.2%
-Kayonza       2026-11	62.2%
-Kicukiro      2026-09	68.7%
-Kicukiro      2026-10	  63%
-Kicukiro      2026-11	59.8%
-Kirehe	      2026-09	88.3%
-Kirehe	      2026-10	81.1%
-Kirehe	      2026-11	79.5%
-Muhanga       2026-09	79.9%
-Muhanga       2026-10	66.1%
-Muhanga       2026-11	66.8%
-Musanze       2026-09	87.4%
-Musanze       2026-10	77.8%
-Musanze       2026-11	76.2%
-Ngoma	      2026-09	73.8%
-Ngoma	      2026-10	65.6%
-Ngoma	      2026-11	62.7%
-Ngororero     2026-09	89.2%
-Ngororero     2026-10	79.3%
-Ngororero     2026-11	80.4%
-Nyabihu       2026-09	87.2%
-Nyabihu       2026-10	74.5%
-Nyabihu       2026-11	81.3%
-Nyagatare     2026-09	81.5%
-Nyagatare     2026-10	76.8%
-Nyagatare     2026-11	77.5%
-Nyamagabe     2026-09	82.4%
-Nyamagabe     2026-10	70.8%
-Nyamagabe     2026-11	74.7%
-Nyamasheke    2026-09	  75%
-Nyamasheke    2026-10	63.3%
-Nyamasheke    2026-11	  63%
-Nyanza	      2026-09	76.3%
-Nyanza	      2026-10	63.8%
-Nyanza	      2026-11	70.9%
-Nyarugenge    2026-09	  65%
-Nyarugenge    2026-10	60.3%
-Nyarugenge    2026-11	52.5%
-Nyaruguru     2026-09	70.7%
-Nyaruguru     2026-10	60.3%
-Nyaruguru     2026-11	56.8%
-Rubavu	      2026-09	72.5%
-Rubavu	      2026-10	62.4%
-Rubavu	      2026-11	61.5%
-Ruhango       2026-09	70.8%
-Ruhango       2026-10	66.3%
-Ruhango       2026-11	67.6%
-Rulindo       2026-09	75.8%
-Rulindo       2026-10	64.9%
-Rulindo       2026-11	61.9%
-Rusizi	      2026-09	70.5%
-Rusizi	      2026-10	60.6%
-Rusizi	      2026-11	58.3%
-Rutsiro       2026-09	84.6%
-Rutsiro       2026-10	75.1%
-Rutsiro       2026-11	  70%
-Rwamagana     2026-09	81.5%
-Rwamagana     2026-10	78.9%
-Rwamagana     2026-11	73.7%
+Bugesera       2026-09     73%
+Bugesera       2026-10   64.7%
+Bugesera       2026-11   62.1%
+Burera         2026-09   88.5%
+Burera         2026-10   78.6%
+Burera         2026-11   83.5%
+Gakenke        2026-09   87.9%
+Gakenke        2026-10     78%
+Gakenke        2026-11   78.5%
+Gasabo         2026-09     78%
+Gasabo         2026-10   67.3%
+Gasabo         2026-11   67.2%
+Gatsibo        2026-09     73%
+Gatsibo        2026-10   58.6%
+Gatsibo        2026-11   60.1%
+Gicumbi        2026-09   84.5%
+Gicumbi        2026-10   77.5%
+Gicumbi        2026-11   71.5%
+Gisagara       2026-09   80.1%
+Gisagara       2026-10   74.3%
+Gisagara       2026-11   72.8%
+Huye           2026-09   85.2%
+Huye           2026-10   72.5%
+Huye           2026-11   77.9%
+Kamonyi        2026-09     71%
+Kamonyi        2026-10   59.9%
+Kamonyi        2026-11   55.3%
+Karongi        2026-09   64.1%
+Karongi        2026-10   56.6%
+Karongi        2026-11   59.6%
+Kayonza        2026-09   76.1%
+Kayonza        2026-10   75.1%
+Kayonza        2026-11   63.9%
+Kicukiro       2026-09   74.3%
+Kicukiro       2026-10   67.1%
+Kicukiro       2026-11   65.1%
+Kirehe         2026-09   76.7%
+Kirehe         2026-10   63.4%
+Kirehe         2026-11   64.8%
+Muhanga        2026-09   87.3%
+Muhanga        2026-10   79.6%
+Muhanga        2026-11   83.8%
+Musanze        2026-09   78.5%
+Musanze        2026-10   68.5%
+Musanze        2026-11   68.1%
+Ngoma          2026-09   74.7%
+Ngoma          2026-10   63.8%
+Ngoma          2026-11   63.7%
+Ngororero      2026-09   76.7%
+Ngororero      2026-10   68.7%
+Ngororero      2026-11   63.9%
+Nyabihu        2026-09   70.6%
+Nyabihu        2026-10   54.7%
+Nyabihu        2026-11   57.3%
+Nyagatare      2026-09   80.8%
+Nyagatare      2026-10   65.7%
+Nyagatare      2026-11   60.4%
+Nyamagabe      2026-09   74.9%
+Nyamagabe      2026-10   63.9%
+Nyamagabe      2026-11   65.9%
+Nyamasheke     2026-09   68.1%
+Nyamasheke     2026-10   62.6%
+Nyamasheke     2026-11   61.9%
+Nyanza         2026-09   78.9%
+Nyanza         2026-10   70.9%
+Nyanza         2026-11   74.5%
+Nyarugenge     2026-09   72.5%
+Nyarugenge     2026-10   62.5%
+Nyarugenge     2026-11   57.8%
+Nyaruguru      2026-09   73.7%
+Nyaruguru      2026-10   61.5%
+Nyaruguru      2026-11   62.3%
+Rubavu         2026-09   70.3%
+Rubavu         2026-10   61.2%
+Rubavu         2026-11   57.7%
+Ruhango        2026-09   86.5%
+Ruhango        2026-10   74.4%
+Ruhango        2026-11   71.5%
+Rulindo        2026-09   85.1%
+Rulindo        2026-10     77%
+Rulindo        2026-11   75.5%
+Rusizi         2026-09   84.9%
+Rusizi         2026-10   71.2%
+Rusizi         2026-11   75.3%
+Rutsiro        2026-09   91.7%
+Rutsiro        2026-10   74.9%
+Rutsiro        2026-11   82.4%
+Rwamagana      2026-09   77.6%
+Rwamagana      2026-10   64.6%
+Rwamagana      2026-11   65.1%
 Q2  Residents with 3+ missed sessions in a row
 ----------------------------------------------
-Rusizi		143 residents, 79 still missing
-Gicumbi 	137 residents, 70 still missing
-Nyamasheke	107 residents, 65 still missing
-Rubavu		107 residents, 79 still missing
-Rulindo 	106 residents, 61 still missing
-Kayonza 	103 residents, 65 still missing
-Kamonyi 	102 residents, 65 still missing
-Gakenke 	101 residents, 38 still missing
-Karongi 	 89 residents, 67 still missing
-Nyamagabe	 87 residents, 45 still missing
+Nyamagabe       115 residents, 66 still missing
+Nyabihu         104 residents, 55 still missing
+Gakenke          99 residents, 56 still missing
+Karongi          98 residents, 60 still missing
+Gasabo           97 residents, 50 still missing
+Nyaruguru        94 residents, 54 still missing
+Rwamagana        93 residents, 44 still missing
+Nyamasheke       92 residents, 44 still missing
+Rulindo          90 residents, 48 still missing
+Ngoma            88 residents, 48 still missing
 Q3  Planned tasks completed (all months)
 ----------------------------------------
-Nyaruguru	243 of 321     75.7%
-Burera		312 of 409     76.3%
-Nyamasheke	260 of 340     76.5%
-Huye		257 of 335     76.7%
-Karongi 	243 of 316     76.9%
-Kicukiro	182 of 236     77.1%
-Gasabo		283 of 366     77.3%
-Ngoma		259 of 332	 78%
-Kayonza 	246 of 314     78.3%
-Nyagatare	266 of 339     78.5%
+Kicukiro        187 of 248     75.4%
+Nyabihu         209 of 276     75.7%
+Kamonyi         225 of 297     75.8%
+Huye            253 of 330     76.7%
+Ngororero       230 of 299     76.9%
+Rutsiro         245 of 318       77%
+Kirehe          229 of 297     77.1%
+Gicumbi         395 of 512     77.1%
+Nyamagabe       316 of 408     77.5%
+Gisagara        252 of 325     77.5%
 Q4  Materials used most, and the worst shortages
 ------------------------------------------------
-Gravel		  1525 sessions    16666 cubic metre
-Broom		  1510 sessions    16624 piece
-Work gloves	  1458 sessions    15770 pair
-Burnt brick	  1449 sessions    15368 brick
-Cement		  1444 sessions    15610 bag
-short: Burera	   Wheelbarrow	   26 sessions, 205 missing
-short: Rusizi	   Burnt brick	   24 sessions, 209 missing
-short: Gasabo	   Shovel	   23 sessions, 165 missing
-short: Gakenke	   Work gloves	   23 sessions, 111 missing
-short: Gicumbi	   Machete	   23 sessions, 136 missing
+Burnt brick       1513 sessions    15938 brick
+Wheelbarrow       1503 sessions    16129 piece
+Broom             1444 sessions    15067 piece
+Shovel            1442 sessions    15651 piece
+Cement            1439 sessions    15381 bag
+short: Ngoma         Cement          24 sessions, 189 missing
+short: Gicumbi       Gravel          24 sessions, 132 missing
+short: Gicumbi       Cement          24 sessions, 125 missing
+short: Gicumbi       Burnt brick     23 sessions, 173 missing
+short: Gakenke       Cement          23 sessions, 153 missing
 Q5  Challenges reported most often, and where
 ---------------------------------------------
-Not enough tools	    1914  most in Gasabo / Remera (11)
-Low turnout		     724  most in Kamonyi / Kayumbu (11)
-Heavy rain		     691  most in Gasabo / Gisozi (5)
-Session started late	     108  most in Bugesera / Gashora (2), tied with 12 other sector(s)
-Minor injury on site	     101  most in Gicumbi / Shangasha (3)
-Materials arrived late	      96  most in Bugesera / Kamabuye (2), tied with 6 other sector(s)
-Work site hard to reach       76  most in Gatsibo / Nyagihanga (2), tied with 6 other sector(s)
+Not enough tools            1858  most in Gasabo / Kacyiru (11), tied with 1 other sector(s)
+Low turnout                  760  most in Karongi / Gitesi (9)
+Heavy rain                   704  most in Huye / Mbazi (5), tied with 1 other sector(s)
+Minor injury on site         117  most in Gatsibo / Kiramuruzi (3)
+Session started late         100  most in Bugesera / Ngeruka (2), tied with 7 other sector(s)
+Work site hard to reach       97  most in Burera / Nemba (2), tied with 6 other sector(s)
+Materials arrived late        90  most in Burera / Gitovu (2), tied with 13 other sector(s)
 Q6  Expected attendance next month
 ----------------------------------
 Run app.officer_forecast('admin') for the full table; the lowest five:
-Nyarugenge	 59.3% (MA3), about 145 of 244 residents
-Nyaruguru	 61.3% (LINEAR), about 199 of 324 residents
-Rusizi		 61.7% (LINEAR), about 266 of 432 residents
-Kicukiro	 61.8% (LINEAR), about 135 of 219 residents
-Rubavu		 62.3% (LINEAR), about 128 of 205 residents
-30 districts, 120 numbers compared, largest difference 1.11e-16, 0 disagreements
+Kamonyi          58.8% (LINEAR), about 154 of 262 residents
+Karongi          59.6% (LINEAR), about 174 of 292 residents
+Nyabihu          60.9% (MA3), about 174 of 286 residents
+Bugesera           63% (LINEAR), about 208 of 330 residents
+Nyamasheke         63% (LINEAR), about 190 of 302 residents
+30 districts, 120 numbers compared, largest difference 2.22e-16, 0 disagreements

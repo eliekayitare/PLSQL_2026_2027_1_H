@@ -267,7 +267,7 @@ def main() -> None:
     fc = q(
         conn,
         """SELECT district, linear_pct, ma3_pct, linear_mae_pts, ma3_mae_pts, chosen_method,
-                           forecast_pct, expected_attendees, active_residents, forecast_month
+                           forecast_pct, expected_attendees, active_residents, forecast_month, warning
                       FROM v_forecast ORDER BY forecast_pct""",
     )
     wins = sum(1 for f in fc if f[5] == "LINEAR")
@@ -322,14 +322,14 @@ def main() -> None:
         a2,
         [f[0] for f in shown],
         [float(f[6]) for f in shown],
-        color=[WARN if f[6] < 70 else BLUE for f in shown],
+        color=[WARN if f[10] == "LOW" else BLUE for f in shown],
     )
     a2.axvline(70, color=WARN, linewidth=1, linestyle=":")
     a2.set_xlabel("forecast attendance rate, %  (dotted line: 70% warning)")
     a2.set_xlim(0, 110)
     a2.set_title(f"Forecast for {fc[0][9]:%b %Y}, lowest 8 and highest 4", loc="left", fontsize=9, color=INK2)
     c6 = finish(fig, a1, "Q6  Expected attendance next month", "q6_forecast")
-    flagged = [f for f in fc if f[6] < 70]
+    flagged = [f for f in fc if f[10] == "LOW"]
     add("## Q6. Expected attendance next month, by district\n")
     add(f"![Q6]({c6})\n")
     add(

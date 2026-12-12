@@ -312,21 +312,22 @@ CREATE OR REPLACE PACKAGE BODY geo_pkg AS
     END LOOP;
 
     MERGE INTO province t
-    USING (SELECT DISTINCT province FROM stg_village WHERE verdict = 'ACCEPTED') s
+    -- Sorted, so every fresh load gives each area the same id.
+    USING (SELECT DISTINCT province FROM stg_village WHERE verdict = 'ACCEPTED' ORDER BY province) s
        ON (t.name = s.province)
      WHEN NOT MATCHED THEN INSERT (name) VALUES (s.province);
 
     MERGE INTO district t
     USING (SELECT DISTINCT p.province_id, s.district
              FROM stg_village s JOIN province p ON p.name = s.province
-            WHERE s.verdict = 'ACCEPTED') s
+            WHERE s.verdict = 'ACCEPTED' ORDER BY s.district) s
        ON (t.name = s.district)
      WHEN NOT MATCHED THEN INSERT (province_id, name) VALUES (s.province_id, s.district);
 
     MERGE INTO sector t
     USING (SELECT DISTINCT d.district_id, s.sector
              FROM stg_village s JOIN district d ON d.name = s.district
-            WHERE s.verdict = 'ACCEPTED') s
+            WHERE s.verdict = 'ACCEPTED' ORDER BY d.district_id, s.sector) s
        ON (t.district_id = s.district_id AND t.name = s.sector)
      WHEN NOT MATCHED THEN INSERT (district_id, name) VALUES (s.district_id, s.sector);
 
@@ -335,7 +336,7 @@ CREATE OR REPLACE PACKAGE BODY geo_pkg AS
              FROM stg_village s
              JOIN district d ON d.name = s.district
              JOIN sector se ON se.district_id = d.district_id AND se.name = s.sector
-            WHERE s.verdict = 'ACCEPTED') s
+            WHERE s.verdict = 'ACCEPTED' ORDER BY se.sector_id, s.cell) s
        ON (t.sector_id = s.sector_id AND t.name = s.cell)
      WHEN NOT MATCHED THEN INSERT (sector_id, name) VALUES (s.sector_id, s.cell);
 
@@ -345,7 +346,7 @@ CREATE OR REPLACE PACKAGE BODY geo_pkg AS
              JOIN district d ON d.name = s.district
              JOIN sector se ON se.district_id = d.district_id AND se.name = s.sector
              JOIN cell c ON c.sector_id = se.sector_id AND c.name = s.cell
-            WHERE s.verdict = 'ACCEPTED') s
+            WHERE s.verdict = 'ACCEPTED' ORDER BY c.cell_id, s.village) s
        ON (t.cell_id = s.cell_id AND t.name = s.village)
      WHEN NOT MATCHED THEN INSERT (cell_id, name) VALUES (s.cell_id, s.village);
   END load_villages;

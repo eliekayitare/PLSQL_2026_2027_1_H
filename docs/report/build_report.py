@@ -2,7 +2,7 @@
 
 Run: cd py && uv run --no-project --with python-docx --with pillow python ../docs/report/build_report.py
 """
-import json, pathlib
+import json, pathlib, re
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -22,6 +22,38 @@ CAP = HERE / "captures"
 def cap(cid):
     return json.loads((CAP / f"{cid}.json").read_text())
 
+
+# Numbers quoted in the text come from docs/answers.md (written by py/report.py)
+# and the captures, so the report always agrees with the database it describes.
+ANS = (ROOT / "docs/answers.md").read_text()
+
+
+def ans(pattern):
+    m = re.search(pattern, ANS, re.S)
+    if not m:
+        raise SystemExit(f"docs/answers.md no longer matches: {pattern}")
+    return m.group(1) if m.re.groups == 1 else m.groups()
+
+
+DRY, RAINY = ans(r"Completion was ([\d.]+)% in dry-season months and ([\d.]+)%")
+MISS_PCT, STILL = ans(r"residents \(([\d.]+)%\) had at least one run of 3\+ misses; ([\d,]+) active")
+SHORT_PCT, SHORT_WHERE = ans(r"\*\*Shortages are common\.\*\* ([\d.]+)% .*?most often in ([^.]+)\.")
+TOP_MAT, TOP_N, LOW_N, LOW_MAT = ans(r"## Q4.*?\n\n!.*?\n\n(.+?) \(([\d,]+) sessions\).*?down to ([\d,]+) for ([^)]+)\)")
+LOWEST, LOWEST_PCT = ans(r"In \w+ \d+ (\w+) was lowest \(([\d.]+)%\)")
+TOOLS = ans(r"\| Not enough tools \| ([\d,]+)")
+
+# Test results come from the saved runs.
+EV = ROOT / "docs/evidence"
+_tests = (EV / "tests.txt").read_text()
+if "all tests passed" not in _tests or "FAIL" in _tests:
+    raise SystemExit("docs/evidence/tests.txt is not a passing run")
+N_TESTS = len(re.findall(r"PASS ", _tests))
+N_CHECKS = sum(int(n) for n in re.findall(r"(\d+) checks", _tests))
+KILLED, MUTANTS, EQUIV = re.search(r"(\d+)/(\d+) mutants killed, (\d+) equivalent",
+                                   (EV / "mutation.txt").read_text()).groups()
+_ask = (EV / "9_ask_your_system.txt").read_text()
+RUSIZI = re.search(r"There are (\d+) residents still missing", _ask).group(1)
+GICUMBI = re.search(r"\n(\w+) sector in Gicumbi", _ask).group(1)
 
 _t = sorted(json.loads(f.read_text())["captured_at"] for f in CAP.glob("*.json"))
 WHEN = f"{_t[0][:16]} to {_t[-1][11:16]} Kigali time"
@@ -341,9 +373,8 @@ code_where("`sql/automation/automation.sql` (five triggers, `alert_pkg`); lock t
            "`sql/reports/report_pkg.sql`.")
 figure(IMG / "f10_triggers.png", f"USER_TRIGGERS: 19 triggers, all enabled ({LIVE})")
 figure(IMG / "f11_alerts.png", f"Alerts raised automatically, by kind and status ({LIVE})")
-P(f"FORECAST_LOW shows {al[('FORECAST_LOW','SEEN')]} SEEN and {al[('FORECAST_LOW','OPEN')]} OPEN "
-  "rows. Each forecast refresh marks the earlier warnings as SEEN and raises new ones, so only the "
-  "latest 15 are open.")
+P(f"The {al[('FORECAST_LOW','OPEN')]} open FORECAST_LOW alerts come from the latest forecast. Each refresh marks "
+  "the earlier warnings as SEEN before it raises new ones, so a district never has two open warnings.")
 figure(IMG / "f07_demo_3.png", "`sql/demo.sql` part 3: the leader's open alerts. The three alerts dated "
        "2027-01-30 were raised by triggers during the demo itself (shortage, absence, low turnout) "
        f"and were rolled back with it ({LIVE})", max_w=6.0)
@@ -368,7 +399,9 @@ page_break()
 doc.add_heading(SECTIONS[7], level=1)
 P("Six questions are answered by views in `sql/analytics/views.sql` (for example "
   "`v_attendance_rate` with GROUP BY ROLLUP, and `v_missed_streak` with MATCH_RECOGNIZE). "
-  "`EXEC app.answers('admin')` prints all six. The charts are drawn by `py/report.py` from the "
+  "`EXEC app.answers('admin')` prints all six by district. A district officer gets the same six for "
+  "their district by sector, and a sector officer for their sector by village "
+  "(`docs/evidence/7_answers_by_role.txt`). The charts are drawn by `py/report.py` from the "
   "same views. These answers describe the simulated year, not real Rwandan behaviour.")
 code_where("`sql/analytics/views.sql`, `app.answers` in `sql/console/app_pkg.sql`, charts and "
            "`docs/answers.md` from `py/report.py`.")
@@ -394,13 +427,13 @@ bullets([
 ])
 P("From the simulated sessions (they show what the system reports):", bold_lead="")
 bullets([
-    "Rain costs work: task completion is 82.7% in dry months and 74.9% in rainy months.",
-    "Long absence is common but specific: 23.2% of residents had a run of 3+ misses and 661 are "
+    f"Rain costs work: task completion is {DRY}% in dry months and {RAINY}% in rainy months.",
+    f"Long absence is common but specific: {MISS_PCT}% of residents had a run of 3+ misses and {STILL} are "
     "still in one. The system names them, so leaders can follow up person by person.",
-    "Shortages are common: 25.1% of material lines got less than requested, most often in "
-    "Gicumbi, Gakenke and Rulindo.",
+    f"Shortages are common: {SHORT_PCT}% of material lines got less than requested, most often in "
+    f"{SHORT_WHERE}.",
 ])
-P("Note: the material ranking is narrow (Gravel 1,525 sessions down to Hoe 1,386) because the "
+P(f"Note: the material ranking is narrow ({TOP_MAT} {TOP_N} sessions down to {LOW_MAT} {LOW_N}) because the "
   "simulation picks materials evenly. With real data this ranking would be the useful part.")
 page_break()
 
@@ -420,10 +453,10 @@ figure(IMG / "f17_forecast.png", "ATTENDANCE_FORECAST: both methods, both errors
        f"expected attendees. Rows under 70% are shaded by the renderer, not by the database ({LIVE})")
 figure(IMG / "f18_backtest.png", "FORECAST_BACKTEST for Nyarugenge (each month predicted from earlier months "
        f"only) and the summary over all districts ({LIVE})")
-figure(IMG / "f19_forecast_alerts.png", f"The 15 open FORECAST_LOW alerts that warn officers ({LIVE})")
+figure(IMG / "f19_forecast_alerts.png", f"The {al[('FORECAST_LOW','OPEN')]} open FORECAST_LOW alerts that warn officers ({LIVE})")
 figure(CHARTS / "q6_forecast.png", "Q6 – forecast for next month by district (chart from `py/report.py`)")
 P("The forecast was also recomputed independently in Python (`py/forecast_diff.py`): 120 numbers, "
-  "largest difference 1.1e-16, no disagreements (from `SUBMISSION.md`; not re-run for this report).")
+  "largest difference 2.2e-16, no disagreements (`docs/evidence/8_forecast_and_answers.txt`).")
 page_break()
 
 # ------------------------------------------------------------------ 9
@@ -436,13 +469,11 @@ P("`py/ask.py` lets a user ask a question in normal words. A small local model (
 code_where("`py/ask.py`, `py/ask_your_system.ipynb`; the read-only account in "
            "`sql/core/sys_setup.sql` and `sql/ai_grants.sql`.")
 figure(IMG / "f22_notebook.png", "Outputs of `py/ask_your_system.ipynb`, rendered from the outputs saved in "
-       "the notebook file (not re-run for this report)", max_w=6.0)
-P("Checked against the database, the first three answers are right: Nyarugenge is lowest in "
-  "Nov 2026 (52.5%), Rusizi has 79 residents still missing, and \"Not enough tools\" has 1,914 "
-  "reports. The Gicumbi answer needs care. The question asks which sector was short \"most "
-  "often\", but the query ranks sectors by total shortfall (SUM of missing quantities), not by "
-  "how many times the sector was short. The answer (Rwamiko) is correct for the query, but the "
-  "query does not match the question exactly. The two refusals work as designed.")
+       "the notebook file", max_w=6.0)
+P(f"Checked against the database, all four answers are right: {LOWEST} is lowest in Nov 2026 "
+  f"({LOWEST_PCT}%), Rusizi has {RUSIZI} active residents still missing, \"Not enough tools\" has {TOOLS} reports, "
+  f"and {GICUMBI} is the Gicumbi sector that was short most often. The queries and the cross-check are in "
+  "`docs/evidence/9_ask_your_system.txt`. The two refusals work as designed.")
 page_break()
 
 # ------------------------------------------------------------------ 10
@@ -488,7 +519,7 @@ page_break()
 
 # ------------------------------------------------------------------ 12
 doc.add_heading(SECTIONS[12], level=1)
-P("Three kinds of checks were used.")
+P("Four kinds of checks were used.")
 bullets([
     "Invariants: 30 statements that must always be true of the data (for example \"every scan is "
     "on the session date\", \"an approved report never changes\", \"every refusal has a message\"). "
@@ -496,19 +527,25 @@ bullets([
     "hold (Figure [[f20_invariants]]).",
     "Corruption test: `tests/corruption.sql` breaks the data in one way per invariant and checks "
     "that the invariant notices. 27 of 27 corruptions were caught: 22 by the invariant firing and "
-    "5 blocked earlier by a constraint or a lock trigger (Figure [[f21_corruption]]). This was not re-run for this "
-    "report; the image is drawn from the saved file.",
+    "5 blocked earlier by a constraint or a lock trigger (Figure [[f21_corruption]]).",
     "Test suite: `./run.sh test` runs one test per rule (accepted and refused cases), roles and "
     "privacy, triggers, history, analytics and a random walk. Each test runs in a savepoint and "
-    "rolls back. All 12 tests passed before the data was generated, and again on the full database "
-    "(seed 101, 10-step random walk, 139 checks; `docs/evidence/tests.txt`).",
+    f"rolls back. All {N_TESTS} tests pass before the data is generated and again on the full database "
+    f"({N_CHECKS} checks; `docs/evidence/tests.txt`).",
+    "Mutation test: `tests/mutate.py` breaks one line of the rule code at a time and expects the test "
+    f"suite to fail. {KILLED} of {MUTANTS} broken versions are caught (`docs/evidence/mutation.txt`). "
+    f"{EQUIV} more changes nothing a user can see: without the duplicate-scan check, the primary key "
+    "still refuses the second scan with the same message.",
 ])
 figure(IMG / "f20_invariants.png", f"INV_RESULT for the latest complete invariant run: 30 of 30 hold ({LIVE})")
 figure(IMG / "f21_corruption.png", "Corruption test result, rendered from the saved file "
-       "`docs/evidence/corruption.txt` (not re-run for this report)", max_w=6.0)
+       "`docs/evidence/corruption.txt`", max_w=6.0)
 P("Bugs these checks found and that were fixed: a district officer could approve reports from "
   "any district (a NULL comparison in `sec_pkg.covers_village`); refreshing the forecast twice "
-  "repeated every warning; the generator scanned a card after replacing it.")
+  "repeated every warning; the generator scanned a card after replacing it; a correction to a "
+  "rejected report could be written to next month's session; a session left open past midnight could "
+  "not be closed from the console; `app.answers` showed officers national figures; and it counted "
+  "deactivated residents as still missing.")
 page_break()
 
 # ------------------------------------------------------------------ 13
@@ -520,15 +557,14 @@ bullets([
     "Only 121 villages have coordinates, because most OpenStreetMap places have no name.",
     "The forecast has twelve months of history and nine backtest months per district, so the "
     "errors (about 7 points) are rough.",
-    "The AI assistant uses a small local model. It can write a query that answers a slightly "
-    "different question, as with Gicumbi (total shortfall instead of number of shortages). It "
-    "shows its query so a user can check.",
-    "The figures were captured while the test suite was running. Counts in AUDIT_LOG and "
-    "INV_RESULT can differ slightly between figures, because the tests add refusal rows that "
-    "survive their rollback.",
+    "The assistant uses a small local model. It can write a query that answers a slightly "
+    "different question, so it always shows its query and a user can check it.",
+    "AUDIT_LOG also holds refusals made by the tests, because audit rows survive a rollback.",
     "Running `sql/demo.sql` leaves its refusal rows in AUDIT_LOG. This is by design (audit in an "
     "autonomous transaction) but means the demo is not fully free of side effects.",
-    "There is no GUI login yet; users call the console procedures from SQL*Plus or SQL Developer.",
+    "There is no GUI login yet; users call the console procedures from SQL*Plus or SQL Developer. The "
+    "procedures check what the named account may do, but they trust the name they are given, so a real "
+    "deployment needs a login in front of them.",
 ])
 
 # ------------------------------------------------------------------ 14
@@ -536,6 +572,7 @@ doc.add_heading(SECTIONS[14], level=1)
 P("Requirements: Docker, uv for the Python parts, and optionally Ollama for the AI step.")
 for line in [
     "`./run.sh all` – start Oracle in Docker, install, load the real data, test, generate the history and check invariants",
+    "`scripts/evidence.sh` – write the saved outputs in `docs/evidence/` again",
     "`./run.sh sql` – open SQL*Plus as UMUGANDA",
     "`SET SERVEROUTPUT ON` then e.g. `EXEC app.answers('admin');` or `EXEC geo_pkg.print_load_report;`",
     "`@sql/demo.sql` – one Umuganda morning, every role, rolled back at the end",

@@ -17,6 +17,8 @@ cd py && uv run report.py                 # charts + docs/answers.md
 cd py && uv run ask.py "Which district had the lowest attendance last month?"
 ```
 
+The image tag is `23-slim-faststart`; current builds of it report themselves as Oracle AI Database 26ai Free, release 23.26.
+
 Steps one by one: `up`, `install`, `load`, `test`, `generate`, `check`.
 Settings: `MONTHS=12 PER_SECTOR=1 SEED=42 ./run.sh generate`, `WALK_STEPS=400 ./run.sh test`.
 
@@ -51,7 +53,7 @@ Individual attendance is not public, so residents, sessions and scans are genera
 districts). The generator calls the same packages a person would, under the role that would
 do each step, and injects faults (forged cards, double scans, expired cards, officer trying
 to scan, over-use of materials, editing an approved report) that must be refused with the
-right error.
+right error. The same seed, start month and settings always give the same data.
 
 ## Design: modules
 
@@ -119,7 +121,8 @@ EXEC app.leader_scan('leader.v123', 'UMG1-…');
 EXEC app.officer_pending_reports('officer.s45');
 EXEC app.officer_approve('officer.s45', 9876);
 EXEC app.resident_my_attendance('res.r4321');
-EXEC app.answers('admin');           -- the six questions
+EXEC app.answers('admin');           -- the six questions, by district
+EXEC app.answers('officer.d1');      -- the same six for one officer's area
 EXEC app.officer_forecast('admin');  -- both methods, the one used, the warnings
 ```
 
@@ -159,6 +162,9 @@ that village's leader with a card valid that day, used ≤ allocated, reports co
 and frozen, reviewers in their area, rollups adding up, counters matching rows,
 alerts justified, tokens never in history, forecasts bounded and using the better method.
 `./run.sh check` runs them on the live database.
+
+**Mutation test:** `tests/mutate.py` breaks one line of rule code at a time and expects the
+tests to fail. `scripts/evidence.sh` writes the saved outputs in `docs/evidence/` again.
 
 The tests found a real bug: an officer's scope check compared a NULL sector with `=`,
 which is unknown rather than false in PL/SQL, so a district officer could approve
