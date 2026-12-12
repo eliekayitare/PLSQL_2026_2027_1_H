@@ -104,7 +104,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai AS
         END IF;
 
         DBMS_OUTPUT.PUT_LINE('Question: ' || p_question);
-        v_intent := classify(p_question);
+                -- PL/SQL rules read common wordings; the AI model handles the rest
+        v_intent := CASE
+            WHEN NOT REGEXP_LIKE(p_question,
+                 'quake|strong|big|alert|warning|forecast|predict|expect|region|countr|place', 'i') THEN 'OTHER'
+            WHEN REGEXP_LIKE(p_question, 'forecast|predict|expect|next month', 'i') THEN 'FORECAST'
+            WHEN REGEXP_LIKE(p_question, 'alert|warning', 'i') THEN 'ALERTS'
+            WHEN REGEXP_LIKE(p_question, 'strongest|biggest|largest', 'i') THEN 'STRONGEST'
+            WHEN REGEXP_LIKE(p_question, 'how many|number of', 'i') THEN 'COUNT'
+            WHEN REGEXP_LIKE(p_question, 'most', 'i') THEN 'TOPREGIONS'
+            ELSE classify(p_question)
+        END;
         DBMS_OUTPUT.PUT_LINE('Understood as: ' || v_intent);
 
         -- Region and year are read from the question by PL/SQL
