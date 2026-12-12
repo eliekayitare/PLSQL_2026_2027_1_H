@@ -1,21 +1,17 @@
 CREATE OR REPLACE PACKAGE pkg_rules AS
 
-    -- Limits ----------------------------------------------------------
-    c_jam_threshold       CONSTANT NUMBER := 6000;  -- vehicles/hour that count as a jam (R1)
-    c_heavy_threshold     CONSTANT NUMBER := 4500;  -- vehicles/hour that count as heavy
-    c_moderate_threshold  CONSTANT NUMBER := 2500;  -- vehicles/hour that count as moderate
-    c_escalate_hours      CONSTANT NUMBER := 2;     -- hours before an alert escalates (R5)
-    c_max_volume          CONSTANT NUMBER := 8000;  -- highest believable hourly volume (R7)
-    c_max_forecast_days   CONSTANT NUMBER := 14;    -- longest forecast the system makes
+    c_jam_threshold       CONSTANT NUMBER := 6000;
+    c_heavy_threshold     CONSTANT NUMBER := 4500;
+    c_moderate_threshold  CONSTANT NUMBER := 2500;
+    c_escalate_hours      CONSTANT NUMBER := 2;
+    c_max_volume          CONSTANT NUMBER := 8000;
+    c_max_forecast_days   CONSTANT NUMBER := 14;
 
-    -- Custom exceptions -----------------------------------------------
-    -- Access (R6)
     e_unknown_user      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_unknown_user,      -20010);
     e_account_inactive  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_account_inactive,  -20011);
     e_access_denied     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_access_denied,     -20012);
     e_unknown_action    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_unknown_action,    -20013);
 
-    -- Permits (R1, R2, R3)
     e_self_decision     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_self_decision,     -20020);
     e_jam_hour          EXCEPTION;  PRAGMA EXCEPTION_INIT(e_jam_hour,          -20021);
     e_permit_overlap    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_permit_overlap,    -20022);
@@ -23,13 +19,11 @@ CREATE OR REPLACE PACKAGE pkg_rules AS
     e_permit_state      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_permit_state,      -20024);
     e_reason_required   EXCEPTION;  PRAGMA EXCEPTION_INIT(e_reason_required,   -20025);
 
-    -- Incidents and alerts (R4, R5)
     e_open_incident     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_open_incident,     -20030);
     e_incident_state    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_incident_state,    -20031);
     e_bad_incident      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bad_incident,      -20032);
     e_alert_state       EXCEPTION;  PRAGMA EXCEPTION_INIT(e_alert_state,       -20033);
 
-    -- Data, forecasts and users (R7)
     e_load_error        EXCEPTION;  PRAGMA EXCEPTION_INIT(e_load_error,        -20040);
     e_self_deactivate   EXCEPTION;  PRAGMA EXCEPTION_INIT(e_self_deactivate,   -20041);
     e_bad_user          EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bad_user,          -20042);
@@ -38,7 +32,6 @@ CREATE OR REPLACE PACKAGE pkg_rules AS
 END pkg_rules;
 /
 
--- pkg_security
 CREATE OR REPLACE PACKAGE pkg_security AS
 
     PROCEDURE check_access (
@@ -57,7 +50,6 @@ CREATE OR REPLACE PACKAGE pkg_security AS
 END pkg_security;
 /
 
--- body
 CREATE OR REPLACE PACKAGE BODY pkg_security AS
 
     g_user_id  app_users.user_id%TYPE;
@@ -291,8 +283,6 @@ END pkg_audit;
 
 CREATE OR REPLACE PACKAGE BODY pkg_load AS
 
-    -- Collection types. Oracle 11g cannot use fields of a collection of
-    -- records inside FORALL, so each column has its own collection.
     TYPE t_stage_tab IS TABLE OF stg_traffic_raw%ROWTYPE;
     TYPE t_num_tab   IS TABLE OF NUMBER         INDEX BY PLS_INTEGER;
     TYPE t_date_tab  IS TABLE OF DATE           INDEX BY PLS_INTEGER;
@@ -300,7 +290,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
     TYPE t_seen_tab  IS TABLE OF NUMBER         INDEX BY VARCHAR2(1000);
 
     c_batch_size  CONSTANT PLS_INTEGER := 1000;
-
 
     PROCEDURE run_load (
         p_user_id  IN app_users.user_id%TYPE,
@@ -320,7 +309,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         l_accepted    NUMBER := 0;
         l_rejected    NUMBER := 0;
 
-        -- Values of one row after conversion
         l_ts          DATE;
         l_volume      NUMBER;
         l_temp_k      NUMBER;
@@ -334,24 +322,19 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         l_hour_key    VARCHAR2(20);
         l_hour_id     NUMBER;
 
-        -- Memory across batches: what has been seen already
-        l_seen_rows   t_seen_tab;   -- exact rows               -> 1
-        l_seen_hours  t_seen_tab;   -- hour 'YYYYMMDDHH24'       -> hour_id
-        l_hour_vols   t_seen_tab;   -- hour                      -> volume
-        l_seen_conds  t_seen_tab;   -- hour|weather description  -> 1
-        l_seen_hols   t_seen_tab;   -- date 'YYYYMMDD'           -> 1
+        l_seen_rows   t_seen_tab;
+        l_seen_hours  t_seen_tab;
+        l_hour_vols   t_seen_tab;
+        l_seen_conds  t_seen_tab;
+        l_seen_hols   t_seen_tab;
 
-        -- Good traffic rows of the current batch
         ok_hour_id t_num_tab; ok_ts   t_date_tab; ok_volume t_num_tab;
         ok_temp    t_num_tab; ok_rain t_num_tab;  ok_snow   t_num_tab;
         ok_clouds  t_num_tab;
-        -- Weather conditions of the current batch
         w_hour_id  t_num_tab;  w_main  t_text_tab; w_desc   t_text_tab;
-        -- Rejected rows of the current batch
         r_stg_id   t_num_tab;  r_reason t_text_tab; r_detail t_text_tab;
         r_date     t_text_tab; r_temp   t_text_tab; r_rain   t_text_tab;
         r_volume   t_text_tab;
-        -- Holidays found (all batches)
         h_date     t_date_tab; h_name  t_text_tab;
 
     BEGIN
@@ -363,7 +346,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                 'Load stopped: road I-94 WB is missing. Run 06_reference_data.sql first.');
         END IF;
 
-        -- Already loaded? Only reload when asked to.
         SELECT COUNT(*) INTO l_count FROM traffic_hours WHERE road_id = l_road_id;
         IF l_count > 0 THEN
             IF UPPER(p_replace) = 'Y' THEN
@@ -378,12 +360,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
             END IF;
         END IF;
 
-        -- A new load run
         INSERT INTO load_runs (started_by) VALUES (p_user_id)
         RETURNING load_run_id INTO l_run_id;
 
-        -- Copy the external table into staging. Dynamic SQL, so this
-        -- package compiles even before ext_traffic exists (08_load.sql).
         DELETE FROM stg_traffic_raw;
         EXECUTE IMMEDIATE
             'INSERT INTO stg_traffic_raw (load_run_id, holiday, temp, rain_1h, snow_1h, ' ||
@@ -394,7 +373,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
             USING l_run_id;
         l_read := SQL%ROWCOUNT;
 
-        -- Clean the staging rows in batches of 1,000
         OPEN c_stage(l_run_id);
         LOOP
             FETCH c_stage BULK COLLECT INTO l_rows LIMIT c_batch_size;
@@ -418,7 +396,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                              l_rows(i).weather_description || '|' || l_rows(i).date_time || '|' ||
                              l_rows(i).traffic_volume;
 
-                -- 1. Missing values
                 IF l_rows(i).date_time IS NULL OR l_rows(i).traffic_volume IS NULL
                    OR l_rows(i).temp IS NULL OR l_rows(i).rain_1h IS NULL
                    OR l_rows(i).snow_1h IS NULL OR l_rows(i).clouds_all IS NULL
@@ -426,7 +403,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                     l_reason := 'MISSING_VALUE';
                     l_detail := 'A required column is empty.';
 
-                -- 2. Wrong formats
                 ELSIF l_ts IS NULL OR l_ts <> TRUNC(l_ts, 'HH') THEN
                     l_reason := 'BAD_FORMAT';
                     l_detail := 'date_time is not a whole hour in YYYY-MM-DD HH24:MI:SS.';
@@ -438,22 +414,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                     l_reason := 'BAD_FORMAT';
                     l_detail := 'Cloud cover must be 0-100 % and snow cannot be negative.';
 
-                -- 3. Exact copy of an earlier row
                 ELSIF l_seen_rows.EXISTS(l_row_key) THEN
                     l_reason := 'DUPLICATE_ROW';
                     l_detail := 'Exact copy of an earlier row.';
 
-                -- 4. Impossible temperature (0 Kelvin is absolute zero)
                 ELSIF l_temp_k <= 0 OR l_temp_c NOT BETWEEN -60 AND 60 THEN
                     l_reason := 'IMPOSSIBLE_TEMP';
                     l_detail := 'Temperature ' || l_temp_k || ' K is not possible.';
 
-                -- 5. Impossible rainfall
                 ELSIF l_rain < 0 OR l_rain > 1000 THEN
                     l_reason := 'IMPOSSIBLE_RAIN';
                     l_detail := 'Rain of ' || l_rain || ' mm in one hour is not possible.';
 
-                -- 6. Volume outside the believable range (rule R7)
                 ELSIF l_volume <= 0 OR l_volume > pkg_rules.c_max_volume THEN
                     l_reason := 'OUTLIER_VOLUME';
                     l_detail := 'Volume ' || l_volume || ' is outside 1-' || pkg_rules.c_max_volume || '.';
@@ -462,8 +434,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                 l_seen_rows(l_row_key) := 1;
                 l_hour_key := TO_CHAR(l_ts, 'YYYYMMDDHH24');
 
-                -- 7. Same hour seen before: an extra weather condition,
-                --    unless it conflicts with what was loaded.
                 IF l_reason IS NULL AND l_seen_hours.EXISTS(l_hour_key) THEN
                     IF l_hour_vols(l_hour_key) <> l_volume THEN
                         l_reason := 'DUPLICATE_ROW';
@@ -473,8 +443,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                         l_reason := 'DUPLICATE_ROW';
                         l_detail := 'Hour and weather already loaded with other values.';
                     ELSE
-                        -- Not an error: the traffic count is stored once,
-                        -- this row only adds a weather condition.
                         w_hour_id(w_hour_id.COUNT + 1) := l_seen_hours(l_hour_key);
                         w_main(w_main.COUNT + 1)       := l_rows(i).weather_main;
                         w_desc(w_desc.COUNT + 1)       := l_rows(i).weather_description;
@@ -482,7 +450,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                         l_accepted := l_accepted + 1;
                     END IF;
 
-                -- New, clean hour
                 ELSIF l_reason IS NULL THEN
                     l_hour_id := seq_traffic_hours.NEXTVAL;
                     l_seen_hours(l_hour_key) := l_hour_id;
@@ -503,7 +470,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                     l_accepted := l_accepted + 1;
                 END IF;
 
-                -- Rejected: keep the row with its reason
                 IF l_reason IS NOT NULL THEN
                     r_stg_id(r_stg_id.COUNT + 1) := l_rows(i).stg_id;
                     r_reason(r_reason.COUNT + 1) := l_reason;
@@ -515,8 +481,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                     l_rejected := l_rejected + 1;
                 END IF;
 
-                -- Holiday names: the raw data marks only midnight, so the
-                -- DATE is stored and covers the whole day. 'None' = no holiday.
                 IF l_ts IS NOT NULL
                    AND l_rows(i).holiday IS NOT NULL
                    AND l_rows(i).holiday <> 'None'
@@ -527,7 +491,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                 END IF;
             END LOOP;
 
-            -- Write the batch: three bulk inserts instead of row by row
             FORALL j IN 1 .. ok_hour_id.COUNT
                 INSERT INTO traffic_hours (hour_id, road_id, hour_ts, traffic_volume,
                                            temp_c, rain_mm, snow_mm, cloud_pct, load_run_id)
@@ -544,7 +507,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
                 VALUES (l_run_id, r_stg_id(j), r_reason(j), r_detail(j),
                         r_date(j), r_temp(j), r_rain(j), r_volume(j));
 
-            -- Empty the batch collections for the next 1,000 rows
             ok_hour_id.DELETE; ok_ts.DELETE;   ok_volume.DELETE; ok_temp.DELETE;
             ok_rain.DELETE;    ok_snow.DELETE; ok_clouds.DELETE;
             w_hour_id.DELETE; w_main.DELETE; w_desc.DELETE;
@@ -567,7 +529,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         pkg_audit.log_change('LOAD', 'TRAFFIC_HOURS', l_run_id, NULL,
             'read=' || l_read || ', loaded=' || l_accepted || ', rejected=' || l_rejected);
 
-        COMMIT;   -- the load commits its own work
+        COMMIT;
         print_report(p_user_id, l_run_id);
 
     EXCEPTION
@@ -578,7 +540,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
             ROLLBACK;
             RAISE;
     END run_load;
-
 
     PROCEDURE print_report (
         p_user_id      IN app_users.user_id%TYPE,
@@ -596,7 +557,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
             GROUP  BY reason_code
             ORDER  BY COUNT(*) DESC;
 
-        -- Two example rows per reason
         CURSOR c_examples (cp_run NUMBER) IS
             SELECT reason_code, raw_date_time, raw_temp, raw_rain_1h, raw_traffic_volume, reason_detail
             FROM  (SELECT r.*, ROW_NUMBER() OVER (PARTITION BY reason_code ORDER BY reject_id) AS rn
@@ -653,8 +613,6 @@ END pkg_load;
 
 CREATE OR REPLACE PACKAGE pkg_ui AS
 
-    -- ID of the last permit, incident or user created, so the next
-    -- command can use it:  EXEC pkg_ui.approve_permit(2, pkg_ui.g_last_id);
     g_last_id  NUMBER;
 
     PROCEDURE menu                   (p_user_id IN NUMBER);
@@ -693,7 +651,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
 
     c_line  CONSTANT VARCHAR2(80) := RPAD('-', 78, '-');
 
-    -- Private helpers ---------------------------------------------------
     PROCEDURE say (p_text IN VARCHAR2) IS
     BEGIN
         DBMS_OUTPUT.PUT_LINE(p_text);
@@ -706,8 +663,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         say(RPAD('=', 78, '='));
     END title;
 
-    -- Prints the first line of an error (Oracle adds trigger and line
-    -- details on the following lines, which users do not need).
     PROCEDURE blocked (p_error IN VARCHAR2) IS
         l_first  VARCHAR2(4000) := p_error;
     BEGIN
@@ -722,7 +677,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         RETURN TO_CHAR(p_date, 'DY DD-MON-YYYY HH24:MI', 'NLS_DATE_LANGUAGE=ENGLISH');
     END fmt;
 
-    -- Accepts 'YYYY-MM-DD HH24:MI' or 'YYYY-MM-DD'; NULL if neither.
     FUNCTION to_dt (p_text IN VARCHAR2) RETURN DATE IS
     BEGIN
         RETURN NVL(fn_to_date(p_text, 'YYYY-MM-DD HH24:MI'), fn_to_date(p_text, 'YYYY-MM-DD'));
@@ -738,8 +692,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
             RETURN '-';
     END username_of;
 
-
-    -- Menu: what this user may do (uses has_permission) -------------
     PROCEDURE menu (p_user_id IN NUMBER) IS
         CURSOR c_actions IS
             SELECT DISTINCT action_code FROM role_permissions ORDER BY action_code;
@@ -751,7 +703,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
                         WHEN 'Y' THEN 'allowed' ELSE '-' END);
         END LOOP;
     END menu;
-
 
     PROCEDURE show_locations (p_user_id IN NUMBER) IS
         CURSOR c_loc IS
@@ -770,8 +721,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_locations;
 
-
-    -- Road users: expected traffic for one day ----------------------
     PROCEDURE show_expected_traffic (p_user_id IN NUMBER, p_day IN VARCHAR2) IS
         l_day     DATE := TRUNC(to_dt(p_day));
         l_road    NUMBER := fn_road_id('I-94', 'WB');
@@ -811,7 +760,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_expected_traffic;
 
-
     PROCEDURE show_jam_hours (p_user_id IN NUMBER) IS
         l_road       NUMBER := fn_road_id('I-94', 'WB');
         l_method     VARCHAR2(20);
@@ -837,7 +785,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_jam_hours;
 
-
     PROCEDURE show_method_comparison (p_user_id IN NUMBER) IS
     BEGIN
         title('Prediction methods compared on the same test weeks');
@@ -846,8 +793,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_method_comparison;
 
-
-    -- Permits ------------------------------------------------------
     PROCEDURE request_permit (p_user_id IN NUMBER, p_location_id IN NUMBER,
                               p_start IN VARCHAR2, p_end IN VARCHAR2, p_reason IN VARCHAR2) IS
         l_id  NUMBER;
@@ -865,7 +810,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END request_permit;
 
-
     PROCEDURE approve_permit (p_user_id IN NUMBER, p_permit_id IN NUMBER, p_note IN VARCHAR2 DEFAULT NULL) IS
     BEGIN
         pkg_planner.approve_permit(p_user_id, p_permit_id, p_note);
@@ -875,7 +819,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END approve_permit;
 
-
     PROCEDURE reject_permit (p_user_id IN NUMBER, p_permit_id IN NUMBER, p_note IN VARCHAR2 DEFAULT NULL) IS
     BEGIN
         pkg_planner.reject_permit(p_user_id, p_permit_id, p_note);
@@ -884,7 +827,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
     EXCEPTION
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END reject_permit;
-
 
     PROCEDURE show_permits (p_user_id IN NUMBER) IS
         CURSOR c_permits IS
@@ -908,8 +850,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_permits;
 
-
-    -- Incidents ----------------------------------------------------
     PROCEDURE log_incident (p_user_id IN NUMBER, p_location_id IN NUMBER,
                             p_type IN VARCHAR2, p_description IN VARCHAR2 DEFAULT NULL) IS
         l_id  NUMBER;
@@ -923,7 +863,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END log_incident;
 
-
     PROCEDURE close_incident (p_user_id IN NUMBER, p_incident_id IN NUMBER) IS
         l_minutes  NUMBER;
     BEGIN
@@ -934,7 +873,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
     EXCEPTION
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END close_incident;
-
 
     PROCEDURE show_incidents (p_user_id IN NUMBER) IS
         CURSOR c_inc IS
@@ -957,8 +895,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_incidents;
 
-
-    -- Alerts -------------------------------------------------------
     PROCEDURE show_alerts (p_user_id IN NUMBER) IS
         CURSOR c_alerts IS
             SELECT * FROM (
@@ -977,7 +913,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_alerts;
 
-
     PROCEDURE acknowledge_alert (p_user_id IN NUMBER, p_alert_id IN NUMBER) IS
     BEGIN
         pkg_officer.acknowledge_alert(p_user_id, p_alert_id);
@@ -986,7 +921,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
     EXCEPTION
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END acknowledge_alert;
-
 
     PROCEDURE escalate_alerts (p_user_id IN NUMBER, p_hours_later IN NUMBER DEFAULT 0) IS
     BEGIN
@@ -999,8 +933,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END escalate_alerts;
 
-
-    -- Users --------------------------------------------------------
     PROCEDURE create_user (p_admin_id IN NUMBER, p_username IN VARCHAR2, p_full_name IN VARCHAR2,
                            p_role_name IN VARCHAR2, p_email IN VARCHAR2 DEFAULT NULL) IS
         l_id  NUMBER;
@@ -1013,7 +945,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END create_user;
 
-
     PROCEDURE deactivate_user (p_admin_id IN NUMBER, p_user_id IN NUMBER) IS
     BEGIN
         pkg_admin.deactivate_user(p_admin_id, p_user_id);
@@ -1023,7 +954,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END deactivate_user;
 
-
     PROCEDURE activate_user (p_admin_id IN NUMBER, p_user_id IN NUMBER) IS
     BEGIN
         pkg_admin.activate_user(p_admin_id, p_user_id);
@@ -1032,7 +962,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
     EXCEPTION
         WHEN OTHERS THEN ROLLBACK; blocked(SQLERRM);
     END activate_user;
-
 
     PROCEDURE show_users (p_admin_id IN NUMBER) IS
         CURSOR c_users IS
@@ -1052,11 +981,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
         WHEN OTHERS THEN blocked(SQLERRM);
     END show_users;
 
-
-    -- Data load ----------------------------------------------------
     PROCEDURE run_load (p_admin_id IN NUMBER, p_replace IN VARCHAR2 DEFAULT 'N') IS
     BEGIN
-        pkg_load.run_load(p_admin_id, p_replace);   -- prints its own report
+        pkg_load.run_load(p_admin_id, p_replace);
     EXCEPTION
         WHEN OTHERS THEN blocked(SQLERRM);
     END run_load;
@@ -1094,7 +1021,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
             RAISE_APPLICATION_ERROR(-20023, 'A reason for the road works is required.');
         END IF;
 
-        -- Rule R3: no overlap with an approved closure at this location
         l_overlap := fn_overlapping_permit(p_location_id, p_start, p_end, NULL);
         IF l_overlap IS NOT NULL THEN
             RAISE_APPLICATION_ERROR(-20022,
@@ -1106,7 +1032,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
         VALUES (p_location_id, p_user_id, p_start, p_end, TRIM(p_reason))
         RETURNING permit_id INTO p_permit_id;
     END request_permit;
-
 
     PROCEDURE log_incident (
         p_user_id      IN  app_users.user_id%TYPE,
@@ -1131,7 +1056,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
                 'Incident type must be CRASH, BREAKDOWN, DEBRIS, FLOODING or OTHER.');
         END IF;
 
-        -- Rule R4: only one open incident per location
         SELECT MIN(incident_id) INTO l_open
         FROM   incidents
         WHERE  location_id = p_location_id
@@ -1147,7 +1071,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
         VALUES (p_location_id, l_type, p_description, p_user_id)
         RETURNING incident_id INTO p_incident_id;
     END log_incident;
-
 
     PROCEDURE close_incident (
         p_user_id      IN app_users.user_id%TYPE,
@@ -1166,7 +1089,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
             RAISE_APPLICATION_ERROR(-20031, 'Incident #' || p_incident_id || ' is already closed.');
         END IF;
 
-        -- The trigger fills closed_at and duration_min
         UPDATE incidents
         SET    status = 'CLOSED',
                closed_by = p_user_id,
@@ -1176,7 +1098,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
         WHEN NO_DATA_FOUND THEN
             RAISE_APPLICATION_ERROR(-20031, 'Incident #' || p_incident_id || ' does not exist.');
     END close_incident;
-
 
     PROCEDURE acknowledge_alert (
         p_user_id   IN app_users.user_id%TYPE,
@@ -1210,7 +1131,6 @@ END pkg_officer;
 
 CREATE OR REPLACE PACKAGE BODY pkg_planner AS
 
-    -- Private: shared by approve and reject.
     PROCEDURE decide (
         p_user_id     IN app_users.user_id%TYPE,
         p_permit_id   IN roadwork_permits.permit_id%TYPE,
@@ -1236,15 +1156,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_planner AS
                 || '. Only REQUESTED permits can be decided.');
         END IF;
 
-        -- Rule R2: nobody decides their own request
         IF l_permit.requested_by = p_user_id THEN
             RAISE_APPLICATION_ERROR(-20020,
                 'You requested permit #' || p_permit_id
                 || ', so another planner must decide it (rule R2).');
         END IF;
 
-        -- Rule R3, checked again at decision time: another permit at the
-        -- same place may have been approved since this one was requested.
         IF p_new_status = 'APPROVED' THEN
             l_overlap := fn_overlapping_permit(l_permit.location_id, l_permit.start_ts,
                                                l_permit.end_ts, p_permit_id);
@@ -1255,8 +1172,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_planner AS
             END IF;
         END IF;
 
-        -- Rule R1 (no approval in a forecast jam hour) is enforced by
-        -- trigger trg_permit_block when this UPDATE runs.
         UPDATE roadwork_permits
         SET    status        = p_new_status,
                decided_by    = p_user_id,
@@ -1264,7 +1179,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_planner AS
                decision_note = p_note
         WHERE  permit_id = p_permit_id;
     END decide;
-
 
     PROCEDURE approve_permit (
         p_user_id    IN app_users.user_id%TYPE,
@@ -1275,7 +1189,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_planner AS
         pkg_security.check_access(p_user_id, 'APPROVE_PERMIT');
         decide(p_user_id, p_permit_id, 'APPROVED', p_note);
     END approve_permit;
-
 
     PROCEDURE reject_permit (
         p_user_id    IN app_users.user_id%TYPE,
@@ -1327,7 +1240,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
         UPDATE app_users SET status = p_new_status WHERE user_id = p_user_id;
     END set_status;
 
-
     PROCEDURE create_user (
         p_admin_id   IN  app_users.user_id%TYPE,
         p_username   IN  VARCHAR2,
@@ -1365,7 +1277,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
         RETURNING user_id INTO p_user_id;
     END create_user;
 
-
     PROCEDURE deactivate_user (
         p_admin_id  IN app_users.user_id%TYPE,
         p_user_id   IN app_users.user_id%TYPE
@@ -1373,7 +1284,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
     BEGIN
         set_status(p_admin_id, p_user_id, 'INACTIVE');
     END deactivate_user;
-
 
     PROCEDURE activate_user (
         p_admin_id  IN app_users.user_id%TYPE,
@@ -1385,7 +1295,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
 
 END pkg_admin;
 /
-
 
 CREATE OR REPLACE PACKAGE BODY pkg_alerts AS
 
@@ -1399,7 +1308,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts AS
     BEGIN
         pkg_security.check_access(p_user_id, 'ESCALATE_ALERTS');
 
-        -- Rule R5: NEW alerts older than c_escalate_hours are escalated
         l_limit := NVL(p_as_of, SYSDATE) - pkg_rules.c_escalate_hours / 24;
 
         UPDATE jam_alerts
@@ -1421,7 +1329,6 @@ END pkg_alerts;
 
 CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
 
-    -- Private: the method name must be one of the two we compare.
     PROCEDURE check_method (p_method IN VARCHAR2) IS
     BEGIN
         IF p_method IS NULL OR p_method NOT IN ('LAST_WEEK', 'REGRESSION') THEN
@@ -1430,8 +1337,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         END IF;
     END check_method;
 
-
-    -- Private: the road must exist.
     PROCEDURE check_road (p_road_id IN roads.road_id%TYPE) IS
         l_count  NUMBER;
     BEGIN
@@ -1440,7 +1345,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
             RAISE_APPLICATION_ERROR(-20043, 'Road ' || p_road_id || ' does not exist.');
         END IF;
     END check_road;
-
 
     FUNCTION traffic_level (p_volume IN NUMBER) RETURN VARCHAR2 IS
     BEGIN
@@ -1456,9 +1360,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         RETURN 'LIGHT';
     END traffic_level;
 
-
     FUNCTION active_method (p_road_id IN roads.road_id%TYPE) RETURN VARCHAR2 IS
-        -- Latest evaluation of each method, best (lowest error) first
         CURSOR c_best IS
             SELECT method
             FROM  (SELECT method, mae,
@@ -1476,7 +1378,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         RETURN NVL(l_method, 'LAST_WEEK');
     END active_method;
 
-
     FUNCTION first_jam_hour (
         p_road_id  IN roads.road_id%TYPE,
         p_from     IN DATE,
@@ -1486,8 +1387,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         l_threshold  NUMBER       := pkg_rules.c_jam_threshold;
         l_hour       DATE;
     BEGIN
-        -- Compares the VOLUME with the current threshold (not the stored
-        -- level), so changing c_jam_threshold takes effect at once.
         SELECT MIN(forecast_hour)
         INTO   l_hour
         FROM   traffic_forecasts
@@ -1498,7 +1397,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         AND    forecast_hour <  p_to;
         RETURN l_hour;
     END first_jam_hour;
-
 
     FUNCTION alert_message (
         p_road_id  IN roads.road_id%TYPE,
@@ -1514,7 +1412,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
                || ': ' || p_volume || ' vehicles/hour (' || p_method || ').';
     END alert_message;
 
-
     PROCEDURE evaluate_last_week (
         p_user_id    IN app_users.user_id%TYPE,
         p_road_id    IN roads.road_id%TYPE,
@@ -1527,8 +1424,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
         check_road(p_road_id);
 
-        -- Prediction for each test hour = the volume 7 days earlier.
-        -- Error = average distance between prediction and real volume.
         SELECT COUNT(*), ROUND(AVG(ABS(t.traffic_volume - p.traffic_volume)), 2)
         INTO   l_hours, l_mae
         FROM   traffic_hours t
@@ -1550,7 +1445,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         DBMS_OUTPUT.PUT_LINE('LAST_WEEK error on ' || l_hours || ' test hours: '
                              || l_mae || ' vehicles/hour on average.');
     END evaluate_last_week;
-
 
     PROCEDURE generate_last_week (
         p_user_id  IN app_users.user_id%TYPE,
@@ -1580,8 +1474,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         FOR i IN 0 .. p_days * 24 - 1 LOOP
             l_hour := l_from + i / 24;
 
-            -- Same hour last week; if that hour is missing, the average
-            -- of the same weekday and hour over the 4 weeks before.
             SELECT AVG(traffic_volume) INTO l_volume
             FROM   traffic_hours
             WHERE  road_id = p_road_id
@@ -1602,7 +1494,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
             END IF;
         END LOOP;
 
-        -- One bulk insert; triggers fill the level and create jam alerts
         FORALL j IN 1 .. l_hours.COUNT
             INSERT INTO traffic_forecasts (road_id, forecast_hour, method, predicted_volume, created_by)
             VALUES (p_road_id, l_hours(j), 'LAST_WEEK', l_volumes(j), p_user_id);
@@ -1611,7 +1502,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
                              || TO_CHAR(l_from, 'DD-MON-YYYY') || ' (' || l_skipped
                              || ' hours skipped: no history).');
     END generate_last_week;
-
 
     PROCEDURE clear_forecasts (
         p_user_id  IN app_users.user_id%TYPE,
@@ -1624,7 +1514,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
         check_method(p_method);
 
-        -- Alerts point to forecasts, so they go first
         DELETE FROM jam_alerts
         WHERE  forecast_id IN (SELECT forecast_id FROM traffic_forecasts
                                WHERE  road_id = p_road_id AND method = p_method
@@ -1634,7 +1523,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         WHERE  road_id = p_road_id AND method = p_method
         AND    forecast_hour >= p_from AND forecast_hour < p_to;
     END clear_forecasts;
-
 
     PROCEDURE save_forecast (
         p_user_id  IN app_users.user_id%TYPE,
@@ -1659,7 +1547,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         VALUES (p_road_id, l_hour, p_method, ROUND(p_volume), p_user_id);
     END save_forecast;
 
-
     PROCEDURE save_evaluation (
         p_user_id     IN app_users.user_id%TYPE,
         p_road_id     IN roads.road_id%TYPE,
@@ -1677,7 +1564,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         INSERT INTO forecast_evaluations (road_id, method, test_from, test_to, test_hours, mae)
         VALUES (p_road_id, p_method, p_test_from, p_test_to, p_test_hours, ROUND(p_mae, 2));
     END save_evaluation;
-
 
     PROCEDURE rebuild_alerts (
         p_user_id  IN app_users.user_id%TYPE,
@@ -1710,7 +1596,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
         DBMS_OUTPUT.PUT_LINE('Alerts now follow ' || l_method || ': ' || l_added
                              || ' added, ' || l_removed || ' removed.');
     END rebuild_alerts;
-
 
     PROCEDURE print_comparison (
         p_user_id  IN app_users.user_id%TYPE,

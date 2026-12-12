@@ -1,6 +1,3 @@
-
-
--- fn_to_number
 CREATE OR REPLACE FUNCTION fn_to_number (p_text IN VARCHAR2)
 RETURN NUMBER
 IS
@@ -18,7 +15,6 @@ EXCEPTION
 END fn_to_number;
 /
 
--- fn_to_date
 CREATE OR REPLACE FUNCTION fn_to_date (
     p_text    IN VARCHAR2,
     p_format  IN VARCHAR2 DEFAULT 'YYYY-MM-DD HH24:MI:SS'
@@ -36,7 +32,6 @@ EXCEPTION
 END fn_to_date;
 /
 
--- fn_kelvin_to_celsius
 CREATE OR REPLACE FUNCTION fn_kelvin_to_celsius (p_kelvin IN NUMBER)
 RETURN NUMBER
 IS
@@ -45,7 +40,6 @@ BEGIN
 END fn_kelvin_to_celsius;
 /
 
--- fn_is_holiday
 CREATE OR REPLACE FUNCTION fn_is_holiday (p_ts IN DATE)
 RETURN VARCHAR2
 IS
@@ -63,7 +57,6 @@ BEGIN
 END fn_is_holiday;
 /
 
--- fn_user_id
 CREATE OR REPLACE FUNCTION fn_user_id (p_username IN VARCHAR2)
 RETURN NUMBER
 IS
@@ -80,7 +73,6 @@ EXCEPTION
 END fn_user_id;
 /
 
--- fn_road_id
 CREATE OR REPLACE FUNCTION fn_road_id (
     p_road_name  IN VARCHAR2 DEFAULT 'I-94',
     p_direction  IN VARCHAR2 DEFAULT 'WB'
@@ -100,7 +92,6 @@ EXCEPTION
 END fn_road_id;
 /
 
--- fn_overlapping_permit
 CREATE OR REPLACE FUNCTION fn_overlapping_permit (
     p_location_id  IN NUMBER,
     p_start        IN DATE,

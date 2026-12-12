@@ -141,7 +141,6 @@ BEGIN
 END;
 /
 
-
 CREATE OR REPLACE TRIGGER trg_jam_alert
 AFTER INSERT ON traffic_forecasts
 FOR EACH ROW
@@ -199,7 +198,6 @@ BEGIN
 END;
 /
 
-
 CREATE OR REPLACE TRIGGER trg_alert_status
 BEFORE UPDATE OF status ON jam_alerts
 FOR EACH ROW
@@ -239,7 +237,6 @@ BEGIN
 END;
 /
 
-
 CREATE OR REPLACE TRIGGER trg_audit_role_permissions
 AFTER INSERT OR DELETE ON role_permissions
 FOR EACH ROW
@@ -253,7 +250,6 @@ BEGIN
     END IF;
 END;
 /
-
 
 CREATE OR REPLACE TRIGGER trg_audit_permits
 AFTER INSERT OR UPDATE OR DELETE ON roadwork_permits
@@ -283,7 +279,6 @@ BEGIN
 END;
 /
 
-
 CREATE OR REPLACE TRIGGER trg_audit_incidents
 AFTER INSERT OR UPDATE OR DELETE ON incidents
 FOR EACH ROW
@@ -308,7 +303,6 @@ BEGIN
              || CASE WHEN :NEW.duration_min IS NOT NULL THEN '; minutes=' || :NEW.duration_min END END);
 END;
 /
-
 
 CREATE OR REPLACE TRIGGER trg_audit_jam_alerts
 AFTER INSERT OR UPDATE OR DELETE ON jam_alerts

@@ -1,8 +1,5 @@
-
-
 SET SERVEROUTPUT ON
 
--- Roles
 INSERT INTO roles (role_name, description) VALUES
     ('ROAD_USER',       'Views expected traffic and jam hours, asks the AI');
 INSERT INTO roles (role_name, description) VALUES
@@ -12,7 +9,6 @@ INSERT INTO roles (role_name, description) VALUES
 INSERT INTO roles (role_name, description) VALUES
     ('ADMIN',           'Manages users, loads data, makes forecasts, escalates alerts');
 
--- Permissions
 INSERT INTO role_permissions (role_id, action_code)
 SELECT r.role_id, a.action_code
 FROM   roles r
@@ -38,7 +34,6 @@ FROM   roles r
            SELECT 'ADMIN',                        'MANAGE_USERS'                     FROM dual
        ) a ON a.role_name = r.role_name;
 
--- Users
 INSERT INTO app_users (username, full_name, email, role_id, status)
 SELECT 'admin_grace', 'Grace Mukamana', 'grace@traffic.test', role_id, 'ACTIVE'
 FROM roles WHERE role_name = 'ADMIN';
@@ -63,12 +58,10 @@ INSERT INTO app_users (username, full_name, email, role_id, status)
 SELECT 'user_kevin', 'Kevin Ishimwe', 'kevin@traffic.test', role_id, 'ACTIVE'
 FROM roles WHERE role_name = 'ROAD_USER';
 
--- Roads
 INSERT INTO roads (road_name, direction, city) VALUES ('I-94',  'WB', 'Minneapolis - St Paul');
 INSERT INTO roads (road_name, direction, city) VALUES ('I-94',  'EB', 'Minneapolis - St Paul');
 INSERT INTO roads (road_name, direction, city) VALUES ('I-35W', 'NB', 'Minneapolis');
 
--- Locations
 INSERT INTO locations (road_id, location_name)
 SELECT road_id, 'Station 301 (midway point)'  FROM roads WHERE road_name = 'I-94'  AND direction = 'WB';
 INSERT INTO locations (road_id, location_name)

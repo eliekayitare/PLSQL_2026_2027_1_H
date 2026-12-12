@@ -1,15 +1,3 @@
-"""
-ask_web.py - a simple web page for asking the system questions.
-
-Run from the notebooks folder, with the venv active and Ollama running:
-    python ask_web.py
-then open http://localhost:8000 in your browser. Stop it with Ctrl+C.
-The model (local Ollama or an online API) is set in .env.
-
-Uses only Python's built-in web server (no extra packages). It listens on
-this computer only (127.0.0.1), so nobody else on the network can reach it.
-"""
-
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -131,8 +119,7 @@ form.addEventListener("submit", async (e) => {
 </html>"""
 
 assistant = None
-lock = threading.Lock()   # one question at a time on the single Oracle connection
-
+lock = threading.Lock()
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, content_type):
@@ -162,9 +149,8 @@ class Handler(BaseHTTPRequestHandler):
         print(f"[{result['status']}] {result['question']}")
         self._send(200, json.dumps(result), "application/json")
 
-    def log_message(self, *args):   # keep the terminal quiet
+    def log_message(self, *args):
         pass
-
 
 def main():
     global assistant
@@ -180,7 +166,6 @@ def main():
         server.server_close()
         assistant.close()
         print("Stopped.")
-
 
 if __name__ == "__main__":
     main()

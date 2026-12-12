@@ -1,29 +1,3 @@
-"""
-ask_core.py - "Ask your system": answers questions in normal words using
-ONLY the project's v_ai_ views. Used by the terminal (ask_cli.py), the web
-page (ask_web.py) and the notebook (ask_system.ipynb), so all three behave
-the same way.
-
-The AI plays one role: the SQL developer for this project.
-How one question is handled:
-  1. Write a query - the model turns the question into ONE SELECT over the
-                     v_ai_ views. It replies NONE if the question is about
-                     this system but the views do not hold the answer, and
-                     OFF_TOPIC if the question is not about this system
-                     (e.g. "what is the weather tomorrow?").
-                     To write correct filters it is shown every view's
-                     columns WITH their real values and date ranges, plus
-                     worked examples.
-  2. Check it      - Python refuses anything that is not a single SELECT
-                     reading only v_ai_ views.
-  3. Run it        - as AI_READER, an Oracle user that can only SELECT
-                     from the v_ai_ views, so data can never be changed.
-                     If Oracle rejects the query, or it returns no rows,
-                     that goes back to the model for up to two more tries.
-  4. Answer        - the model turns ONLY the rows returned into a short
-                     answer in plain words; the code adds the source views.
-"""
-
 import re
 import time
 
@@ -85,10 +59,7 @@ FORBIDDEN = r"\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|GRANT|REVOKE|TRUNC
 MAX_QUESTION_LENGTH = 500
 MAX_ROWS = 50
 
-
 def extract_sql(text):
-    """Pull just the SQL out of the model's reply. Small models often wrap it
-    in ``` fences or add an explanation before or after it."""
     text = text.strip()
     fenced = re.search(r"```(?:sql)?\s*(.*?)```", text, flags=re.S | re.I)
     if fenced:
@@ -103,15 +74,13 @@ def extract_sql(text):
     sql_lines = []
     for line in text[start.start():].splitlines():
         if not line.strip():
-            break                      # a blank line ends the query
+            break
         if re.match(r"\s*(note|this query|explanation|here|the query)\b", line, flags=re.I):
-            break                      # the model started explaining
+            break
         sql_lines.append(line)
     return " ".join(" ".join(sql_lines).split()).rstrip(";").strip()
 
-
 def views_in(sql, allowed):
-    """The v_ai_ views a query reads, for the answer's source line."""
     names = re.findall(r"\b(?:FROM|JOIN)\s+([A-Z0-9_$#.\"]+)", sql.upper())
     found = []
     for name in names:
@@ -120,9 +89,7 @@ def views_in(sql, allowed):
             found.append(name)
     return found
 
-
 def check_query(sql, allowed):
-    """Return None if the query is safe to run, otherwise the reason it is refused."""
     upper = sql.upper()
     if not re.match(r"^\s*(SELECT|WITH)\b", upper):
         return "it is not a SELECT"
@@ -133,16 +100,14 @@ def check_query(sql, allowed):
     if re.search(r"\b(SYSDATE|CURRENT_DATE|SYSTIMESTAMP)\b", upper):
         return "SYSDATE_USED"
     names = re.findall(r"\b(?:FROM|JOIN)\s+([A-Z0-9_$#.\"]+)", upper)
-    own_names = set(re.findall(r"(?:WITH|,)\s*([A-Z0-9_]+)\s+AS\s*\(", upper))  # WITH x AS (...)
+    own_names = set(re.findall(r"(?:WITH|,)\s*([A-Z0-9_]+)\s+AS\s*\(", upper))
     for name in names:
         name = name.replace('"', "").split(".")[-1]
         if name not in allowed and name != "DUAL" and name not in own_names:
             return f"UNKNOWN_VIEW:{name}"
     return None
 
-
 def _describe_column(series, data_type):
-    """A short note on what a column holds, so the model writes correct filters."""
     values = series.dropna()
     if values.empty:
         return "  (no values yet)"
@@ -158,9 +123,7 @@ def _describe_column(series, data_type):
     except TypeError:
         return ""
 
-
 class Assistant:
-    """One connection as AI_READER, reused for every question."""
 
     def __init__(self):
         self.conn = db.connect(as_ai=True)
@@ -174,7 +137,6 @@ class Assistant:
         self.allowed = set(cols.table_name)
         self.row_counts = {}
 
-        # Read each view once (they are all small) to show the model real values.
         parts = []
         for view, g in cols.groupby("table_name"):
             data = db.read_sql(self.conn, f"SELECT * FROM {view} WHERE ROWNUM <= 2000")
@@ -189,10 +151,8 @@ class Assistant:
     def empty_views(self):
         return [v for v, n in self.row_counts.items() if n == 0]
 
-    # --- the model --------------------------------------------------------
     @staticmethod
     def ask_llm(prompt):
-        """Send one prompt to the model in .env and return its text reply."""
         if db.LLM_PROVIDER == "api":
             return Assistant._ask_api(prompt)
         try:
@@ -206,7 +166,6 @@ class Assistant:
 
     @staticmethod
     def _ask_api(prompt):
-        """Online model through an OpenAI-compatible chat API (Groq, OpenRouter, Gemini...)."""
         if not db.LLM_API_KEY:
             raise RuntimeError("LLM_API_KEY is missing from the .env file.")
         url = f"{db.LLM_API_BASE}/chat/completions"
@@ -218,7 +177,7 @@ class Assistant:
                 reply = requests.post(url, headers=headers, json=body, timeout=120)
             except requests.exceptions.ConnectionError:
                 raise RuntimeError(f"Cannot reach {db.LLM_API_BASE}. Check your internet connection.")
-            if reply.status_code == 429 and attempt == 0:      # rate limit: wait once, then retry
+            if reply.status_code == 429 and attempt == 0:
                 wait = min(float(reply.headers.get("retry-after", 10) or 10), 30)
                 time.sleep(wait)
                 continue
@@ -290,10 +249,7 @@ Answer:"""
     def _run(self, sql):
         return db.read_sql(self.conn, f"SELECT * FROM ({sql}) WHERE ROWNUM <= {MAX_ROWS}")
 
-    # --- one question, start to finish -------------------------------------
     def ask(self, question):
-        """Returns a dict: question, status, answer, sql.
-        status is one of: answered, unrelated, no_data, refused, error."""
         question = (question or "").strip()
         result = {"question": question, "status": "", "answer": "", "sql": None, "table": None}
 
@@ -303,9 +259,6 @@ Answer:"""
             return {**result, "status": "refused",
                     "answer": f"Please keep the question under {MAX_QUESTION_LENGTH} characters."}
         try:
-            # 1-3. Write a query, check it, run it. Mistakes the model can fix
-            #      (Oracle error, no rows, unknown view, SYSDATE) go back to it,
-            #      up to two more tries.
             sql, feedback, rows = None, None, None
             for attempt in range(3):
                 sql = self.write_query(question, feedback)
@@ -345,9 +298,6 @@ Answer:"""
                 return {**result, "status": "no_data",
                         "answer": f"The query found no matching rows. {NO_DATA_MSG}"}
 
-            # 4. Answer from the rows only; the code adds the source.
-            #    Rows came back, so a "no data" reply from the model is wrong:
-            #    in that case the result table speaks for itself.
             result["table"] = rows.head(10).to_string(index=False)
             answer = self.answer_from_rows(question, rows)
             if self._says_no_data(answer):
@@ -363,9 +313,7 @@ Answer:"""
     def close(self):
         self.conn.close()
 
-
 def print_result(result):
-    """Plain-text output for the terminal and the notebook."""
     print("QUESTION:", result["question"])
     if result.get("sql"):
         print("SQL:     ", result["sql"])

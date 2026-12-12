@@ -1,6 +1,3 @@
-
-
--- AI Reader
 CREATE USER ai_reader IDENTIFIED BY "Reader2026";
 GRANT CREATE SESSION TO ai_reader;
 

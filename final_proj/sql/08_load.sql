@@ -1,8 +1,5 @@
-
-
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
--- PART 1: LOAD
 BEGIN
     EXECUTE IMMEDIATE 'DROP TABLE ext_traffic';
 EXCEPTION
@@ -11,7 +8,6 @@ EXCEPTION
 END;
 /
 
--- ext_traffic
 CREATE TABLE ext_traffic (
     holiday              VARCHAR2(100),
     temp                 VARCHAR2(50),
@@ -41,12 +37,10 @@ ORGANIZATION EXTERNAL (
 )
 REJECT LIMIT UNLIMITED;
 
--- Load
 SELECT COUNT(*) AS rows_in_file FROM ext_traffic;
 
 EXEC pkg_ui.run_load(fn_user_id('admin_grace'), 'Y');
 
--- PART 2: PREDICTION
 BEGIN
     pkg_forecast.evaluate_last_week(
         p_user_id   => fn_user_id('admin_grace'),

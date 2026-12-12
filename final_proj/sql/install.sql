@@ -1,5 +1,3 @@
-
-
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
 PROMPT === 00 Dropping old tables and sequences ===

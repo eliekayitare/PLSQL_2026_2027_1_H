@@ -1,6 +1,3 @@
-
-
--- roles
 CREATE TABLE roles (
     role_id      NUMBER       ,
     role_name    VARCHAR2(30)  NOT NULL,
@@ -11,7 +8,6 @@ CREATE TABLE roles (
         ('ROAD_USER', 'TRAFFIC_OFFICER', 'CITY_PLANNER', 'ADMIN'))
 );
 
--- app_users
 CREATE TABLE app_users (
     user_id      NUMBER       ,
     username     VARCHAR2(50)  NOT NULL,
@@ -28,7 +24,6 @@ CREATE TABLE app_users (
     CONSTRAINT ck_app_users_email    CHECK (email IS NULL OR email LIKE '%_@_%._%')
 );
 
--- role_permissions
 CREATE TABLE role_permissions (
     role_id      NUMBER        NOT NULL,
     action_code  VARCHAR2(40)  NOT NULL,
@@ -37,7 +32,6 @@ CREATE TABLE role_permissions (
     CONSTRAINT ck_role_permissions_code CHECK (action_code = UPPER(action_code))
 );
 
--- roads
 CREATE TABLE roads (
     road_id      NUMBER       ,
     road_name    VARCHAR2(60)  NOT NULL,
@@ -48,7 +42,6 @@ CREATE TABLE roads (
     CONSTRAINT ck_roads_direction CHECK (direction IN ('NB', 'SB', 'EB', 'WB'))
 );
 
--- locations
 CREATE TABLE locations (
     location_id    NUMBER       ,
     road_id        NUMBER        NOT NULL,
@@ -58,7 +51,6 @@ CREATE TABLE locations (
     CONSTRAINT uq_locations_name UNIQUE (road_id, location_name)
 );
 
--- holidays
 CREATE TABLE holidays (
     holiday_date  DATE          NOT NULL,
     holiday_name  VARCHAR2(60)  NOT NULL,
@@ -66,7 +58,6 @@ CREATE TABLE holidays (
     CONSTRAINT ck_holidays_date CHECK (holiday_date = TRUNC(holiday_date))
 );
 
--- load_runs
 CREATE TABLE load_runs (
     load_run_id    NUMBER       ,
     started_by     NUMBER        NOT NULL,
@@ -81,7 +72,6 @@ CREATE TABLE load_runs (
     CONSTRAINT ck_load_runs_finished CHECK (finished_at IS NULL OR finished_at >= started_at)
 );
 
--- stg_traffic_raw
 CREATE TABLE stg_traffic_raw (
     stg_id               NUMBER       ,
     load_run_id          NUMBER,
@@ -98,7 +88,6 @@ CREATE TABLE stg_traffic_raw (
     CONSTRAINT fk_stg_traffic_run FOREIGN KEY (load_run_id) REFERENCES load_runs (load_run_id)
 );
 
--- load_rejects
 CREATE TABLE load_rejects (
     reject_id            NUMBER       ,
     load_run_id          NUMBER        NOT NULL,
@@ -118,7 +107,6 @@ CREATE TABLE load_rejects (
          'IMPOSSIBLE_TEMP', 'IMPOSSIBLE_RAIN', 'OUTLIER_VOLUME'))
 );
 
--- traffic_hours
 CREATE TABLE traffic_hours (
     hour_id         NUMBER       ,
     road_id         NUMBER        NOT NULL,
@@ -141,7 +129,6 @@ CREATE TABLE traffic_hours (
     CONSTRAINT ck_traffic_hours_cloud  CHECK (cloud_pct IS NULL OR cloud_pct BETWEEN 0 AND 100)
 );
 
--- weather_conditions
 CREATE TABLE weather_conditions (
     condition_id         NUMBER       ,
     hour_id              NUMBER        NOT NULL,
@@ -152,7 +139,6 @@ CREATE TABLE weather_conditions (
     CONSTRAINT uq_weather_conditions      UNIQUE (hour_id, weather_description)
 );
 
--- traffic_forecasts
 CREATE TABLE traffic_forecasts (
     forecast_id       NUMBER       ,
     road_id           NUMBER        NOT NULL,
@@ -173,7 +159,6 @@ CREATE TABLE traffic_forecasts (
     CONSTRAINT ck_traffic_forecasts_hour   CHECK (forecast_hour = TRUNC(forecast_hour, 'HH'))
 );
 
--- forecast_evaluations
 CREATE TABLE forecast_evaluations (
     evaluation_id   NUMBER       ,
     road_id         NUMBER        NOT NULL,
@@ -190,7 +175,6 @@ CREATE TABLE forecast_evaluations (
     CONSTRAINT ck_forecast_eval_values      CHECK (test_hours > 0 AND mae >= 0)
 );
 
--- jam_alerts
 CREATE TABLE jam_alerts (
     alert_id          NUMBER       ,
     forecast_id       NUMBER        NOT NULL,
@@ -211,7 +195,6 @@ CREATE TABLE jam_alerts (
         OR status <> 'ACKNOWLEDGED')
 );
 
--- roadwork_permits
 CREATE TABLE roadwork_permits (
     permit_id       NUMBER       ,
     location_id     NUMBER        NOT NULL,
@@ -238,7 +221,6 @@ CREATE TABLE roadwork_permits (
         OR status IN ('REQUESTED', 'CANCELLED'))
 );
 
--- incidents
 CREATE TABLE incidents (
     incident_id     NUMBER       ,
     location_id     NUMBER        NOT NULL,
@@ -262,7 +244,6 @@ CREATE TABLE incidents (
         OR (status = 'OPEN' AND closed_at IS NULL))
 );
 
--- audit_log
 CREATE TABLE audit_log (
     audit_id      NUMBER       ,
     app_user_id   NUMBER,
@@ -279,19 +260,11 @@ CREATE TABLE audit_log (
          'ACKNOWLEDGE', 'ESCALATE', 'CLOSE', 'LOAD'))
 );
 
--- ix_app_users_role
 CREATE INDEX ix_app_users_role        ON app_users (role_id);
--- ix_locations_road
 CREATE INDEX ix_locations_road        ON locations (road_id);
--- ix_weather_hour
 CREATE INDEX ix_weather_hour          ON weather_conditions (hour_id);
--- ix_forecasts_hour
 CREATE INDEX ix_forecasts_hour        ON traffic_forecasts (forecast_hour);
--- ix_permits_location
 CREATE INDEX ix_permits_location      ON roadwork_permits (location_id, start_ts);
--- ix_incidents_location
 CREATE INDEX ix_incidents_location    ON incidents (location_id, status);
--- ix_load_rejects_run
 CREATE INDEX ix_load_rejects_run      ON load_rejects (load_run_id, reason_code);
--- ix_audit_log_table
 CREATE INDEX ix_audit_log_table       ON audit_log (table_name, record_id);

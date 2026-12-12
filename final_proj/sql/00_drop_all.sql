@@ -1,5 +1,3 @@
-
-
 BEGIN
     FOR t IN (
         SELECT column_value AS table_name
