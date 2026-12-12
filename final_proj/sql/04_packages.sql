@@ -1,20 +1,21 @@
-
-
--- pkg_rules
 CREATE OR REPLACE PACKAGE pkg_rules AS
 
-    c_jam_threshold       CONSTANT NUMBER := 6000;
-    c_heavy_threshold     CONSTANT NUMBER := 4500;
-    c_moderate_threshold  CONSTANT NUMBER := 2500;
-    c_escalate_hours      CONSTANT NUMBER := 2;
-    c_max_volume          CONSTANT NUMBER := 8000;
-    c_max_forecast_days   CONSTANT NUMBER := 14;
+    -- Limits ----------------------------------------------------------
+    c_jam_threshold       CONSTANT NUMBER := 6000;  -- vehicles/hour that count as a jam (R1)
+    c_heavy_threshold     CONSTANT NUMBER := 4500;  -- vehicles/hour that count as heavy
+    c_moderate_threshold  CONSTANT NUMBER := 2500;  -- vehicles/hour that count as moderate
+    c_escalate_hours      CONSTANT NUMBER := 2;     -- hours before an alert escalates (R5)
+    c_max_volume          CONSTANT NUMBER := 8000;  -- highest believable hourly volume (R7)
+    c_max_forecast_days   CONSTANT NUMBER := 14;    -- longest forecast the system makes
 
+    -- Custom exceptions -----------------------------------------------
+    -- Access (R6)
     e_unknown_user      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_unknown_user,      -20010);
     e_account_inactive  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_account_inactive,  -20011);
     e_access_denied     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_access_denied,     -20012);
     e_unknown_action    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_unknown_action,    -20013);
 
+    -- Permits (R1, R2, R3)
     e_self_decision     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_self_decision,     -20020);
     e_jam_hour          EXCEPTION;  PRAGMA EXCEPTION_INIT(e_jam_hour,          -20021);
     e_permit_overlap    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_permit_overlap,    -20022);
@@ -22,11 +23,13 @@ CREATE OR REPLACE PACKAGE pkg_rules AS
     e_permit_state      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_permit_state,      -20024);
     e_reason_required   EXCEPTION;  PRAGMA EXCEPTION_INIT(e_reason_required,   -20025);
 
+    -- Incidents and alerts (R4, R5)
     e_open_incident     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_open_incident,     -20030);
     e_incident_state    EXCEPTION;  PRAGMA EXCEPTION_INIT(e_incident_state,    -20031);
     e_bad_incident      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bad_incident,      -20032);
     e_alert_state       EXCEPTION;  PRAGMA EXCEPTION_INIT(e_alert_state,       -20033);
 
+    -- Data, forecasts and users (R7)
     e_load_error        EXCEPTION;  PRAGMA EXCEPTION_INIT(e_load_error,        -20040);
     e_self_deactivate   EXCEPTION;  PRAGMA EXCEPTION_INIT(e_self_deactivate,   -20041);
     e_bad_user          EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bad_user,          -20042);
@@ -1414,4 +1417,329 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts AS
     END escalate_overdue;
 
 END pkg_alerts;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
+
+    -- Private: the method name must be one of the two we compare.
+    PROCEDURE check_method (p_method IN VARCHAR2) IS
+    BEGIN
+        IF p_method IS NULL OR p_method NOT IN ('LAST_WEEK', 'REGRESSION') THEN
+            RAISE_APPLICATION_ERROR(-20043,
+                'Unknown forecast method ' || p_method || '. Use LAST_WEEK or REGRESSION.');
+        END IF;
+    END check_method;
+
+
+    -- Private: the road must exist.
+    PROCEDURE check_road (p_road_id IN roads.road_id%TYPE) IS
+        l_count  NUMBER;
+    BEGIN
+        SELECT COUNT(*) INTO l_count FROM roads WHERE road_id = p_road_id;
+        IF l_count = 0 THEN
+            RAISE_APPLICATION_ERROR(-20043, 'Road ' || p_road_id || ' does not exist.');
+        END IF;
+    END check_road;
+
+
+    FUNCTION traffic_level (p_volume IN NUMBER) RETURN VARCHAR2 IS
+    BEGIN
+        IF p_volume IS NULL THEN
+            RETURN NULL;
+        ELSIF p_volume >= pkg_rules.c_jam_threshold THEN
+            RETURN 'JAM';
+        ELSIF p_volume >= pkg_rules.c_heavy_threshold THEN
+            RETURN 'HEAVY';
+        ELSIF p_volume >= pkg_rules.c_moderate_threshold THEN
+            RETURN 'MODERATE';
+        END IF;
+        RETURN 'LIGHT';
+    END traffic_level;
+
+
+    FUNCTION active_method (p_road_id IN roads.road_id%TYPE) RETURN VARCHAR2 IS
+        -- Latest evaluation of each method, best (lowest error) first
+        CURSOR c_best IS
+            SELECT method
+            FROM  (SELECT method, mae,
+                          ROW_NUMBER() OVER (PARTITION BY method
+                                             ORDER BY evaluated_at DESC, evaluation_id DESC) AS rn
+                   FROM   forecast_evaluations
+                   WHERE  road_id = p_road_id)
+            WHERE  rn = 1
+            ORDER  BY mae;
+        l_method  VARCHAR2(20);
+    BEGIN
+        OPEN c_best;
+        FETCH c_best INTO l_method;
+        CLOSE c_best;
+        RETURN NVL(l_method, 'LAST_WEEK');
+    END active_method;
+
+
+    FUNCTION first_jam_hour (
+        p_road_id  IN roads.road_id%TYPE,
+        p_from     IN DATE,
+        p_to       IN DATE
+    ) RETURN DATE IS
+        l_method     VARCHAR2(20) := active_method(p_road_id);
+        l_threshold  NUMBER       := pkg_rules.c_jam_threshold;
+        l_hour       DATE;
+    BEGIN
+        -- Compares the VOLUME with the current threshold (not the stored
+        -- level), so changing c_jam_threshold takes effect at once.
+        SELECT MIN(forecast_hour)
+        INTO   l_hour
+        FROM   traffic_forecasts
+        WHERE  road_id = p_road_id
+        AND    method  = l_method
+        AND    predicted_volume >= l_threshold
+        AND    forecast_hour >= p_from
+        AND    forecast_hour <  p_to;
+        RETURN l_hour;
+    END first_jam_hour;
+
+
+    FUNCTION alert_message (
+        p_road_id  IN roads.road_id%TYPE,
+        p_hour     IN DATE,
+        p_volume   IN NUMBER,
+        p_method   IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+        l_road  VARCHAR2(80);
+    BEGIN
+        SELECT road_name || ' ' || direction INTO l_road FROM roads WHERE road_id = p_road_id;
+        RETURN 'Jam expected on ' || l_road || ' at '
+               || TO_CHAR(p_hour, 'DY DD-MON-YYYY HH24:MI', 'NLS_DATE_LANGUAGE=ENGLISH')
+               || ': ' || p_volume || ' vehicles/hour (' || p_method || ').';
+    END alert_message;
+
+
+    PROCEDURE evaluate_last_week (
+        p_user_id    IN app_users.user_id%TYPE,
+        p_road_id    IN roads.road_id%TYPE,
+        p_test_from  IN DATE,
+        p_test_to    IN DATE
+    ) IS
+        l_hours  NUMBER;
+        l_mae    NUMBER;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        check_road(p_road_id);
+
+        -- Prediction for each test hour = the volume 7 days earlier.
+        -- Error = average distance between prediction and real volume.
+        SELECT COUNT(*), ROUND(AVG(ABS(t.traffic_volume - p.traffic_volume)), 2)
+        INTO   l_hours, l_mae
+        FROM   traffic_hours t
+               JOIN traffic_hours p
+                 ON  p.road_id = t.road_id
+                 AND p.hour_ts = t.hour_ts - 7
+        WHERE  t.road_id = p_road_id
+        AND    t.hour_ts >= TRUNC(p_test_from)
+        AND    t.hour_ts <  TRUNC(p_test_to) + 1;
+
+        IF l_hours = 0 THEN
+            RAISE_APPLICATION_ERROR(-20043,
+                'No traffic data in the test period, so LAST_WEEK cannot be evaluated.');
+        END IF;
+
+        save_evaluation(p_user_id, p_road_id, 'LAST_WEEK', TRUNC(p_test_from),
+                        TRUNC(p_test_to), l_hours, l_mae);
+
+        DBMS_OUTPUT.PUT_LINE('LAST_WEEK error on ' || l_hours || ' test hours: '
+                             || l_mae || ' vehicles/hour on average.');
+    END evaluate_last_week;
+
+
+    PROCEDURE generate_last_week (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_road_id  IN roads.road_id%TYPE,
+        p_from     IN DATE,
+        p_days     IN NUMBER DEFAULT 7
+    ) IS
+        TYPE t_num_tab  IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+        TYPE t_date_tab IS TABLE OF DATE   INDEX BY PLS_INTEGER;
+        l_hours    t_date_tab;
+        l_volumes  t_num_tab;
+        l_from     DATE := TRUNC(p_from, 'HH');
+        l_hour     DATE;
+        l_volume   NUMBER;
+        l_skipped  NUMBER := 0;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        check_road(p_road_id);
+
+        IF p_days IS NULL OR p_days < 1 OR p_days > pkg_rules.c_max_forecast_days THEN
+            RAISE_APPLICATION_ERROR(-20043,
+                'Days must be between 1 and ' || pkg_rules.c_max_forecast_days || '.');
+        END IF;
+
+        clear_forecasts(p_user_id, p_road_id, 'LAST_WEEK', l_from, l_from + p_days);
+
+        FOR i IN 0 .. p_days * 24 - 1 LOOP
+            l_hour := l_from + i / 24;
+
+            -- Same hour last week; if that hour is missing, the average
+            -- of the same weekday and hour over the 4 weeks before.
+            SELECT AVG(traffic_volume) INTO l_volume
+            FROM   traffic_hours
+            WHERE  road_id = p_road_id
+            AND    hour_ts = l_hour - 7;
+
+            IF l_volume IS NULL THEN
+                SELECT ROUND(AVG(traffic_volume)) INTO l_volume
+                FROM   traffic_hours
+                WHERE  road_id = p_road_id
+                AND    hour_ts IN (l_hour - 7, l_hour - 14, l_hour - 21, l_hour - 28);
+            END IF;
+
+            IF l_volume IS NULL THEN
+                l_skipped := l_skipped + 1;
+            ELSE
+                l_hours(l_hours.COUNT + 1)     := l_hour;
+                l_volumes(l_volumes.COUNT + 1) := l_volume;
+            END IF;
+        END LOOP;
+
+        -- One bulk insert; triggers fill the level and create jam alerts
+        FORALL j IN 1 .. l_hours.COUNT
+            INSERT INTO traffic_forecasts (road_id, forecast_hour, method, predicted_volume, created_by)
+            VALUES (p_road_id, l_hours(j), 'LAST_WEEK', l_volumes(j), p_user_id);
+
+        DBMS_OUTPUT.PUT_LINE('LAST_WEEK: ' || l_hours.COUNT || ' hourly forecasts saved from '
+                             || TO_CHAR(l_from, 'DD-MON-YYYY') || ' (' || l_skipped
+                             || ' hours skipped: no history).');
+    END generate_last_week;
+
+
+    PROCEDURE clear_forecasts (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_road_id  IN roads.road_id%TYPE,
+        p_method   IN VARCHAR2,
+        p_from     IN DATE,
+        p_to       IN DATE
+    ) IS
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        check_method(p_method);
+
+        -- Alerts point to forecasts, so they go first
+        DELETE FROM jam_alerts
+        WHERE  forecast_id IN (SELECT forecast_id FROM traffic_forecasts
+                               WHERE  road_id = p_road_id AND method = p_method
+                               AND    forecast_hour >= p_from AND forecast_hour < p_to);
+
+        DELETE FROM traffic_forecasts
+        WHERE  road_id = p_road_id AND method = p_method
+        AND    forecast_hour >= p_from AND forecast_hour < p_to;
+    END clear_forecasts;
+
+
+    PROCEDURE save_forecast (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_road_id  IN roads.road_id%TYPE,
+        p_hour     IN DATE,
+        p_method   IN VARCHAR2,
+        p_volume   IN NUMBER
+    ) IS
+        l_hour  DATE := TRUNC(p_hour, 'HH');
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        check_method(p_method);
+        check_road(p_road_id);
+
+        IF p_volume IS NULL OR p_volume < 0 THEN
+            RAISE_APPLICATION_ERROR(-20043, 'A forecast volume cannot be empty or negative.');
+        END IF;
+
+        clear_forecasts(p_user_id, p_road_id, p_method, l_hour, l_hour + 1/24);
+
+        INSERT INTO traffic_forecasts (road_id, forecast_hour, method, predicted_volume, created_by)
+        VALUES (p_road_id, l_hour, p_method, ROUND(p_volume), p_user_id);
+    END save_forecast;
+
+
+    PROCEDURE save_evaluation (
+        p_user_id     IN app_users.user_id%TYPE,
+        p_road_id     IN roads.road_id%TYPE,
+        p_method      IN VARCHAR2,
+        p_test_from   IN DATE,
+        p_test_to     IN DATE,
+        p_test_hours  IN NUMBER,
+        p_mae         IN NUMBER
+    ) IS
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        check_method(p_method);
+        check_road(p_road_id);
+
+        INSERT INTO forecast_evaluations (road_id, method, test_from, test_to, test_hours, mae)
+        VALUES (p_road_id, p_method, p_test_from, p_test_to, p_test_hours, ROUND(p_mae, 2));
+    END save_evaluation;
+
+
+    PROCEDURE rebuild_alerts (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_road_id  IN roads.road_id%TYPE
+    ) IS
+        l_method     VARCHAR2(20);
+        l_threshold  NUMBER := pkg_rules.c_jam_threshold;
+        l_removed    NUMBER;
+        l_added      NUMBER;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'GENERATE_FORECAST');
+        l_method := active_method(p_road_id);
+
+        DELETE FROM jam_alerts
+        WHERE  status = 'NEW'
+        AND    forecast_id IN (SELECT forecast_id FROM traffic_forecasts
+                               WHERE  road_id = p_road_id AND method <> l_method);
+        l_removed := SQL%ROWCOUNT;
+
+        INSERT INTO jam_alerts (forecast_id, message)
+        SELECT f.forecast_id,
+               pkg_forecast.alert_message(f.road_id, f.forecast_hour, f.predicted_volume, f.method)
+        FROM   traffic_forecasts f
+        WHERE  f.road_id = p_road_id
+        AND    f.method  = l_method
+        AND    f.predicted_volume >= l_threshold
+        AND    NOT EXISTS (SELECT 1 FROM jam_alerts a WHERE a.forecast_id = f.forecast_id);
+        l_added := SQL%ROWCOUNT;
+
+        DBMS_OUTPUT.PUT_LINE('Alerts now follow ' || l_method || ': ' || l_added
+                             || ' added, ' || l_removed || ' removed.');
+    END rebuild_alerts;
+
+
+    PROCEDURE print_comparison (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_road_id  IN roads.road_id%TYPE
+    ) IS
+        CURSOR c_latest IS
+            SELECT method, test_from, test_to, test_hours, mae
+            FROM  (SELECT e.*, ROW_NUMBER() OVER (PARTITION BY method
+                                                  ORDER BY evaluated_at DESC, evaluation_id DESC) AS rn
+                   FROM   forecast_evaluations e
+                   WHERE  road_id = p_road_id)
+            WHERE  rn = 1
+            ORDER  BY mae;
+        l_used  VARCHAR2(20);
+    BEGIN
+        pkg_security.check_access(p_user_id, 'VIEW_TRAFFIC');
+        l_used := active_method(p_road_id);
+
+        DBMS_OUTPUT.PUT_LINE(RPAD('METHOD', 14) || RPAD('TEST PERIOD', 26)
+                             || LPAD('HOURS', 7) || LPAD('AVG ERROR', 12) || '  USED');
+        DBMS_OUTPUT.PUT_LINE(RPAD('-', 64, '-'));
+        FOR r IN c_latest LOOP
+            DBMS_OUTPUT.PUT_LINE(RPAD(r.method, 14)
+                || RPAD(TO_CHAR(r.test_from, 'DD-MON-YYYY') || ' to ' || TO_CHAR(r.test_to, 'DD-MON-YYYY'), 26)
+                || LPAD(r.test_hours, 7) || LPAD(TO_CHAR(r.mae, 'FM99990.0'), 12)
+                || CASE WHEN r.method = l_used THEN '  <== used' END);
+        END LOOP;
+        DBMS_OUTPUT.PUT_LINE('Average error = vehicles/hour between forecast and real traffic.');
+    END print_comparison;
+
+END pkg_forecast;
 /

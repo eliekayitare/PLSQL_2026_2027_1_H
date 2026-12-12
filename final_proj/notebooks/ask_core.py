@@ -25,6 +25,7 @@ How one question is handled:
 """
 
 import re
+import time
 
 import pandas as pd
 import requests
@@ -191,6 +192,9 @@ class Assistant:
     # --- the model --------------------------------------------------------
     @staticmethod
     def ask_llm(prompt):
+        """Send one prompt to the model in .env and return its text reply."""
+        if db.LLM_PROVIDER == "api":
+            return Assistant._ask_api(prompt)
         try:
             reply = requests.post(db.OLLAMA_URL, json={
                 "model": db.OLLAMA_MODEL, "prompt": prompt, "stream": False,
@@ -199,6 +203,36 @@ class Assistant:
         except requests.exceptions.ConnectionError:
             raise RuntimeError(f"Cannot reach Ollama at {db.OLLAMA_URL}. Is Ollama running?")
         return reply.json()["response"].strip()
+
+    @staticmethod
+    def _ask_api(prompt):
+        """Online model through an OpenAI-compatible chat API (Groq, OpenRouter, Gemini...)."""
+        if not db.LLM_API_KEY:
+            raise RuntimeError("LLM_API_KEY is missing from the .env file.")
+        url = f"{db.LLM_API_BASE}/chat/completions"
+        headers = {"Authorization": f"Bearer {db.LLM_API_KEY}", "Content-Type": "application/json"}
+        body = {"model": db.LLM_MODEL, "temperature": 0,
+                "messages": [{"role": "user", "content": prompt}]}
+        for attempt in range(2):
+            try:
+                reply = requests.post(url, headers=headers, json=body, timeout=120)
+            except requests.exceptions.ConnectionError:
+                raise RuntimeError(f"Cannot reach {db.LLM_API_BASE}. Check your internet connection.")
+            if reply.status_code == 429 and attempt == 0:      # rate limit: wait once, then retry
+                wait = min(float(reply.headers.get("retry-after", 10) or 10), 30)
+                time.sleep(wait)
+                continue
+            if reply.status_code == 429:
+                raise RuntimeError("The free API limit is reached for now. Wait a minute "
+                                   "(or until tomorrow for the daily limit), or switch to Ollama in .env.")
+            if reply.status_code in (401, 403):
+                raise RuntimeError("The API key was refused. Check LLM_API_KEY in .env.")
+            if reply.status_code == 404 or "model" in reply.text.lower() and reply.status_code == 400:
+                raise RuntimeError(f"The API does not know the model '{db.LLM_MODEL}'. "
+                                   "Check LLM_MODEL in .env against the provider's model list.")
+            reply.raise_for_status()
+            return (reply.json()["choices"][0]["message"].get("content") or "").strip()
+        raise RuntimeError("The API did not answer.")
 
     def write_query(self, question, feedback=None):
         prompt = f"""You are the SQL developer for the I-94 Traffic Jam Prediction system.

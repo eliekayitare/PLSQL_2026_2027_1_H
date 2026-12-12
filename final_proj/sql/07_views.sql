@@ -1,6 +1,25 @@
+-- =====================================================================
+-- 07_views.sql
+-- One view per question from the proposal. Names start with v_ai_
+-- because the AI's read-only user may select from these views ONLY.
+-- The notebooks draw their charts from these views too.
+-- Run after 06_reference_data.sql. Oracle 11g and later.
+--
+-- Q1 hours/days heaviest      -> v_ai_hourly_profile
+-- Q2 holiday effect           -> v_ai_day_type_traffic
+-- Q3 rain and snow effect     -> v_ai_weather_effect
+-- Q4 jam hours per month      -> v_ai_monthly_traffic
+-- Q5 expected traffic         -> v_ai_forecasts
+-- Q6 which method is better   -> v_ai_method_errors
+-- Also: v_ai_jam_alerts, v_ai_permits, v_ai_load_quality, v_ai_locations
+-- =====================================================================
 
 
--- v_ai_hourly_profile
+-- ---------------------------------------------------------------------
+-- Q1: average traffic by weekday and hour (holidays left out, so they
+-- do not pull the normal pattern down).
+-- day_number: 1 = Monday ... 7 = Sunday (ISO week, any language).
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_hourly_profile AS
 SELECT TO_CHAR(t.hour_ts, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')  AS day_name,
        TRUNC(t.hour_ts) - TRUNC(t.hour_ts, 'IW') + 1           AS day_number,
@@ -14,7 +33,11 @@ GROUP  BY TO_CHAR(t.hour_ts, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH'),
           TRUNC(t.hour_ts) - TRUNC(t.hour_ts, 'IW') + 1,
           TO_NUMBER(TO_CHAR(t.hour_ts, 'HH24'));
 
--- v_ai_day_type_traffic
+
+-- ---------------------------------------------------------------------
+-- Q2: working days vs weekends vs public holidays.
+-- Daytime = 07:00 to 18:59.
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_day_type_traffic AS
 SELECT day_type,
        ROUND(AVG(CASE WHEN hour_of_day BETWEEN 7 AND 18 THEN traffic_volume END)) AS avg_daytime_volume,
@@ -32,7 +55,12 @@ FROM  (SELECT t.traffic_volume,
               LEFT JOIN holidays h ON h.holiday_date = TRUNC(t.hour_ts))
 GROUP  BY day_type;
 
--- v_ai_weather_effect
+
+-- ---------------------------------------------------------------------
+-- Q3: does weather change traffic? Compared on working-day daytime
+-- hours only (07:00-18:59, no weekends or holidays), so the time of
+-- day does not hide the weather effect.
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_weather_effect AS
 WITH working_daytime AS (
     SELECT t.*
@@ -64,7 +92,12 @@ FROM   working_daytime
 GROUP  BY CASE WHEN snow_mm = 0 THEN 'NO SNOW' ELSE 'SNOW' END,
           CASE WHEN snow_mm = 0 THEN 4 ELSE 5 END;
 
--- v_ai_monthly_traffic
+
+-- ---------------------------------------------------------------------
+-- Q4: traffic and jam hours per month. A jam hour uses the CURRENT
+-- threshold in pkg_rules (through pkg_forecast.traffic_level), so the
+-- view follows the rule if the threshold is changed.
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_monthly_traffic AS
 SELECT TRUNC(hour_ts, 'MM')                                AS month_start,
        TO_CHAR(TRUNC(hour_ts, 'MM'), 'YYYY-MM')            AS month_label,
@@ -76,7 +109,11 @@ SELECT TRUNC(hour_ts, 'MM')                                AS month_start,
 FROM   traffic_hours
 GROUP  BY TRUNC(hour_ts, 'MM');
 
--- v_ai_forecasts
+
+-- ---------------------------------------------------------------------
+-- Q5: the forecasts, hour by hour. is_used_method = 'Y' marks the
+-- method the system uses (the one with the smaller error).
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_forecasts AS
 SELECT r.road_name || ' ' || r.direction                            AS road,
        f.forecast_hour,
@@ -90,7 +127,11 @@ SELECT r.road_name || ' ' || r.direction                            AS road,
 FROM   traffic_forecasts f
        JOIN roads r ON r.road_id = f.road_id;
 
--- v_ai_method_errors
+
+-- ---------------------------------------------------------------------
+-- Q6: the latest error of each method on the same test weeks.
+-- mae = mean absolute error in vehicles/hour (smaller is better).
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_method_errors AS
 SELECT r.road_name || ' ' || r.direction  AS road,
        e.method,
@@ -106,7 +147,10 @@ FROM  (SELECT fe.*,
        JOIN roads r ON r.road_id = e.road_id
 WHERE  e.rn = 1;
 
--- v_ai_jam_alerts
+
+-- ---------------------------------------------------------------------
+-- Jam alerts with the forecast they warn about
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_jam_alerts AS
 SELECT a.alert_id,
        f.forecast_hour,
@@ -120,7 +164,10 @@ FROM   jam_alerts a
        JOIN traffic_forecasts f ON f.forecast_id = a.forecast_id
        LEFT JOIN app_users u    ON u.user_id     = a.acknowledged_by;
 
--- v_ai_permits
+
+-- ---------------------------------------------------------------------
+-- Road-work permits (no emails or other personal details)
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_permits AS
 SELECT p.permit_id,
        r.road_name || ' ' || r.direction  AS road,
@@ -137,7 +184,10 @@ FROM   roadwork_permits p
        JOIN app_users req     ON req.user_id   = p.requested_by
        LEFT JOIN app_users dcd ON dcd.user_id  = p.decided_by;
 
--- v_ai_load_quality
+
+-- ---------------------------------------------------------------------
+-- Data quality: rows rejected per reason in each load run
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ai_load_quality AS
 SELECT lr.load_run_id,
        lr.started_at,
@@ -150,3 +200,15 @@ FROM   load_runs lr
        LEFT JOIN load_rejects rj ON rj.load_run_id = lr.load_run_id
 GROUP  BY lr.load_run_id, lr.started_at, lr.rows_read, lr.rows_loaded,
           lr.rows_rejected, rj.reason_code;
+
+
+-- ---------------------------------------------------------------------
+-- Roads and locations the system manages
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW v_ai_locations AS
+SELECT l.location_id,
+       r.road_name || ' ' || r.direction  AS road,
+       r.city,
+       l.location_name
+FROM   locations l
+       JOIN roads r ON r.road_id = l.road_id;

@@ -37,8 +37,14 @@ OWNER_PASSWORD = _setting("ORACLE_PASSWORD")
 AI_USER = _setting("AI_USER", "AI_READER").upper()
 AI_PASSWORD = _setting("AI_PASSWORD")
 ORACLE_CLIENT_DIR = os.getenv("ORACLE_CLIENT_DIR") or None
+# The AI model: "ollama" (local) or "api" (an online OpenAI-compatible API, e.g. Groq)
+LLM_PROVIDER = _setting("LLM_PROVIDER", "ollama").lower()
 OLLAMA_URL = _setting("OLLAMA_URL", "http://localhost:11434/api/generate")
 OLLAMA_MODEL = _setting("OLLAMA_MODEL", "llama3.2")
+LLM_API_BASE = _setting("LLM_API_BASE", "https://api.groq.com/openai/v1").rstrip("/")
+LLM_API_KEY = os.getenv("LLM_API_KEY") or None
+LLM_MODEL = _setting("LLM_MODEL", "openai/gpt-oss-120b")
+LLM_LABEL = f"{LLM_MODEL} (online)" if LLM_PROVIDER == "api" else f"{OLLAMA_MODEL} (local Ollama)"
 
 _client_ready = False
 

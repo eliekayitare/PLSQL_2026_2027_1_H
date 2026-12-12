@@ -26,7 +26,7 @@ def show(result):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
 
-    print(f"Connecting... (model: {db.OLLAMA_MODEL})")
+    print(f"Connecting... (model: {db.LLM_LABEL})")
     assistant = Assistant()
 
     if "--views" in sys.argv:
