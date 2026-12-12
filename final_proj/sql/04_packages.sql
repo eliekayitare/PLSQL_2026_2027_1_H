@@ -185,6 +185,89 @@ CREATE OR REPLACE PACKAGE pkg_load AS
 END pkg_load;
 /
 
+CREATE OR REPLACE PACKAGE pkg_officer AS
+
+    PROCEDURE request_permit (
+        p_user_id      IN  app_users.user_id%TYPE,
+        p_location_id  IN  locations.location_id%TYPE,
+        p_start        IN  DATE,
+        p_end          IN  DATE,
+        p_reason       IN  VARCHAR2,
+        p_permit_id    OUT roadwork_permits.permit_id%TYPE
+    );
+
+    PROCEDURE log_incident (
+        p_user_id      IN  app_users.user_id%TYPE,
+        p_location_id  IN  locations.location_id%TYPE,
+        p_type         IN  VARCHAR2,
+        p_description  IN  VARCHAR2,
+        p_incident_id  OUT incidents.incident_id%TYPE
+    );
+
+    PROCEDURE close_incident (
+        p_user_id      IN app_users.user_id%TYPE,
+        p_incident_id  IN incidents.incident_id%TYPE
+    );
+
+    PROCEDURE acknowledge_alert (
+        p_user_id   IN app_users.user_id%TYPE,
+        p_alert_id  IN jam_alerts.alert_id%TYPE
+    );
+
+END pkg_officer;
+/
+
+CREATE OR REPLACE PACKAGE pkg_planner AS
+
+    PROCEDURE approve_permit (
+        p_user_id    IN app_users.user_id%TYPE,
+        p_permit_id  IN roadwork_permits.permit_id%TYPE,
+        p_note       IN VARCHAR2 DEFAULT NULL
+    );
+
+    PROCEDURE reject_permit (
+        p_user_id    IN app_users.user_id%TYPE,
+        p_permit_id  IN roadwork_permits.permit_id%TYPE,
+        p_note       IN VARCHAR2
+    );
+
+END pkg_planner;
+/
+
+CREATE OR REPLACE PACKAGE pkg_admin AS
+
+    PROCEDURE create_user (
+        p_admin_id   IN  app_users.user_id%TYPE,
+        p_username   IN  VARCHAR2,
+        p_full_name  IN  VARCHAR2,
+        p_role_name  IN  VARCHAR2,
+        p_email      IN  VARCHAR2,
+        p_user_id    OUT app_users.user_id%TYPE
+    );
+
+    PROCEDURE deactivate_user (
+        p_admin_id  IN app_users.user_id%TYPE,
+        p_user_id   IN app_users.user_id%TYPE
+    );
+
+    PROCEDURE activate_user (
+        p_admin_id  IN app_users.user_id%TYPE,
+        p_user_id   IN app_users.user_id%TYPE
+    );
+
+END pkg_admin;
+/
+
+CREATE OR REPLACE PACKAGE pkg_alerts AS
+
+    PROCEDURE escalate_overdue (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_as_of    IN DATE DEFAULT SYSDATE
+    );
+
+END pkg_alerts;
+/
+
 CREATE OR REPLACE PACKAGE BODY pkg_audit AS
 
     PROCEDURE log_change (
@@ -976,4 +1059,359 @@ CREATE OR REPLACE PACKAGE BODY pkg_ui AS
     END run_load;
 
 END pkg_ui;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_officer AS
+
+    PROCEDURE request_permit (
+        p_user_id      IN  app_users.user_id%TYPE,
+        p_location_id  IN  locations.location_id%TYPE,
+        p_start        IN  DATE,
+        p_end          IN  DATE,
+        p_reason       IN  VARCHAR2,
+        p_permit_id    OUT roadwork_permits.permit_id%TYPE
+    ) IS
+        l_count    NUMBER;
+        l_overlap  roadwork_permits.permit_id%TYPE;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'REQUEST_PERMIT');
+
+        SELECT COUNT(*) INTO l_count FROM locations WHERE location_id = p_location_id;
+        IF l_count = 0 THEN
+            RAISE_APPLICATION_ERROR(-20023, 'Location ' || p_location_id || ' does not exist.');
+        END IF;
+
+        IF p_start IS NULL OR p_end IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20023, 'Start and end times are required.');
+        ELSIF p_end <= p_start THEN
+            RAISE_APPLICATION_ERROR(-20023, 'The end time must be after the start time.');
+        ELSIF p_start <> TRUNC(p_start, 'HH') OR p_end <> TRUNC(p_end, 'HH') THEN
+            RAISE_APPLICATION_ERROR(-20023, 'Permits start and end on whole hours (e.g. 15:00).');
+        ELSIF TRIM(p_reason) IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20023, 'A reason for the road works is required.');
+        END IF;
+
+        -- Rule R3: no overlap with an approved closure at this location
+        l_overlap := fn_overlapping_permit(p_location_id, p_start, p_end, NULL);
+        IF l_overlap IS NOT NULL THEN
+            RAISE_APPLICATION_ERROR(-20022,
+                'These hours overlap approved permit #' || l_overlap
+                || ' at the same location (rule R3).');
+        END IF;
+
+        INSERT INTO roadwork_permits (location_id, requested_by, start_ts, end_ts, reason)
+        VALUES (p_location_id, p_user_id, p_start, p_end, TRIM(p_reason))
+        RETURNING permit_id INTO p_permit_id;
+    END request_permit;
+
+
+    PROCEDURE log_incident (
+        p_user_id      IN  app_users.user_id%TYPE,
+        p_location_id  IN  locations.location_id%TYPE,
+        p_type         IN  VARCHAR2,
+        p_description  IN  VARCHAR2,
+        p_incident_id  OUT incidents.incident_id%TYPE
+    ) IS
+        l_count  NUMBER;
+        l_open   incidents.incident_id%TYPE;
+        l_type   VARCHAR2(20) := UPPER(TRIM(p_type));
+    BEGIN
+        pkg_security.check_access(p_user_id, 'LOG_INCIDENT');
+
+        SELECT COUNT(*) INTO l_count FROM locations WHERE location_id = p_location_id;
+        IF l_count = 0 THEN
+            RAISE_APPLICATION_ERROR(-20032, 'Location ' || p_location_id || ' does not exist.');
+        END IF;
+
+        IF l_type IS NULL OR l_type NOT IN ('CRASH', 'BREAKDOWN', 'DEBRIS', 'FLOODING', 'OTHER') THEN
+            RAISE_APPLICATION_ERROR(-20032,
+                'Incident type must be CRASH, BREAKDOWN, DEBRIS, FLOODING or OTHER.');
+        END IF;
+
+        -- Rule R4: only one open incident per location
+        SELECT MIN(incident_id) INTO l_open
+        FROM   incidents
+        WHERE  location_id = p_location_id
+        AND    status = 'OPEN';
+
+        IF l_open IS NOT NULL THEN
+            RAISE_APPLICATION_ERROR(-20030,
+                'Incident #' || l_open || ' is still open at this location. '
+                || 'Close it before logging a new one (rule R4).');
+        END IF;
+
+        INSERT INTO incidents (location_id, incident_type, description, opened_by)
+        VALUES (p_location_id, l_type, p_description, p_user_id)
+        RETURNING incident_id INTO p_incident_id;
+    END log_incident;
+
+
+    PROCEDURE close_incident (
+        p_user_id      IN app_users.user_id%TYPE,
+        p_incident_id  IN incidents.incident_id%TYPE
+    ) IS
+        l_status  incidents.status%TYPE;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'CLOSE_INCIDENT');
+
+        SELECT status INTO l_status
+        FROM   incidents
+        WHERE  incident_id = p_incident_id
+        FOR UPDATE;
+
+        IF l_status = 'CLOSED' THEN
+            RAISE_APPLICATION_ERROR(-20031, 'Incident #' || p_incident_id || ' is already closed.');
+        END IF;
+
+        -- The trigger fills closed_at and duration_min
+        UPDATE incidents
+        SET    status = 'CLOSED',
+               closed_by = p_user_id,
+               closed_at = SYSDATE
+        WHERE  incident_id = p_incident_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20031, 'Incident #' || p_incident_id || ' does not exist.');
+    END close_incident;
+
+
+    PROCEDURE acknowledge_alert (
+        p_user_id   IN app_users.user_id%TYPE,
+        p_alert_id  IN jam_alerts.alert_id%TYPE
+    ) IS
+        l_status  jam_alerts.status%TYPE;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'ACKNOWLEDGE_ALERT');
+
+        SELECT status INTO l_status
+        FROM   jam_alerts
+        WHERE  alert_id = p_alert_id
+        FOR UPDATE;
+
+        IF l_status = 'ACKNOWLEDGED' THEN
+            RAISE_APPLICATION_ERROR(-20033, 'Alert #' || p_alert_id || ' is already acknowledged.');
+        END IF;
+
+        UPDATE jam_alerts
+        SET    status = 'ACKNOWLEDGED',
+               acknowledged_by = p_user_id,
+               acknowledged_at = SYSDATE
+        WHERE  alert_id = p_alert_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20033, 'Alert #' || p_alert_id || ' does not exist.');
+    END acknowledge_alert;
+
+END pkg_officer;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_planner AS
+
+    -- Private: shared by approve and reject.
+    PROCEDURE decide (
+        p_user_id     IN app_users.user_id%TYPE,
+        p_permit_id   IN roadwork_permits.permit_id%TYPE,
+        p_new_status  IN VARCHAR2,
+        p_note        IN VARCHAR2
+    ) IS
+        l_permit   roadwork_permits%ROWTYPE;
+        l_overlap  roadwork_permits.permit_id%TYPE;
+    BEGIN
+        BEGIN
+            SELECT * INTO l_permit
+            FROM   roadwork_permits
+            WHERE  permit_id = p_permit_id
+            FOR UPDATE;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(-20024, 'Permit #' || p_permit_id || ' does not exist.');
+        END;
+
+        IF l_permit.status <> 'REQUESTED' THEN
+            RAISE_APPLICATION_ERROR(-20024,
+                'Permit #' || p_permit_id || ' is already ' || l_permit.status
+                || '. Only REQUESTED permits can be decided.');
+        END IF;
+
+        -- Rule R2: nobody decides their own request
+        IF l_permit.requested_by = p_user_id THEN
+            RAISE_APPLICATION_ERROR(-20020,
+                'You requested permit #' || p_permit_id
+                || ', so another planner must decide it (rule R2).');
+        END IF;
+
+        -- Rule R3, checked again at decision time: another permit at the
+        -- same place may have been approved since this one was requested.
+        IF p_new_status = 'APPROVED' THEN
+            l_overlap := fn_overlapping_permit(l_permit.location_id, l_permit.start_ts,
+                                               l_permit.end_ts, p_permit_id);
+            IF l_overlap IS NOT NULL THEN
+                RAISE_APPLICATION_ERROR(-20022,
+                    'Permit #' || p_permit_id || ' overlaps approved permit #' || l_overlap
+                    || ' at the same location (rule R3).');
+            END IF;
+        END IF;
+
+        -- Rule R1 (no approval in a forecast jam hour) is enforced by
+        -- trigger trg_permit_block when this UPDATE runs.
+        UPDATE roadwork_permits
+        SET    status        = p_new_status,
+               decided_by    = p_user_id,
+               decided_at    = SYSDATE,
+               decision_note = p_note
+        WHERE  permit_id = p_permit_id;
+    END decide;
+
+
+    PROCEDURE approve_permit (
+        p_user_id    IN app_users.user_id%TYPE,
+        p_permit_id  IN roadwork_permits.permit_id%TYPE,
+        p_note       IN VARCHAR2 DEFAULT NULL
+    ) IS
+    BEGIN
+        pkg_security.check_access(p_user_id, 'APPROVE_PERMIT');
+        decide(p_user_id, p_permit_id, 'APPROVED', p_note);
+    END approve_permit;
+
+
+    PROCEDURE reject_permit (
+        p_user_id    IN app_users.user_id%TYPE,
+        p_permit_id  IN roadwork_permits.permit_id%TYPE,
+        p_note       IN VARCHAR2
+    ) IS
+    BEGIN
+        pkg_security.check_access(p_user_id, 'REJECT_PERMIT');
+        IF TRIM(p_note) IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20025, 'A rejected permit must say why. Add a note.');
+        END IF;
+        decide(p_user_id, p_permit_id, 'REJECTED', TRIM(p_note));
+    END reject_permit;
+
+END pkg_planner;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_admin AS
+
+    PROCEDURE set_status (
+        p_admin_id    IN app_users.user_id%TYPE,
+        p_user_id     IN app_users.user_id%TYPE,
+        p_new_status  IN VARCHAR2
+    ) IS
+        l_status    app_users.status%TYPE;
+        l_username  app_users.username%TYPE;
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'MANAGE_USERS');
+
+        IF p_user_id = p_admin_id AND p_new_status = 'INACTIVE' THEN
+            RAISE_APPLICATION_ERROR(-20041, 'You cannot deactivate your own account.');
+        END IF;
+
+        BEGIN
+            SELECT status, username INTO l_status, l_username
+            FROM   app_users
+            WHERE  user_id = p_user_id
+            FOR UPDATE;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(-20042, 'User ' || p_user_id || ' does not exist.');
+        END;
+
+        IF l_status = p_new_status THEN
+            RAISE_APPLICATION_ERROR(-20042,
+                'User ' || l_username || ' is already ' || p_new_status || '.');
+        END IF;
+
+        UPDATE app_users SET status = p_new_status WHERE user_id = p_user_id;
+    END set_status;
+
+
+    PROCEDURE create_user (
+        p_admin_id   IN  app_users.user_id%TYPE,
+        p_username   IN  VARCHAR2,
+        p_full_name  IN  VARCHAR2,
+        p_role_name  IN  VARCHAR2,
+        p_email      IN  VARCHAR2,
+        p_user_id    OUT app_users.user_id%TYPE
+    ) IS
+        l_role_id   roles.role_id%TYPE;
+        l_count     NUMBER;
+        l_username  VARCHAR2(50) := LOWER(TRIM(p_username));
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'MANAGE_USERS');
+
+        IF l_username IS NULL OR TRIM(p_full_name) IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20042, 'Username and full name are required.');
+        END IF;
+
+        BEGIN
+            SELECT role_id INTO l_role_id FROM roles WHERE role_name = UPPER(TRIM(p_role_name));
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(-20042,
+                    'Role ' || p_role_name || ' does not exist. Use ROAD_USER, '
+                    || 'TRAFFIC_OFFICER, CITY_PLANNER or ADMIN.');
+        END;
+
+        SELECT COUNT(*) INTO l_count FROM app_users WHERE username = l_username;
+        IF l_count > 0 THEN
+            RAISE_APPLICATION_ERROR(-20042, 'Username ' || l_username || ' is already taken.');
+        END IF;
+
+        INSERT INTO app_users (username, full_name, email, role_id)
+        VALUES (l_username, TRIM(p_full_name), LOWER(TRIM(p_email)), l_role_id)
+        RETURNING user_id INTO p_user_id;
+    END create_user;
+
+
+    PROCEDURE deactivate_user (
+        p_admin_id  IN app_users.user_id%TYPE,
+        p_user_id   IN app_users.user_id%TYPE
+    ) IS
+    BEGIN
+        set_status(p_admin_id, p_user_id, 'INACTIVE');
+    END deactivate_user;
+
+
+    PROCEDURE activate_user (
+        p_admin_id  IN app_users.user_id%TYPE,
+        p_user_id   IN app_users.user_id%TYPE
+    ) IS
+    BEGIN
+        set_status(p_admin_id, p_user_id, 'ACTIVE');
+    END activate_user;
+
+END pkg_admin;
+/
+
+
+CREATE OR REPLACE PACKAGE BODY pkg_alerts AS
+
+    PROCEDURE escalate_overdue (
+        p_user_id  IN app_users.user_id%TYPE,
+        p_as_of    IN DATE DEFAULT SYSDATE
+    ) IS
+        TYPE t_id_tab IS TABLE OF jam_alerts.alert_id%TYPE;
+        l_ids    t_id_tab;
+        l_limit  DATE;
+    BEGIN
+        pkg_security.check_access(p_user_id, 'ESCALATE_ALERTS');
+
+        -- Rule R5: NEW alerts older than c_escalate_hours are escalated
+        l_limit := NVL(p_as_of, SYSDATE) - pkg_rules.c_escalate_hours / 24;
+
+        UPDATE jam_alerts
+        SET    status = 'ESCALATED',
+               escalated_at = NVL(p_as_of, SYSDATE)
+        WHERE  status = 'NEW'
+        AND    created_at <= l_limit
+        RETURNING alert_id BULK COLLECT INTO l_ids;
+
+        DBMS_OUTPUT.PUT_LINE(l_ids.COUNT || ' alert(s) not acknowledged within '
+                             || pkg_rules.c_escalate_hours || ' hours were escalated (rule R5).');
+        FOR i IN 1 .. l_ids.COUNT LOOP
+            DBMS_OUTPUT.PUT_LINE('  alert #' || l_ids(i));
+        END LOOP;
+    END escalate_overdue;
+
+END pkg_alerts;
 /
