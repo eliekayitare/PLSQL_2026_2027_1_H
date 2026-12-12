@@ -214,3 +214,123 @@ BEGIN
     END IF;
 END;
 /
+
+CREATE OR REPLACE TRIGGER trg_audit_app_users
+AFTER INSERT OR UPDATE OR DELETE ON app_users
+FOR EACH ROW
+DECLARE
+    l_action  VARCHAR2(20);
+BEGIN
+    IF INSERTING THEN
+        l_action := 'INSERT';
+    ELSIF DELETING THEN
+        l_action := 'DELETE';
+    ELSIF :OLD.status = 'ACTIVE' AND :NEW.status = 'INACTIVE' THEN
+        l_action := 'DEACTIVATE';
+    ELSE
+        l_action := 'UPDATE';
+    END IF;
+
+    pkg_audit.log_change(l_action, 'APP_USERS', NVL(:NEW.user_id, :OLD.user_id),
+        CASE WHEN NOT INSERTING THEN
+             'username=' || :OLD.username || '; role_id=' || :OLD.role_id || '; status=' || :OLD.status END,
+        CASE WHEN NOT DELETING THEN
+             'username=' || :NEW.username || '; role_id=' || :NEW.role_id || '; status=' || :NEW.status END);
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_audit_role_permissions
+AFTER INSERT OR DELETE ON role_permissions
+FOR EACH ROW
+BEGIN
+    IF INSERTING THEN
+        pkg_audit.log_change('INSERT', 'ROLE_PERMISSIONS', :NEW.role_id, NULL,
+                             'role_id=' || :NEW.role_id || '; action=' || :NEW.action_code);
+    ELSE
+        pkg_audit.log_change('DELETE', 'ROLE_PERMISSIONS', :OLD.role_id,
+                             'role_id=' || :OLD.role_id || '; action=' || :OLD.action_code, NULL);
+    END IF;
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_audit_permits
+AFTER INSERT OR UPDATE OR DELETE ON roadwork_permits
+FOR EACH ROW
+DECLARE
+    l_action  VARCHAR2(20);
+BEGIN
+    IF INSERTING THEN
+        l_action := 'INSERT';
+    ELSIF DELETING THEN
+        l_action := 'DELETE';
+    ELSIF :NEW.status = 'APPROVED' AND :OLD.status <> 'APPROVED' THEN
+        l_action := 'APPROVE';
+    ELSIF :NEW.status = 'REJECTED' AND :OLD.status <> 'REJECTED' THEN
+        l_action := 'REJECT';
+    ELSE
+        l_action := 'UPDATE';
+    END IF;
+
+    pkg_audit.log_change(l_action, 'ROADWORK_PERMITS', NVL(:NEW.permit_id, :OLD.permit_id),
+        CASE WHEN NOT INSERTING THEN 'status=' || :OLD.status END,
+        CASE WHEN NOT DELETING THEN
+             'status=' || :NEW.status || '; location_id=' || :NEW.location_id
+             || '; from=' || TO_CHAR(:NEW.start_ts, 'YYYY-MM-DD HH24:MI')
+             || '; to=' || TO_CHAR(:NEW.end_ts, 'YYYY-MM-DD HH24:MI')
+             || CASE WHEN :NEW.decision_note IS NOT NULL THEN '; note=' || :NEW.decision_note END END);
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_audit_incidents
+AFTER INSERT OR UPDATE OR DELETE ON incidents
+FOR EACH ROW
+DECLARE
+    l_action  VARCHAR2(20);
+BEGIN
+    IF INSERTING THEN
+        l_action := 'INSERT';
+    ELSIF DELETING THEN
+        l_action := 'DELETE';
+    ELSIF :NEW.status = 'CLOSED' AND :OLD.status = 'OPEN' THEN
+        l_action := 'CLOSE';
+    ELSE
+        l_action := 'UPDATE';
+    END IF;
+
+    pkg_audit.log_change(l_action, 'INCIDENTS', NVL(:NEW.incident_id, :OLD.incident_id),
+        CASE WHEN NOT INSERTING THEN 'status=' || :OLD.status END,
+        CASE WHEN NOT DELETING THEN
+             'status=' || :NEW.status || '; type=' || :NEW.incident_type
+             || '; location_id=' || :NEW.location_id
+             || CASE WHEN :NEW.duration_min IS NOT NULL THEN '; minutes=' || :NEW.duration_min END END);
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_audit_jam_alerts
+AFTER INSERT OR UPDATE OR DELETE ON jam_alerts
+FOR EACH ROW
+DECLARE
+    l_action  VARCHAR2(20);
+BEGIN
+    IF INSERTING THEN
+        l_action := 'INSERT';
+    ELSIF DELETING THEN
+        l_action := 'DELETE';
+    ELSIF :NEW.status = 'ACKNOWLEDGED' AND :OLD.status <> 'ACKNOWLEDGED' THEN
+        l_action := 'ACKNOWLEDGE';
+    ELSIF :NEW.status = 'ESCALATED' AND :OLD.status <> 'ESCALATED' THEN
+        l_action := 'ESCALATE';
+    ELSE
+        l_action := 'UPDATE';
+    END IF;
+
+    pkg_audit.log_change(l_action, 'JAM_ALERTS', NVL(:NEW.alert_id, :OLD.alert_id),
+        CASE WHEN NOT INSERTING THEN 'status=' || :OLD.status END,
+        CASE WHEN NOT DELETING THEN
+             'status=' || :NEW.status || '; forecast_id=' || :NEW.forecast_id END);
+END;
+/
