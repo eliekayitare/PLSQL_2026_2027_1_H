@@ -1,6 +1,7 @@
 # Weather-Aware Habit and Goal Alarm System (Kigali)
 
 INSY 8311 – Database Development with PL/SQL · Group H
+**Demo video:** [26854_Fiacre_Mugisha_demo.mp4](26854_Fiacre_Mugisha_demo.mp4) (about 8 minutes)
 Student: Fiacre Mugisha (ID 26854) · Instructor: Elie Kayitare
 
 ---
