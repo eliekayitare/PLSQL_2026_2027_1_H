@@ -23,7 +23,10 @@ SELECT ps.player_season_id,
        se.start_year,
        ts.team_id,
        ts.team_name,
-       NVL(pos.position_name, 'Unknown')                          AS position,
+       -- scalar sub-query instead of a LEFT JOIN: avoids an Oracle XE bug (ORA-00600
+       -- [kaf_qeeCol]) when the optimizer removes an outer join from COUNT(*) queries
+       NVL((SELECT pos.position_name FROM positions pos
+            WHERE  pos.position_id = ps.position_id), 'Unknown')  AS position,
        s.matches_played,
        s.total_points,
        ROUND(s.total_points / NULLIF(s.matches_played, 0), 2)     AS points_per_match,
@@ -43,7 +46,6 @@ JOIN   players p         ON p.player_id         = ps.player_id
 JOIN   team_seasons ts   ON ts.team_season_id   = ps.team_season_id
 JOIN   seasons se        ON se.season_id        = ts.season_id
 JOIN   competitions c    ON c.competition_id    = ts.competition_id
-LEFT JOIN positions pos  ON pos.position_id     = ps.position_id
 LEFT JOIN (SELECT player_season_id,
                   SUM(rec_tot) AS receptions,
                   -- weighted by number of receptions, not a plain average of percentages
@@ -262,23 +264,25 @@ GRANT SELECT ON v_ai_alerts        TO ai_reader;
 GRANT SELECT ON v_ai_predictions   TO ai_reader;
 
 -- ---------------------------------------------------------------------
--- Checks: every view and its row count
+-- Checks (information only: a failing check does not stop run_all.sql)
+-- Note: a single query that only COUNT(*)s many of these views together
+-- triggers an internal Oracle XE bug (ORA-00600 [kaf_qeeCol]) that also
+-- closes the session, so the checks list the views and select real columns.
 -- ---------------------------------------------------------------------
-SELECT 'V_Q1_TOP_ATTACKERS' AS view_name, COUNT(*) AS row_count FROM v_q1_top_attackers
-UNION ALL SELECT 'V_Q2_TEAM_SERVE_RECEPTION', COUNT(*) FROM v_q2_team_serve_reception
-UNION ALL SELECT 'V_Q3_PLAYER_CONSISTENCY',   COUNT(*) FROM v_q3_player_consistency
-UNION ALL SELECT 'V_Q4_POSITION_GENDER',      COUNT(*) FROM v_q4_position_gender
-UNION ALL SELECT 'V_Q5_SEASON_CHANGE',        COUNT(*) FROM v_q5_season_change
-UNION ALL SELECT 'V_Q6_TEAM_MATCH_METRICS',   COUNT(*) FROM v_q6_team_match_metrics
-UNION ALL SELECT 'V_Q7_PLAYER_FORECAST',      COUNT(*) FROM v_q7_player_forecast
-UNION ALL SELECT 'V_AI_PLAYER_SEASON',        COUNT(*) FROM v_ai_player_season
-UNION ALL SELECT 'V_AI_TEAM_SEASON',          COUNT(*) FROM v_ai_team_season
-UNION ALL SELECT 'V_AI_MATCHES',              COUNT(*) FROM v_ai_matches;
+WHENEVER SQLERROR CONTINUE
+
+-- The 14 views exist
+SELECT view_name FROM user_views ORDER BY view_name;
 
 -- Q1 preview: top 5 attackers of the latest season
-SELECT * FROM v_q1_top_attackers
+SELECT season, competition, rank_in_season, player_name, team_name, total_attacks, attack_eff
+FROM   v_q1_top_attackers
 WHERE  season = '2018/19' AND rank_in_season <= 5
 ORDER  BY competition, rank_in_season;
 
 -- Q6 preview: which figure goes together most with winning sets?
-SELECT * FROM v_q6_correlations;
+SELECT competition, team_matches, attack_eff_vs_sets, reception_vs_sets,
+       ace_pct_vs_sets, serve_error_vs_sets, blocks_vs_sets
+FROM   v_q6_correlations;
+
+WHENEVER SQLERROR EXIT SQL.SQLCODE
