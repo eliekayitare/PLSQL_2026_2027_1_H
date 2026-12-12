@@ -154,11 +154,11 @@ Core PL/SQL packages:
   account status, and audit writes.
 - `PKG_DATA_VALIDATION` — import-batch lifecycle, bulk validation, processing,
   and reprocessing.
-- `PKG_MONITORING` — configuration of telemetry statistical bands.
+- `PKG_MONITORING` — telemetry statistical bands, plus alert
+  acknowledgement and resolution.
 - `PKG_FORECASTING` — forecast-method initialization, comparisons, and saved
   forecast runs.
 - `PKG_REPORTING` — SQL Developer reporting procedures.
-- `PKG_USER_INTERFACE` — protected application and SQL Developer actions.
 
 Database triggers guard protected DML and record account, batch, reading,
 forecast, alert, and alert-status events. Reading changes are summarized per
@@ -213,7 +213,6 @@ Lake-Burera-System/
 │   ├── 06_data_validation.sql
 │   ├── 07_analytics_and_reporting.sql
 │   ├── 08_forecasting.sql
-│   ├── 09_user_interface.sql
 │   └── data_model.md
 ├── notebooks/
 │   └── lake_burera_analysis.ipynb # Exploratory analysis and model comparison
@@ -288,18 +287,11 @@ Connect as the project schema owner and run the SQL scripts in order:
 1. `database/01_setup_and_baseline.sql`
 2. `database/02_data_management.sql`
 3. `database/03_analytics_and_monitoring.sql`
-4. The `CREATE TABLE STAGING_WATER_LEVELS` block in
-   `database/04_data_staging.sql`
+4. `database/04_data_staging.sql`
 5. `database/05_security_and_automation.sql`
 6. `database/06_data_validation.sql`
 7. `database/07_analytics_and_reporting.sql`
 8. `database/08_forecasting.sql`
-9. `database/09_user_interface.sql`
-
-The staging script also contains a diagnostic query and an interactive
-forecast demonstration after its table definition. Do not run that trailing
-demonstration as part of schema creation: it requires the packages from steps
-5–9, imported telemetry, and enough history to forecast.
 
 Initialize the application administrator:
 
@@ -384,9 +376,28 @@ account:
 python scripts\generate_analysis.py
 ```
 
-The report is written to `reports\analysis.html`. The SQL Developer interface
-is available through `PKG_USER_INTERFACE`; review successful changes and use
-`COMMIT` to save or `ROLLBACK` to undo the current transaction.
+The report is written to `reports\analysis.html`.
+
+After the data is loaded, the packages can also be called from SQL Developer:
+
+```sql
+SET SERVEROUTPUT ON
+SET VERIFY OFF
+ACCEPT app_password CHAR PROMPT 'Application password: ' HIDE
+
+DECLARE
+    l_user_id NUMBER;
+BEGIN
+    l_user_id := PKG_SECURITY.login('burera_admin', '&app_password');
+    PKG_FORECASTING.run_comparison('294702', 6);
+    PKG_REPORTING.print_forecast_comparison;
+    PKG_SECURITY.logout;
+END;
+/
+UNDEFINE app_password
+```
+
+Use `COMMIT` to save or `ROLLBACK` to undo the current transaction.
 
 ## Data analysis and forecasting
 

@@ -1,6 +1,6 @@
 -- ============================================================
 -- File: 07_analytics_and_reporting.sql
--- Purpose: Configure statistical alert bands and report facts
+-- Purpose: Configure alert bands, manage alerts and report facts
 -- ============================================================
 
 SET SERVEROUTPUT ON
@@ -9,6 +9,14 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CREATE OR REPLACE PACKAGE PKG_MONITORING AS
     PROCEDURE configure_thresholds_from_batch (
         p_batch_id IN NUMBER
+    );
+
+    PROCEDURE acknowledge_alert (
+        p_alert_id IN NUMBER
+    );
+
+    PROCEDURE resolve_alert (
+        p_alert_id IN NUMBER
     );
 END PKG_MONITORING;
 /
@@ -255,6 +263,55 @@ CREATE OR REPLACE PACKAGE BODY PKG_MONITORING AS
         WHEN NO_DATA_FOUND THEN
             RAISE_APPLICATION_ERROR(-20001, 'Import batch not found: ' || p_batch_id);
     END configure_thresholds_from_batch;
+
+    PROCEDURE acknowledge_alert(p_alert_id IN NUMBER) IS
+        l_status RISK_ALERTS.alert_status%TYPE;
+    BEGIN
+        PKG_SECURITY.require_any_role('ADMIN', 'OPERATOR');
+
+        SELECT alert_status
+        INTO l_status
+        FROM RISK_ALERTS
+        WHERE alert_id = p_alert_id
+        FOR UPDATE;
+
+        IF l_status <> 'OPEN' THEN
+            RAISE_APPLICATION_ERROR(
+                -20080,
+                'Only an OPEN alert can be acknowledged.'
+            );
+        END IF;
+
+        UPDATE RISK_ALERTS
+        SET alert_status = 'ACKNOWLEDGED'
+        WHERE alert_id = p_alert_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20081, 'Risk alert not found: ' || p_alert_id);
+    END acknowledge_alert;
+
+    PROCEDURE resolve_alert(p_alert_id IN NUMBER) IS
+        l_status RISK_ALERTS.alert_status%TYPE;
+    BEGIN
+        PKG_SECURITY.require_any_role('ADMIN', 'OPERATOR');
+
+        SELECT alert_status
+        INTO l_status
+        FROM RISK_ALERTS
+        WHERE alert_id = p_alert_id
+        FOR UPDATE;
+
+        IF l_status = 'RESOLVED' THEN
+            RAISE_APPLICATION_ERROR(-20082, 'Risk alert is already resolved.');
+        END IF;
+
+        UPDATE RISK_ALERTS
+        SET alert_status = 'RESOLVED'
+        WHERE alert_id = p_alert_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20081, 'Risk alert not found: ' || p_alert_id);
+    END resolve_alert;
 END PKG_MONITORING;
 /
 

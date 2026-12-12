@@ -755,7 +755,7 @@ def show_forecasting():
             )
             if st.button("Run forecast comparison", type="primary"):
                 call_action(
-                    "PKG_USER_INTERFACE.RUN_FORECAST",
+                    "PKG_FORECASTING.RUN_COMPARISON",
                     [STATION_CODE, int(horizon)],
                     ("ADMIN", "ANALYST"),
                 )
@@ -818,14 +818,14 @@ def show_risk_alerts():
             if alert["alert_status"] == "OPEN":
                 if right.button("Acknowledge", key=f"ack_{alert['alert_id']}"):
                     call_action(
-                        "PKG_USER_INTERFACE.ACKNOWLEDGE_ALERT",
+                        "PKG_MONITORING.ACKNOWLEDGE_ALERT",
                         [alert["alert_id"]],
                         ("ADMIN", "OPERATOR"),
                     )
                     st.rerun()
             if right.button("Resolve", key=f"resolve_{alert['alert_id']}"):
                 call_action(
-                    "PKG_USER_INTERFACE.RESOLVE_ALERT",
+                    "PKG_MONITORING.RESOLVE_ALERT",
                     [alert["alert_id"]],
                     ("ADMIN", "OPERATOR"),
                 )
@@ -895,7 +895,7 @@ def show_data_management():
     if st.session_state["role"] in ("ADMIN", "OPERATOR"):
         if st.button("Process completed pending batches"):
             call_action(
-                "PKG_USER_INTERFACE.PROCESS_PENDING_BATCHES",
+                "PKG_DATA_VALIDATION.PROCESS_ALL_BATCHES",
                 [],
                 ("ADMIN", "OPERATOR"),
             )
@@ -941,7 +941,7 @@ def show_users_and_audit():
                 st.error("The password must contain at least 12 characters.")
             else:
                 call_action(
-                    "PKG_USER_INTERFACE.CREATE_USER",
+                    "PKG_SECURITY.CREATE_APP_USER",
                     [username, email, role, password],
                     ("ADMIN",),
                 )
@@ -969,7 +969,7 @@ def show_users_and_audit():
         )
         if st.button("Update account status"):
             call_action(
-                "PKG_USER_INTERFACE.SET_USER_STATUS",
+                "PKG_SECURITY.SET_ACCOUNT_STATUS",
                 [selected_user["user_id"], new_status],
                 ("ADMIN",),
             )
