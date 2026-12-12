@@ -1,3 +1,7 @@
-# raw dataset is large and re-downloadable from Kaggle
-*.csv
-*.zip
+__pycache__/
+.venv/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+work/
+outputs/cyber_incident_tracker_project.zip

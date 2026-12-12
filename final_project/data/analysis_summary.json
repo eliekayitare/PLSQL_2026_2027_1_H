@@ -1,0 +1,1180 @@
+{
+  "dataset": {
+    "source": "Kaggle: casimian2000/aws-honeypot-attack-data",
+    "file": "AWS_Honeypot_marx-geo.csv",
+    "license": "CC0: Public Domain",
+    "source_rows": 451581,
+    "source_columns": 16,
+    "source_file_size_mb": 48.85,
+    "source_sha256": "34c121586ed88c0d6171ccb79301a7f267d7d6e9f2232cdb0479529a29b6810e",
+    "first_event": "2013-03-03 21:53:00",
+    "last_event": "2013-09-08 05:55:00",
+    "exact_duplicate_rows_after_first_occurrence": 108030,
+    "exact_duplicate_share_pct": 23.92,
+    "unique_source_ips": 69602,
+    "unique_hosts": 9,
+    "unique_country_codes": 176
+  },
+  "quality": {
+    "missing_before": {
+      "datetime": 0,
+      "host": 0,
+      "src": 0,
+      "proto": 0,
+      "type": 406770,
+      "spt": 44811,
+      "dpt": 44811,
+      "srcstr": 0,
+      "cc": 3596,
+      "country": 3634,
+      "locale": 109469,
+      "localeabbr": 119876,
+      "postalcode": 365103,
+      "latitude": 3469,
+      "longitude": 3428,
+      "Unnamed: 15": 451498
+    },
+    "missing_after_targeted_repair": {
+      "datetime": 0,
+      "host": 0,
+      "src": 0,
+      "proto": 0,
+      "type": 406770,
+      "spt": 44811,
+      "dpt": 44811,
+      "srcstr": 0,
+      "cc": 3596,
+      "country": 3634,
+      "locale": 109469,
+      "localeabbr": 119876,
+      "postalcode": 365144,
+      "latitude": 3428,
+      "longitude": 3428,
+      "Unnamed: 15": 451498
+    },
+    "trailing_field_nonblank_rows": 83,
+    "washington_dc_rows_repaired": 83,
+    "unexpected_trailing_field_rows": 0,
+    "invalid_datetime_rows": 0,
+    "invalid_protocol_rows": 0,
+    "invalid_source_ip_rows": 0,
+    "invalid_numeric_source_ip_rows": 0,
+    "invalid_port_values": 0,
+    "out_of_range_latitude_after_repair": 0,
+    "out_of_range_longitude_after_repair": 0,
+    "missing_event_type_rows_normalized_to_unknown": 406770,
+    "missing_source_port_rows_kept_null": 44811,
+    "missing_destination_port_rows_kept_null": 44811
+  },
+  "top_countries": [
+    {
+      "label": "China",
+      "count": 191394,
+      "share_pct": 42.38
+    },
+    {
+      "label": "United States",
+      "count": 90005,
+      "share_pct": 19.93
+    },
+    {
+      "label": "Japan",
+      "count": 17204,
+      "share_pct": 3.81
+    },
+    {
+      "label": "Iran",
+      "count": 13042,
+      "share_pct": 2.89
+    },
+    {
+      "label": "Taiwan",
+      "count": 12150,
+      "share_pct": 2.69
+    },
+    {
+      "label": "Netherlands",
+      "count": 10739,
+      "share_pct": 2.38
+    },
+    {
+      "label": "India",
+      "count": 9418,
+      "share_pct": 2.09
+    },
+    {
+      "label": "South Korea",
+      "count": 9316,
+      "share_pct": 2.06
+    },
+    {
+      "label": "Vietnam",
+      "count": 7826,
+      "share_pct": 1.73
+    },
+    {
+      "label": "Russia",
+      "count": 7211,
+      "share_pct": 1.6
+    }
+  ],
+  "top_hosts": [
+    {
+      "label": "groucho-tokyo",
+      "count": 126189,
+      "share_pct": 27.94
+    },
+    {
+      "label": "groucho-oregon",
+      "count": 94076,
+      "share_pct": 20.83
+    },
+    {
+      "label": "groucho-singapore",
+      "count": 78151,
+      "share_pct": 17.31
+    },
+    {
+      "label": "groucho-us-east",
+      "count": 31779,
+      "share_pct": 7.04
+    },
+    {
+      "label": "groucho-norcal",
+      "count": 24566,
+      "share_pct": 5.44
+    },
+    {
+      "label": "groucho-sydney",
+      "count": 24456,
+      "share_pct": 5.42
+    },
+    {
+      "label": "groucho-sa",
+      "count": 24316,
+      "share_pct": 5.38
+    },
+    {
+      "label": "zeppo-norcal",
+      "count": 24094,
+      "share_pct": 5.34
+    },
+    {
+      "label": "groucho-eu",
+      "count": 23954,
+      "share_pct": 5.3
+    }
+  ],
+  "protocols": [
+    {
+      "label": "TCP",
+      "count": 327991,
+      "share_pct": 72.63
+    },
+    {
+      "label": "UDP",
+      "count": 78779,
+      "share_pct": 17.45
+    },
+    {
+      "label": "ICMP",
+      "count": 44811,
+      "share_pct": 9.92
+    }
+  ],
+  "event_types": [
+    {
+      "label": "UNKNOWN",
+      "count": 406770,
+      "share_pct": 90.08
+    },
+    {
+      "label": "TYPE_8",
+      "count": 38597,
+      "share_pct": 8.55
+    },
+    {
+      "label": "TYPE_3",
+      "count": 4251,
+      "share_pct": 0.94
+    },
+    {
+      "label": "TYPE_11",
+      "count": 1156,
+      "share_pct": 0.26
+    },
+    {
+      "label": "TYPE_0",
+      "count": 536,
+      "share_pct": 0.12
+    },
+    {
+      "label": "TYPE_13",
+      "count": 142,
+      "share_pct": 0.03
+    },
+    {
+      "label": "TYPE_5",
+      "count": 127,
+      "share_pct": 0.03
+    },
+    {
+      "label": "TYPE_12",
+      "count": 2,
+      "share_pct": 0.0
+    }
+  ],
+  "source_ips": [
+    {
+      "label": "175.146.199.252",
+      "count": 18472,
+      "share_pct": 4.09
+    },
+    {
+      "label": "2.186.189.218",
+      "count": 11116,
+      "share_pct": 2.46
+    },
+    {
+      "label": "203.178.148.19",
+      "count": 7086,
+      "share_pct": 1.57
+    },
+    {
+      "label": "128.9.168.98",
+      "count": 7046,
+      "share_pct": 1.56
+    },
+    {
+      "label": "129.82.138.44",
+      "count": 6772,
+      "share_pct": 1.5
+    },
+    {
+      "label": "183.91.14.60",
+      "count": 5676,
+      "share_pct": 1.26
+    },
+    {
+      "label": "96.254.171.2",
+      "count": 5413,
+      "share_pct": 1.2
+    },
+    {
+      "label": "68.145.164.27",
+      "count": 2834,
+      "share_pct": 0.63
+    },
+    {
+      "label": "123.151.42.61",
+      "count": 2663,
+      "share_pct": 0.59
+    },
+    {
+      "label": "220.225.17.46",
+      "count": 2605,
+      "share_pct": 0.58
+    }
+  ],
+  "destination_ports": [
+    {
+      "label": "1433",
+      "count": 109425,
+      "share_pct": 24.23
+    },
+    {
+      "label": "Not recorded",
+      "count": 44811,
+      "share_pct": 9.92
+    },
+    {
+      "label": "445",
+      "count": 40611,
+      "share_pct": 8.99
+    },
+    {
+      "label": "3389",
+      "count": 30077,
+      "share_pct": 6.66
+    },
+    {
+      "label": "80",
+      "count": 19575,
+      "share_pct": 4.33
+    },
+    {
+      "label": "56338",
+      "count": 18196,
+      "share_pct": 4.03
+    },
+    {
+      "label": "8080",
+      "count": 15407,
+      "share_pct": 3.41
+    },
+    {
+      "label": "22",
+      "count": 15106,
+      "share_pct": 3.35
+    },
+    {
+      "label": "3306",
+      "count": 14513,
+      "share_pct": 3.21
+    },
+    {
+      "label": "2193",
+      "count": 11116,
+      "share_pct": 2.46
+    }
+  ],
+  "protocol_destination_ports": [
+    {
+      "label": "TCP / 1433",
+      "count": 109425,
+      "share_pct": 24.23
+    },
+    {
+      "label": "ICMP / Not recorded",
+      "count": 44811,
+      "share_pct": 9.92
+    },
+    {
+      "label": "TCP / 445",
+      "count": 40611,
+      "share_pct": 8.99
+    },
+    {
+      "label": "TCP / 3389",
+      "count": 30077,
+      "share_pct": 6.66
+    },
+    {
+      "label": "TCP / 80",
+      "count": 19574,
+      "share_pct": 4.33
+    },
+    {
+      "label": "UDP / 56338",
+      "count": 18196,
+      "share_pct": 4.03
+    },
+    {
+      "label": "TCP / 8080",
+      "count": 15406,
+      "share_pct": 3.41
+    },
+    {
+      "label": "TCP / 22",
+      "count": 15102,
+      "share_pct": 3.34
+    },
+    {
+      "label": "TCP / 3306",
+      "count": 14512,
+      "share_pct": 3.21
+    },
+    {
+      "label": "UDP / 2193",
+      "count": 11116,
+      "share_pct": 2.46
+    }
+  ],
+  "time": {
+    "calendar_days": 190,
+    "nonzero_days": 190,
+    "daily_mean": 2376.74,
+    "daily_median": 2204.5,
+    "peak_day": "2013-07-24",
+    "peak_day_count": 13474,
+    "busiest_weekday": "Wednesday",
+    "busiest_hour_source_time": 7,
+    "source_timezone": "not specified in the CSV",
+    "daily_series": [
+      {
+        "date": "2013-03-03",
+        "count": 117
+      },
+      {
+        "date": "2013-03-04",
+        "count": 1598
+      },
+      {
+        "date": "2013-03-05",
+        "count": 1783
+      },
+      {
+        "date": "2013-03-06",
+        "count": 1603
+      },
+      {
+        "date": "2013-03-07",
+        "count": 1766
+      },
+      {
+        "date": "2013-03-08",
+        "count": 1857
+      },
+      {
+        "date": "2013-03-09",
+        "count": 1754
+      },
+      {
+        "date": "2013-03-10",
+        "count": 1681
+      },
+      {
+        "date": "2013-03-11",
+        "count": 1885
+      },
+      {
+        "date": "2013-03-12",
+        "count": 1830
+      },
+      {
+        "date": "2013-03-13",
+        "count": 1828
+      },
+      {
+        "date": "2013-03-14",
+        "count": 1781
+      },
+      {
+        "date": "2013-03-15",
+        "count": 2030
+      },
+      {
+        "date": "2013-03-16",
+        "count": 2108
+      },
+      {
+        "date": "2013-03-17",
+        "count": 2080
+      },
+      {
+        "date": "2013-03-18",
+        "count": 2010
+      },
+      {
+        "date": "2013-03-19",
+        "count": 2237
+      },
+      {
+        "date": "2013-03-20",
+        "count": 1995
+      },
+      {
+        "date": "2013-03-21",
+        "count": 2694
+      },
+      {
+        "date": "2013-03-22",
+        "count": 1744
+      },
+      {
+        "date": "2013-03-23",
+        "count": 1793
+      },
+      {
+        "date": "2013-03-24",
+        "count": 2049
+      },
+      {
+        "date": "2013-03-25",
+        "count": 1861
+      },
+      {
+        "date": "2013-03-26",
+        "count": 2005
+      },
+      {
+        "date": "2013-03-27",
+        "count": 1839
+      },
+      {
+        "date": "2013-03-28",
+        "count": 1801
+      },
+      {
+        "date": "2013-03-29",
+        "count": 1782
+      },
+      {
+        "date": "2013-03-30",
+        "count": 1885
+      },
+      {
+        "date": "2013-03-31",
+        "count": 2069
+      },
+      {
+        "date": "2013-04-01",
+        "count": 1779
+      },
+      {
+        "date": "2013-04-02",
+        "count": 1908
+      },
+      {
+        "date": "2013-04-03",
+        "count": 1837
+      },
+      {
+        "date": "2013-04-04",
+        "count": 1899
+      },
+      {
+        "date": "2013-04-05",
+        "count": 1744
+      },
+      {
+        "date": "2013-04-06",
+        "count": 2150
+      },
+      {
+        "date": "2013-04-07",
+        "count": 1942
+      },
+      {
+        "date": "2013-04-08",
+        "count": 1809
+      },
+      {
+        "date": "2013-04-09",
+        "count": 1845
+      },
+      {
+        "date": "2013-04-10",
+        "count": 1937
+      },
+      {
+        "date": "2013-04-11",
+        "count": 1799
+      },
+      {
+        "date": "2013-04-12",
+        "count": 1882
+      },
+      {
+        "date": "2013-04-13",
+        "count": 2035
+      },
+      {
+        "date": "2013-04-14",
+        "count": 1956
+      },
+      {
+        "date": "2013-04-15",
+        "count": 2214
+      },
+      {
+        "date": "2013-04-16",
+        "count": 2095
+      },
+      {
+        "date": "2013-04-17",
+        "count": 2489
+      },
+      {
+        "date": "2013-04-18",
+        "count": 2301
+      },
+      {
+        "date": "2013-04-19",
+        "count": 2268
+      },
+      {
+        "date": "2013-04-20",
+        "count": 2395
+      },
+      {
+        "date": "2013-04-21",
+        "count": 2604
+      },
+      {
+        "date": "2013-04-22",
+        "count": 2377
+      },
+      {
+        "date": "2013-04-23",
+        "count": 2494
+      },
+      {
+        "date": "2013-04-24",
+        "count": 2070
+      },
+      {
+        "date": "2013-04-25",
+        "count": 2086
+      },
+      {
+        "date": "2013-04-26",
+        "count": 2169
+      },
+      {
+        "date": "2013-04-27",
+        "count": 2219
+      },
+      {
+        "date": "2013-04-28",
+        "count": 2470
+      },
+      {
+        "date": "2013-04-29",
+        "count": 2343
+      },
+      {
+        "date": "2013-04-30",
+        "count": 2260
+      },
+      {
+        "date": "2013-05-01",
+        "count": 2148
+      },
+      {
+        "date": "2013-05-02",
+        "count": 1932
+      },
+      {
+        "date": "2013-05-03",
+        "count": 2222
+      },
+      {
+        "date": "2013-05-04",
+        "count": 2279
+      },
+      {
+        "date": "2013-05-05",
+        "count": 2221
+      },
+      {
+        "date": "2013-05-06",
+        "count": 2736
+      },
+      {
+        "date": "2013-05-07",
+        "count": 2284
+      },
+      {
+        "date": "2013-05-08",
+        "count": 2574
+      },
+      {
+        "date": "2013-05-09",
+        "count": 2292
+      },
+      {
+        "date": "2013-05-10",
+        "count": 2258
+      },
+      {
+        "date": "2013-05-11",
+        "count": 2185
+      },
+      {
+        "date": "2013-05-12",
+        "count": 2228
+      },
+      {
+        "date": "2013-05-13",
+        "count": 2122
+      },
+      {
+        "date": "2013-05-14",
+        "count": 2072
+      },
+      {
+        "date": "2013-05-15",
+        "count": 2069
+      },
+      {
+        "date": "2013-05-16",
+        "count": 2169
+      },
+      {
+        "date": "2013-05-17",
+        "count": 2242
+      },
+      {
+        "date": "2013-05-18",
+        "count": 4817
+      },
+      {
+        "date": "2013-05-19",
+        "count": 2244
+      },
+      {
+        "date": "2013-05-20",
+        "count": 2481
+      },
+      {
+        "date": "2013-05-21",
+        "count": 1852
+      },
+      {
+        "date": "2013-05-22",
+        "count": 2004
+      },
+      {
+        "date": "2013-05-23",
+        "count": 2112
+      },
+      {
+        "date": "2013-05-24",
+        "count": 2230
+      },
+      {
+        "date": "2013-05-25",
+        "count": 2317
+      },
+      {
+        "date": "2013-05-26",
+        "count": 2136
+      },
+      {
+        "date": "2013-05-27",
+        "count": 2099
+      },
+      {
+        "date": "2013-05-28",
+        "count": 2237
+      },
+      {
+        "date": "2013-05-29",
+        "count": 2347
+      },
+      {
+        "date": "2013-05-30",
+        "count": 2061
+      },
+      {
+        "date": "2013-05-31",
+        "count": 2038
+      },
+      {
+        "date": "2013-06-01",
+        "count": 2090
+      },
+      {
+        "date": "2013-06-02",
+        "count": 1919
+      },
+      {
+        "date": "2013-06-03",
+        "count": 2162
+      },
+      {
+        "date": "2013-06-04",
+        "count": 2050
+      },
+      {
+        "date": "2013-06-05",
+        "count": 2181
+      },
+      {
+        "date": "2013-06-06",
+        "count": 1980
+      },
+      {
+        "date": "2013-06-07",
+        "count": 1925
+      },
+      {
+        "date": "2013-06-08",
+        "count": 1814
+      },
+      {
+        "date": "2013-06-09",
+        "count": 2018
+      },
+      {
+        "date": "2013-06-10",
+        "count": 2311
+      },
+      {
+        "date": "2013-06-11",
+        "count": 2100
+      },
+      {
+        "date": "2013-06-12",
+        "count": 1935
+      },
+      {
+        "date": "2013-06-13",
+        "count": 1988
+      },
+      {
+        "date": "2013-06-14",
+        "count": 1984
+      },
+      {
+        "date": "2013-06-15",
+        "count": 2165
+      },
+      {
+        "date": "2013-06-16",
+        "count": 2206
+      },
+      {
+        "date": "2013-06-17",
+        "count": 2069
+      },
+      {
+        "date": "2013-06-18",
+        "count": 2021
+      },
+      {
+        "date": "2013-06-19",
+        "count": 2930
+      },
+      {
+        "date": "2013-06-20",
+        "count": 2216
+      },
+      {
+        "date": "2013-06-21",
+        "count": 2155
+      },
+      {
+        "date": "2013-06-22",
+        "count": 2162
+      },
+      {
+        "date": "2013-06-23",
+        "count": 2092
+      },
+      {
+        "date": "2013-06-24",
+        "count": 2179
+      },
+      {
+        "date": "2013-06-25",
+        "count": 2090
+      },
+      {
+        "date": "2013-06-26",
+        "count": 2704
+      },
+      {
+        "date": "2013-06-27",
+        "count": 2437
+      },
+      {
+        "date": "2013-06-28",
+        "count": 2320
+      },
+      {
+        "date": "2013-06-29",
+        "count": 2362
+      },
+      {
+        "date": "2013-06-30",
+        "count": 2288
+      },
+      {
+        "date": "2013-07-01",
+        "count": 2229
+      },
+      {
+        "date": "2013-07-02",
+        "count": 2243
+      },
+      {
+        "date": "2013-07-03",
+        "count": 2065
+      },
+      {
+        "date": "2013-07-04",
+        "count": 2179
+      },
+      {
+        "date": "2013-07-05",
+        "count": 2152
+      },
+      {
+        "date": "2013-07-06",
+        "count": 2101
+      },
+      {
+        "date": "2013-07-07",
+        "count": 2858
+      },
+      {
+        "date": "2013-07-08",
+        "count": 3284
+      },
+      {
+        "date": "2013-07-09",
+        "count": 2346
+      },
+      {
+        "date": "2013-07-10",
+        "count": 2579
+      },
+      {
+        "date": "2013-07-11",
+        "count": 2577
+      },
+      {
+        "date": "2013-07-12",
+        "count": 2370
+      },
+      {
+        "date": "2013-07-13",
+        "count": 2367
+      },
+      {
+        "date": "2013-07-14",
+        "count": 2513
+      },
+      {
+        "date": "2013-07-15",
+        "count": 2370
+      },
+      {
+        "date": "2013-07-16",
+        "count": 2487
+      },
+      {
+        "date": "2013-07-17",
+        "count": 2186
+      },
+      {
+        "date": "2013-07-18",
+        "count": 2337
+      },
+      {
+        "date": "2013-07-19",
+        "count": 2528
+      },
+      {
+        "date": "2013-07-20",
+        "count": 2281
+      },
+      {
+        "date": "2013-07-21",
+        "count": 2063
+      },
+      {
+        "date": "2013-07-22",
+        "count": 3058
+      },
+      {
+        "date": "2013-07-23",
+        "count": 3868
+      },
+      {
+        "date": "2013-07-24",
+        "count": 13474
+      },
+      {
+        "date": "2013-07-25",
+        "count": 2619
+      },
+      {
+        "date": "2013-07-26",
+        "count": 2474
+      },
+      {
+        "date": "2013-07-27",
+        "count": 2137
+      },
+      {
+        "date": "2013-07-28",
+        "count": 2087
+      },
+      {
+        "date": "2013-07-29",
+        "count": 2297
+      },
+      {
+        "date": "2013-07-30",
+        "count": 2327
+      },
+      {
+        "date": "2013-07-31",
+        "count": 2372
+      },
+      {
+        "date": "2013-08-01",
+        "count": 2166
+      },
+      {
+        "date": "2013-08-02",
+        "count": 2230
+      },
+      {
+        "date": "2013-08-03",
+        "count": 2294
+      },
+      {
+        "date": "2013-08-04",
+        "count": 3302
+      },
+      {
+        "date": "2013-08-05",
+        "count": 2314
+      },
+      {
+        "date": "2013-08-06",
+        "count": 2184
+      },
+      {
+        "date": "2013-08-07",
+        "count": 2937
+      },
+      {
+        "date": "2013-08-08",
+        "count": 2735
+      },
+      {
+        "date": "2013-08-09",
+        "count": 2316
+      },
+      {
+        "date": "2013-08-10",
+        "count": 2522
+      },
+      {
+        "date": "2013-08-11",
+        "count": 2817
+      },
+      {
+        "date": "2013-08-12",
+        "count": 3313
+      },
+      {
+        "date": "2013-08-13",
+        "count": 2654
+      },
+      {
+        "date": "2013-08-14",
+        "count": 2571
+      },
+      {
+        "date": "2013-08-15",
+        "count": 2534
+      },
+      {
+        "date": "2013-08-16",
+        "count": 2197
+      },
+      {
+        "date": "2013-08-17",
+        "count": 2275
+      },
+      {
+        "date": "2013-08-18",
+        "count": 2353
+      },
+      {
+        "date": "2013-08-19",
+        "count": 2192
+      },
+      {
+        "date": "2013-08-20",
+        "count": 2402
+      },
+      {
+        "date": "2013-08-21",
+        "count": 2217
+      },
+      {
+        "date": "2013-08-22",
+        "count": 2226
+      },
+      {
+        "date": "2013-08-23",
+        "count": 2249
+      },
+      {
+        "date": "2013-08-24",
+        "count": 2239
+      },
+      {
+        "date": "2013-08-25",
+        "count": 2098
+      },
+      {
+        "date": "2013-08-26",
+        "count": 11346
+      },
+      {
+        "date": "2013-08-27",
+        "count": 11848
+      },
+      {
+        "date": "2013-08-28",
+        "count": 2291
+      },
+      {
+        "date": "2013-08-29",
+        "count": 2203
+      },
+      {
+        "date": "2013-08-30",
+        "count": 2342
+      },
+      {
+        "date": "2013-08-31",
+        "count": 2437
+      },
+      {
+        "date": "2013-09-01",
+        "count": 2327
+      },
+      {
+        "date": "2013-09-02",
+        "count": 2546
+      },
+      {
+        "date": "2013-09-03",
+        "count": 2415
+      },
+      {
+        "date": "2013-09-04",
+        "count": 2504
+      },
+      {
+        "date": "2013-09-05",
+        "count": 2526
+      },
+      {
+        "date": "2013-09-06",
+        "count": 2694
+      },
+      {
+        "date": "2013-09-07",
+        "count": 2544
+      },
+      {
+        "date": "2013-09-08",
+        "count": 691
+      }
+    ]
+  },
+  "prediction": {
+    "target": "next calendar day's incident observation count",
+    "last_observed_day": "2013-09-08",
+    "forecast_date": "2013-09-09",
+    "chronological_split_train_days": 152,
+    "chronological_split_test_days": 38,
+    "test_period_start": "2013-08-02",
+    "test_period_end": "2013-09-08",
+    "methods": {
+      "last_day_naive": {
+        "mae": 763.342,
+        "rmse": 2203.998
+      },
+      "trailing_7_day_mean": {
+        "mae": 1115.004,
+        "rmse": 2291.054
+      }
+    },
+    "selected_method": "last_day_naive",
+    "forecast_value": 691.0,
+    "last_day_baseline": 691.0,
+    "training_90th_percentile_warning_threshold": 2526.5,
+    "warning_triggered": false
+  }
+}

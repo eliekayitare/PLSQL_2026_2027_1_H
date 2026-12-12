@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A beginner-friendly Oracle SQL Developer setup tutorial with a saved checklist and progress bar for the Cyber Incident Tracker project.">
+  <title>Cyber Incident Tracker — Setup Checklist</title>
+  <style>
+    :root { color-scheme:light; --green:#04aa6d; --green-dark:#078957; --ink:#202a35; --muted:#5c6875; --line:#d8dee5; --paper:#fff; --page:#f5f7f9; --blue:#dff2fd; --amber:#fff4d6; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:78px; }
+    body { margin:0; background:var(--page); color:var(--ink); font:16px/1.62 "Segoe UI",Arial,sans-serif; }
+    .topbar { position:sticky; top:0; z-index:10; min-height:62px; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:8px 24px; box-shadow:0 2px 5px #0002; }
+    .brand { display:flex; align-items:center; gap:11px; font-size:1.02rem; font-weight:700; letter-spacing:.02em; }
+    .brand-mark { width:38px; height:38px; border:2px solid #fff; border-radius:7px; display:grid; place-items:center; font-size:.88rem; }
+    .brand small { display:block; font-size:.69rem; font-weight:500; letter-spacing:.1em; opacity:.9; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    button { font:inherit; cursor:pointer; }
+    .print-btn { border:1px solid #fff; background:#fff; color:#126342; font-weight:700; border-radius:5px; padding:7px 12px; }
+    .layout { display:grid; grid-template-columns:285px minmax(0,1fr); max-width:1480px; margin:auto; min-height:calc(100vh - 62px); }
+    .sidebar { position:sticky; top:62px; align-self:start; height:calc(100vh - 62px); overflow-y:auto; padding:20px 14px 30px; background:#fff; border-right:1px solid var(--line); }
+    .side-title { margin:2px 10px 12px; color:#58636f; font-size:.78rem; font-weight:800; letter-spacing:.09em; }
+    .progress-card { padding:14px; background:#f0f9f5; border:1px solid #c6e9d7; border-radius:8px; margin:0 5px 18px; }
+    .progress-line { display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:.92rem; }
+    progress { width:100%; height:13px; margin:10px 0 4px; accent-color:var(--green); }
+    .save-note { display:block; color:var(--muted); font-size:.78rem; line-height:1.4; margin:4px 0 9px; }
+    .reset-btn { border:0; background:transparent; color:#246b50; padding:2px 0; text-decoration:underline; font-size:.84rem; }
+    .step-nav { display:grid; gap:3px; }
+    .step-link { display:grid; grid-template-columns:30px minmax(0,1fr) 18px; align-items:center; gap:9px; padding:9px 10px; color:#27323e; text-decoration:none; border-radius:6px; font-size:.92rem; }
+    .step-link:hover,.step-link:focus { background:#e9f7f0; outline:2px solid transparent; }
+    .nav-number { width:27px; height:27px; display:grid; place-items:center; border-radius:50%; background:#edf0f3; color:#4f5b67; font-weight:700; font-size:.78rem; }
+    .step-link.done .nav-number { background:var(--green); color:#fff; }
+    .nav-check { color:var(--green-dark); font-weight:900; }
+    .step-link.done .nav-check::after { content:"✓"; }
+    .optional-link { margin-top:9px; border-top:1px solid var(--line); padding-top:12px; }
+    .side-help { margin:20px 10px 0; padding:12px; background:#f4f7fa; border-radius:6px; color:#58636f; font-size:.82rem; }
+    .content { min-width:0; width:min(100%,1000px); padding:26px clamp(18px,4vw,54px) 55px; }
+    .breadcrumbs { color:#697684; font-size:.87rem; margin:2px 0 12px; }
+    .intro { padding:24px 26px; background:#fff; border:1px solid var(--line); border-radius:8px; margin:0 0 18px; }
+    .intro h1 { margin:0; line-height:1.2; font-size:clamp(1.8rem,3vw,2.45rem); }
+    .intro p { max-width:760px; margin:12px 0 0; color:#52606d; }
+    .intro-progress { display:none; }
+    section,.callout,.step { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:21px 24px; margin:16px 0; box-shadow:0 2px 7px #1e29330a; }
+    h2 { margin:0 0 12px; font-size:1.3rem; line-height:1.3; }
+    h3 { margin:20px 0 6px; font-size:1.05rem; }
+    p { margin:8px 0; }
+    ul,ol { padding-left:24px; }
+    li { margin:6px 0; }
+    .callout { border-left:5px solid #2196f3; background:var(--blue); }
+    .callout strong { color:#145b83; }
+    .good { border-left-color:var(--green); background:#e9f7ef; }
+    .warn { border-left-color:#e2a400; background:var(--amber); }
+    .step { scroll-margin-top:78px; border-top:4px solid #a7dfc3; }
+    .step.completed { border-top-color:var(--green); }
+    .step-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+    .step-label { color:#39765d; font-size:.76rem; font-weight:800; letter-spacing:.1em; }
+    .mark-done { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid #c8d0d8; border-radius:5px; background:#fff; color:#394653; font-size:.86rem; font-weight:650; cursor:pointer; white-space:nowrap; }
+    .mark-done:has(input:checked) { background:#e7f6ed; border-color:#8acda9; color:#126342; }
+    .mark-done input { width:17px; height:17px; accent-color:var(--green); }
+    code,pre { font-family:Consolas,"Courier New",monospace; }
+    code { overflow-wrap:anywhere; background:#eef1f4; border-radius:3px; padding:2px 5px; }
+    pre { overflow:auto; padding:14px 16px; background:#25313d; color:#f0f5f9; border-radius:6px; line-height:1.5; font-size:.88rem; }
+    pre code { background:transparent; padding:0; color:inherit; }
+    kbd { background:#edf0f2; border:1px solid #cbd2d8; border-radius:4px; box-shadow:0 1px #aab3bb; padding:1px 6px; font-size:.9em; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; }
+    th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:10px; }
+    th { background:#f1f4f6; }
+    .pill { display:inline-block; padding:3px 10px; margin:3px; border-radius:3px; background:#e8f5ee; color:#236b4b; font-size:.87rem; }
+    .small { color:var(--muted); font-size:.92rem; }
+    a { color:#11734d; }
+    details { margin-top:12px; }
+    summary { color:#126342; font-weight:700; cursor:pointer; }
+    footer { color:var(--muted); font-size:.88rem; text-align:center; margin:25px auto; }
+    @media (max-width:850px) { .layout { grid-template-columns:230px minmax(0,1fr); } .sidebar { padding-left:9px; padding-right:9px; } .content { padding:20px 17px 40px; } }
+    @media (max-width:650px) { .topbar { padding:8px 13px; } .brand { font-size:.88rem; } .brand small { font-size:.6rem; } .brand-mark { width:34px; height:34px; } .layout { display:block; } .sidebar { position:static; height:auto; overflow:visible; border-right:0; border-bottom:1px solid var(--line); padding:12px; } .side-title,.side-help { display:none; } .progress-card { margin:0 0 9px; padding:10px 12px; } .save-note { margin:2px 0 4px; } .step-nav { display:flex; overflow-x:auto; padding-bottom:3px; } .step-link { flex:0 0 auto; grid-template-columns:26px auto; gap:6px; padding:5px 8px; font-size:.82rem; background:#f4f7f9; } .step-link .nav-check { display:none; } .nav-number { width:24px; height:24px; } .optional-link { border-top:0; margin:0; padding:0; } .intro-progress { display:block; margin-top:15px; padding:10px; border-radius:6px; background:#f0f9f5; } section,.callout,.step { padding:17px; } .step-top { align-items:flex-start; flex-direction:column; } table,tbody,tr,td { display:block; } th { display:none; } td { border-bottom:0; padding:5px 8px; } tr { border-bottom:1px solid var(--line); padding:8px 0; } }
+    @media print { body { background:#fff; } .topbar { position:static; background:#fff; color:#111; box-shadow:none; border-bottom:2px solid var(--green); } .print-btn,.sidebar,.mark-done { display:none!important; } .layout { display:block; } .content { width:100%; max-width:none; padding:10px; } section,.callout,.step { box-shadow:none; break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">CT</span><span>CYBER INCIDENT TRACKER<small>BEGINNER SETUP TUTORIAL</small></span></div>
+    <div class="top-actions"><button class="print-btn" onclick="window.print()">Print / Save PDF</button></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="side-title">SETUP CHECKLIST</p>
+      <div class="progress-card">
+        <div class="progress-line"><span id="progress-count">0 of 8 steps done</span><span id="progress-percent">0%</span></div>
+        <progress id="setup-progress" value="0" max="8" aria-label="Setup completion"></progress>
+        <span id="save-note" class="save-note" aria-live="polite">Progress saves in this browser on this computer.</span>
+        <button id="reset-progress" class="reset-btn" type="button">Reset all checkboxes</button>
+      </div>
+      <nav class="step-nav" aria-label="Setup steps">
+        <a class="step-link" href="#step-1"><span class="nav-number">1</span><span>Get Oracle access</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-2"><span class="nav-number">2</span><span>Install SQL files</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-3"><span class="nav-number">3</span><span>Prepare the CSV</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-4"><span class="nav-number">4</span><span>Set up accounts</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-5"><span class="nav-number">5</span><span>Create app user</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-6"><span class="nav-number">6</span><span>Connect app to Oracle</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-7"><span class="nav-number">7</span><span>Start the app</span><span class="nav-check"></span></a>
+        <a class="step-link" href="#step-8"><span class="nav-number">8</span><span>Load data & present</span><span class="nav-check"></span></a>
+        <a class="step-link optional-link" href="#optional-ai"><span class="nav-number">+</span><span>Optional: local AI</span><span class="nav-check"></span></a>
+      </nav>
+      <div class="side-help">Need help? Copy the exact Oracle error and ask your teacher or DBA. Never send them your passwords.</div>
+    </aside>
+    <main class="content">
+    <p class="breadcrumbs">Home › Project guide › Setup</p>
+    <section class="intro">
+      <h1>Set up the project</h1>
+      <p>A simple, step-by-step guide for someone who knows Oracle SQL Developer and is new to Python, Oracle connections, or this project.</p>
+      <p><span class="pill">Oracle</span><span class="pill">SQL Developer</span><span class="pill">Streamlit demo</span><span class="pill">Real CSV data</span></p>
+      <div class="intro-progress"><div class="progress-line"><span id="mobile-progress-count">0 of 8 steps done</span><span id="mobile-progress-percent">0%</span></div><progress id="mobile-setup-progress" value="0" max="8" aria-label="Setup completion"></progress></div>
+    </section>
+    <div class="callout good">
+      <strong>One file to send:</strong> send <code>cyber_incident_tracker_project.zip</code>. It contains the project guide, HTML guide, SQL scripts, original data file, Python app, notebook, report, screenshots, and setup templates. The HTML guide by itself explains the steps, but it does not contain all project files.
+    </div>
+
+    <section>
+      <h2>What you need before starting</h2>
+      <ul>
+        <li>The ZIP file, extracted into a normal folder on your computer.</li>
+        <li>An Oracle Database connection from your school, teacher, or database administrator (DBA).</li>
+        <li>Oracle SQL Developer, which you already know how to use.</li>
+        <li>Python 3.10 or newer on the computer that will run the web demo.</li>
+        <li>A DBA or teacher who can create an Oracle server folder and grant a few database permissions.</li>
+      </ul>
+      <p class="small">The project already includes its real CSV file. The CSV has about 451,000 old honeypot observations from 2013. It is for the class project, not current security warnings.</p>
+    </section>
+
+    <section>
+      <h2>First: know the three kinds of login</h2>
+      <table>
+        <thead><tr><th>Login</th><th>What it is for</th><th>Where you use it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Project schema</strong></td><td>Owns the tables and runs the SQL setup files.</td><td>SQL Developer</td></tr>
+          <tr><td><strong>Oracle reader and writer</strong></td><td>Two technical Oracle accounts the web app uses to read approved views and call PL/SQL actions.</td><td>Saved privately in the app's <code>.env</code> file</td></tr>
+          <tr><td><strong>Project app user</strong></td><td>Your named account in this project, with a role such as SECURITY_ANALYST.</td><td>Sign-in box in the web app</td></tr>
+        </tbody>
+      </table>
+      <p><strong>These passwords are different.</strong> Do not put the project schema password in the web app sign-in box.</p>
+    </section>
+
+    <div class="callout">
+      <strong>How the data moves:</strong> CSV on the Oracle server → external table → staging rows → PL/SQL cleans and checks each row → approved database tables and views → dashboard and question answers. Rows that fail cleaning stay saved with a reason.
+    </div>
+
+    <div class="steps">
+      <section class="step" id="step-1" data-step="1">
+        <div class="step-top"><span class="step-label">STEP 1 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="1"> Mark this step done</label></div>
+        <h2>Send your DBA this short request</h2>
+        <p>Ask your teacher or DBA for:</p>
+        <ul>
+          <li>Oracle server <strong>host</strong>, <strong>port</strong>, and <strong>service name</strong>. Also get a project schema username and password.</li>
+          <li>The project schema needs permission to create the secure login context. The database setup file calls this <code>CREATE ANY CONTEXT</code>.</li>
+          <li>A server folder Oracle can read for the CSV, called <code>DATA_DIR</code>, with READ and WRITE permission for the project schema.</li>
+          <li>Two Oracle connection accounts named <code>CYBER_AI_READER</code> and <code>CYBER_ANALYST_WRITER</code>, each with <code>CREATE SESSION</code>.</li>
+          <li>Have them put <code>AWS_Honeypot_marx-geo.csv</code> into that Oracle server folder. The file is inside the project folder at <code>data/raw/</code>.</li>
+        </ul>
+        <p class="small">The Oracle folder is on the database server. It is not automatically the Downloads folder or Documents folder on your laptop. The external-table setup and import will fail until the DBA puts the CSV where the server can read it.</p>
+        <details>
+          <summary>Example SQL for the DBA (they choose the real folder and passwords)</summary>
+          <pre><code>-- Run by the DBA. Replace the folder, schema and passwords.
+GRANT CREATE ANY CONTEXT TO PROJECT_SCHEMA;
+
+CREATE OR REPLACE DIRECTORY DATA_DIR AS '/folder/on/oracle-server/cyber-data';
+GRANT READ, WRITE ON DIRECTORY DATA_DIR TO PROJECT_SCHEMA;
+
+CREATE USER CYBER_AI_READER IDENTIFIED BY "choose-a-strong-reader-password";
+GRANT CREATE SESSION TO CYBER_AI_READER;
+CREATE USER CYBER_ANALYST_WRITER IDENTIFIED BY "choose-a-strong-writer-password";
+GRANT CREATE SESSION TO CYBER_ANALYST_WRITER;</code></pre>
+          <p class="small">The folder path above is only an example. Ask the DBA to use the correct path for the Oracle server. Do not run these DBA commands unless your teacher or DBA has told you that you have permission.</p>
+        </details>
+      </section>
+
+      <section class="step" id="step-2" data-step="2">
+        <div class="step-top"><span class="step-label">STEP 2 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="2"> Mark this step done</label></div>
+        <h2>Unzip the project and open SQL Developer</h2>
+        <ol>
+          <li>On Windows, right-click <code>cyber_incident_tracker_project.zip</code> and choose <strong>Extract All</strong>.</li>
+          <li>Open SQL Developer and connect using the project schema username and password from your DBA.</li>
+          <li>In the extracted project folder, find the <code>sql</code> folder.</li>
+        </ol>
+        <p><strong>Run the main setup:</strong> open <code>sql/install.sql</code> in SQL Developer and press <kbd>F5</kbd> (Run Script). Wait for the message that installation completed. Read the Script Output panel if an error appears.</p>
+        <p>This creates the tables, rules, security packages, triggers and reporting views. Run it as the project schema owner.</p>
+      </section>
+
+      <section class="step" id="step-3" data-step="3">
+        <div class="step-top"><span class="step-label">STEP 3 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="3"> Mark this step done</label></div>
+        <h2>Set up the CSV table and first administrator</h2>
+        <ol>
+          <li>After the DBA has created <code>DATA_DIR</code> and put the CSV there, open <code>sql/07_external_table.sql</code> in SQL Developer and press <kbd>F5</kbd>.</li>
+          <li>Open <code>sql/bootstrap_admin.sql</code> and press <kbd>F5</kbd>. Enter a username and a strong password of at least 12 characters when asked. This creates the first <code>SYSTEM_ADMIN</code> application user.</li>
+        </ol>
+        <p class="small">On your own local Oracle XE you can instead run <code>sql/create_admin_and_user.sql</code>, which creates the administrator and an analyst account for the web app in one step. Run the bootstrap file only once, while there are no application users. If someone has already created the first administrator, skip this step.</p>
+        <div class="callout warn"><strong>If you see a permission error:</strong> stop and send the error text to your teacher or DBA. Do not keep rerunning setup commands with different accounts. Most setup errors mean the DBA permission, server folder, or account is missing.</div>
+      </section>
+
+      <section class="step" id="step-4" data-step="4">
+        <div class="step-top"><span class="step-label">STEP 4 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="4"> Mark this step done</label></div>
+        <h2>Give the web app its safe Oracle permissions</h2>
+        <p>Ask your DBA to create the reader and writer database accounts from Step 1 first. Then connect to SQL Developer as the project schema owner, open <code>sql/10_view_only_grants.sql</code>, and press <kbd>F5</kbd>.</p>
+        <p>The reader account can select from approved views. The writer account can run the project's PL/SQL actions. Neither account can directly change project tables.</p>
+        <div class="callout warn"><strong>Do not run the grants file before the DBA creates both Oracle accounts.</strong> If it reports that a user does not exist, ask your DBA to finish creating the accounts, then run this file again.</div>
+      </section>
+
+      <section class="step" id="step-5" data-step="5">
+        <div class="step-top"><span class="step-label">STEP 5 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="5"> Mark this step done</label></div>
+        <h2>Create the account you will use in the web app</h2>
+        <p>Connect as the project schema owner in SQL Developer. Open a worksheet, change the example names/passwords, then run with <kbd>F5</kbd>:</p>
+        <pre><code>SET SERVEROUTPUT ON
+BEGIN
+  cyber_ui_pkg.login('YOUR_ADMIN_USERNAME','YOUR_ADMIN_PASSWORD');
+  cyber_ui_pkg.register_user(
+    'PRESENTER',
+    'replace-this-with-a-12-character-password',
+    'SECURITY_ANALYST'
+  );
+  COMMIT;
+END;
+/</code></pre>
+        <p>Use the new <code>PRESENTER</code> username and password in the web app. Replace the example admin login and password before running. Do not send real passwords by email or put them in this HTML guide.</p>
+        <p class="small">The project also supports other roles. The PL/SQL packages check the user's role for each action; for example, only an authorized importer or system admin can import the data.</p>
+      </section>
+
+      <section class="step" id="step-6" data-step="6">
+        <div class="step-top"><span class="step-label">STEP 6 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="6"> Mark this step done</label></div>
+        <h2>Tell the web app how to find Oracle</h2>
+        <p>Ask your DBA for the host, port, and service name. A connection address looks like:</p>
+        <pre><code>db.example.edu:1521/orclpdb1</code></pre>
+        <p>This is called the Oracle DSN. Use the address your DBA gives you, not the example above.</p>
+        <ol>
+          <li>In the project folder, copy <code>.env.example</code> and name the copy <code>.env</code>.</li>
+          <li>Open <code>.env</code> in Notepad.</li>
+          <li>Replace the example DSNs and passwords with the DBA's Oracle reader and writer details.</li>
+          <li>Save the file. Keep it private; it holds database passwords and should not be sent to GitHub.</li>
+        </ol>
+        <pre><code>CYBER_AI_DSN=db.example.edu:1521/orclpdb1
+CYBER_AI_USER=CYBER_AI_READER
+CYBER_AI_PASSWORD=the-reader-password-from-the-DBA
+
+CYBER_WRITER_DSN=db.example.edu:1521/orclpdb1
+CYBER_WRITER_USER=CYBER_ANALYST_WRITER
+CYBER_WRITER_PASSWORD=the-writer-password-from-the-DBA</code></pre>
+        <p>Use the same DSN for both if your DBA says both accounts use the same database service. Leave the optional Ollama lines in the file as they are for now. The <code>CYBER_SCHEMA=CYBER_OWNER</code> line tells the app which schema owns the project packages and views; set it to your project schema name if it differs.</p>
+        <p class="small">For a real password containing a # sign, spaces, or quote marks, ask your DBA for a simple temporary password for the demo or put the value in double quotes in <code>.env</code>.</p>
+      </section>
+
+      <section class="step" id="step-7" data-step="7">
+        <div class="step-top"><span class="step-label">STEP 7 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="7"> Mark this step done</label></div>
+        <h2>Install and start the presentation app</h2>
+        <p>On Windows, open PowerShell in the extracted project folder. An easy way is to open that folder in File Explorer, click the address bar, type <code>powershell</code>, then press Enter.</p>
+        <p>Run these commands one at a time. They create a private Python setup, install the free packages, and start the local web page. If the <code>.venv</code> folder already exists, skip the first command.</p>
+        <pre><code>py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py</code></pre>
+        <p>Your <code>.env</code> file was created in Step 6. Do not copy over it; that could erase the connection details.</p>
+        <p>Your browser should open the Cyber Incident Tracker. Sign in with the <strong>project app user</strong> you created in the previous step.</p>
+        <p class="small">Streamlit runs on your computer for the presentation. The Python app connects to Oracle using the DSN and technical accounts in <code>.env</code>. The Oracle database remains the place where project data and rules live.</p>
+      </section>
+
+      <section class="step" id="step-8" data-step="8">
+        <div class="step-top"><span class="step-label">STEP 8 OF 8</span><label class="mark-done"><input type="checkbox" data-step-check="8"> Mark this step done</label></div>
+        <h2>Load the real data and try the pages</h2>
+        <p>Before importing, make sure the DBA has put the CSV on the Oracle server in <code>DATA_DIR</code>. Sign in as the initial System Administrator (or another authorized importer), open <strong>Import data</strong>, and click <strong>Run PL/SQL import</strong>. The file contains over 450,000 rows, so Oracle may take several minutes. <strong>Click the button once and wait</strong> until the status shows PROMOTED; running the import twice loads the data twice. Use the administrator account, because the analyst role cannot import.</p>
+        <p>Then use these pages:</p>
+        <ul>
+          <li><strong>Dashboard:</strong> view the number of records, countries, protocols and dates.</li>
+          <li><strong>Ask the system:</strong> ask “Which countries have the most recorded events?” or “How many rows were rejected?”</li>
+          <li><strong>Forecast:</strong> compare two ways to estimate the next day's count and save the selected forecast.</li>
+          <li><strong>Investigations:</strong> add a note, request a status change with a reason, or acknowledge an alert.</li>
+          <li><strong>Import data:</strong> run the load and see rows loaded or rejected.</li>
+        </ul>
+        <div class="callout"><strong>AI and safety:</strong> the question feature reads only the project's approved database views. It cannot change database records. If the optional local AI model is not installed, the app still gives a short answer made directly from those database results.</div>
+      </section>
+
+      <section class="step" id="optional-ai">
+        <h2>Optional: turn on the local AI model</h2>
+        <p>The app can send approved view results to a free local model so answers sound more conversational. You can skip this; the system still answers using a built-in data-based response.</p>
+        <ol>
+          <li>Install Ollama from <a href="https://ollama.com/">ollama.com</a>.</li>
+          <li>Open PowerShell and run <code>ollama pull llama3.2:3b</code> once. This downloads the model to your computer.</li>
+          <li>Leave the Ollama app running during the presentation. The project's default <code>.env</code> settings already point to it.</li>
+        </ol>
+        <p class="small">The AI question code selects from fixed, approved database views. It does not run SQL written by the person asking a question and cannot make database changes.</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>Quick help when something fails</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>ORA-01017, invalid username/password</td><td>A database password or database username is wrong.</td><td>Check the reader/writer values in <code>.env</code>. Remember, the web app sign-in uses a different project app password.</td></tr>
+          <tr><td>ORA-12514 or cannot connect</td><td>The service name, host, port, or network address is wrong.</td><td>Ask the DBA for the exact host, port and service name. Test that same connection in SQL Developer.</td></tr>
+          <tr><td>ORA-01031, insufficient privileges</td><td>A database permission is missing.</td><td>Send the full error to the DBA. Ask them to check the required schema permissions and account grants.</td></tr>
+          <tr><td>External table or file error</td><td>Oracle cannot find or read the CSV on the database server.</td><td>Ask the DBA to verify <code>DATA_DIR</code>, its folder path and file permissions. The exact filename is <code>AWS_Honeypot_marx-geo.csv</code>.</td></tr>
+          <tr><td>“Action denied” or role needed</td><td>Your project app user does not have permission for that action.</td><td>Ask the System Administrator to assign the correct project role. The database blocks unauthorized actions even when called from the web app.</td></tr>
+          <tr><td>Dashboard says no observations</td><td>The data has not been imported yet.</td><td>Finish the external table setup, then use the Import data page.</td></tr>
+        </tbody>
+      </table>
+      <p>For Oracle connection string examples, see the <a href="https://python-oracledb.readthedocs.io/en/stable/user_guide/connection_handling.html">python-oracledb connection guide</a>. For running the web page, see <a href="https://docs.streamlit.io/get-started/installation/command-line">Streamlit's install and run guide</a>.</p>
+    </section>
+
+    <div class="callout warn">
+      <strong>Important:</strong> this project folder does not have your school's Oracle server address or passwords. The DBA must provide them. Until the database scripts, grants, and server-side CSV folder are set up, the web app cannot show live Oracle data.
+    </div>
+    <footer>Cyber Incident Tracker · Student project setup guide · Keep real passwords private</footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const storageKey = "cyberIncidentTrackerBeginnerSetupProgressV1";
+      const checkboxes = Array.from(document.querySelectorAll("[data-step-check]"));
+      const storageNote = document.getElementById("save-note");
+      let storageWorks = true;
+
+      function readSavedSteps() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (error) {
+          storageWorks = false;
+          return {};
+        }
+      }
+
+      function updateProgress() {
+        const total = checkboxes.length;
+        const completed = checkboxes.filter(box => box.checked).length;
+        const percent = total ? Math.round((completed / total) * 100) : 0;
+        const countText = `${completed} of ${total} steps done`;
+        document.getElementById("progress-count").textContent = countText;
+        document.getElementById("progress-percent").textContent = `${percent}%`;
+        document.getElementById("setup-progress").value = completed;
+        document.getElementById("mobile-progress-count").textContent = countText;
+        document.getElementById("mobile-progress-percent").textContent = `${percent}%`;
+        document.getElementById("mobile-setup-progress").value = completed;
+
+        checkboxes.forEach(box => {
+          const stepNumber = box.dataset.stepCheck;
+          const step = document.querySelector(`[data-step="${stepNumber}"]`);
+          const link = document.querySelector(`.step-link[href="#step-${stepNumber}"]`);
+          if (step) step.classList.toggle("completed", box.checked);
+          if (link) link.classList.toggle("done", box.checked);
+        });
+      }
+
+      function saveProgress() {
+        const saved = {};
+        checkboxes.forEach(box => { saved[box.dataset.stepCheck] = box.checked; });
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(saved));
+          storageWorks = true;
+          storageNote.textContent = "Progress saved in this browser on this computer.";
+        } catch (error) {
+          storageWorks = false;
+          storageNote.textContent = "This browser blocked saving. Keep this page open while you work.";
+        }
+        updateProgress();
+      }
+
+      const saved = readSavedSteps();
+      checkboxes.forEach(box => {
+        box.checked = saved[box.dataset.stepCheck] === true;
+        box.addEventListener("change", saveProgress);
+      });
+      if (!storageWorks) {
+        storageNote.textContent = "This browser blocked saved progress. Keep this page open while you work.";
+      }
+      updateProgress();
+
+      document.getElementById("reset-progress").addEventListener("click", () => {
+        if (!window.confirm("Clear all completed steps and start over?")) return;
+        checkboxes.forEach(box => { box.checked = false; });
+        try {
+          localStorage.removeItem(storageKey);
+          storageWorks = true;
+          storageNote.textContent = "Progress cleared. New checks will save in this browser.";
+        } catch (error) {
+          storageNote.textContent = "Progress cleared for this page. This browser cannot save checkboxes.";
+        }
+        updateProgress();
+      });
+    })();
+  </script>
+</body>
+</html>
