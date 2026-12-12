@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics | SecondLook{% endblock %}
+{% block header_title %}Reports &amp; Analytics{% endblock %}
+{% macro bars(title, rows) %}
+<section class="card panel">
+    <header class="panel-heading"><h3>{{ title }}</h3><p>Imported violations</p></header>
+    {% if rows %}
+    <ul class="chart-list report-bars" aria-label="{{ title }}">
+        {% for label, count in rows %}
+        <li><span>{{ label }}</span><div class="chart-track" aria-hidden="true"><div style="width: {{ (100 * count / rows[0][1])|round(3) }}%"></div></div><strong>{{ '{:,}'.format(count) }}</strong></li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="empty-state">No records to display.</p>{% endif %}
+</section>
+{% endmacro %}
+{% block content %}
+<section id="reports" aria-labelledby="page-title">
+    <header class="section-heading report-intro"><p>Historical NYC DOB violations imported into SecondLook</p>
+        {% if not unavailable %}<div class="source-total"><strong>{{ '{:,}'.format(violation_count) }}</strong><span>Imported violations</span></div>{% endif %}
+    </header>
+    {% if unavailable %}
+    <div class="notice" role="alert">Reports are unavailable. Refresh the page to try again.</div>
+    {% else %}
+    <section class="report-section" aria-labelledby="analysis-title">
+        <h2 id="analysis-title">Violation Analysis</h2>
+        <div class="report-grid">
+            {{ bars("Violations by Type", types[:6]) }}
+            {{ bars("Violations by Borough", boroughs) }}
+        </div>
+    </section>
+    <section class="report-section" aria-labelledby="findings-title">
+        <h2 id="findings-title">Key Findings</h2>
+        <p>Imported historical sample only.</p>
+        {% if violation_count %}
+        <ol class="report-findings">
+            {% if types %}<li>
+                <span class="report-finding-step" aria-hidden="true"></span>
+                <span class="report-finding-share">{{ '%.1f'|format(100 * types[0][1] / violation_count) }}% of import</span>
+                <h3>Type {{ types[0][0] }}</h3>
+                <p><strong>{{ types[0][0] }}</strong> is the most common recorded type, with {{ '{:,}'.format(types[0][1]) }} violations ({{ '%.1f'|format(100 * types[0][1] / violation_count) }}% of the import).</p>
+            </li>{% endif %}
+            {% if top_borough %}<li>
+                <span class="report-finding-step" aria-hidden="true"></span>
+                <span class="report-finding-share">{{ '%.1f'|format(100 * top_borough[1] / violation_count) }}% of import</span>
+                <h3>{{ top_borough[0] }}</h3>
+                <p><strong>{{ top_borough[0] }}</strong> has the highest count among recorded boroughs, with {{ '{:,}'.format(top_borough[1]) }} violations ({{ '%.1f'|format(100 * top_borough[1] / violation_count) }}% of the import).</p>
+            </li>{% endif %}
+            {% if peak_year is not none %}<li>
+                <span class="report-finding-step" aria-hidden="true"></span>
+                <span class="report-finding-share">{{ '%.1f'|format(100 * years[peak_year].count / dated_count) }}% of dated records</span>
+                <h3>{{ '%04d'|format(peak_year) }}</h3>
+                <p><strong>{{ '%04d'|format(peak_year) }}</strong> has the most dated records, with {{ '{:,}'.format(years[peak_year].count) }} violations ({{ '%.1f'|format(100 * years[peak_year].count / dated_count) }}% of dated records).</p>
+            </li>{% endif %}
+        </ol>
+        {% else %}<p>No imported violations are available.</p>{% endif %}
+    </section>
+    <section class="report-section" aria-labelledby="prediction-title">
+        <h2 id="prediction-title">Prediction</h2>
+        <p>Estimate the number of days from issue to recorded disposition for a historical NYC violation.</p>
+        <div class="report-prediction-grid">
+            <div class="card report-prediction-card">
+                {% if prediction and prediction.overall_mae is not none and prediction.type_mae is not none %}
+                <p>Both methods were tested on {{ '{:,}'.format(prediction.test_rows) }} violations issued in 1988,
+                    using {{ '{:,}'.format(prediction.training_rows) }} earlier records for training. MAE is the average miss in days.</p>
+                <div class="table-wrap"><table>
+                    <thead><tr><th scope="col">Method</th><th scope="col">Historical MAE</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Overall median</th><td>{{ '{:,.2f}'.format(prediction.overall_mae) }} days</td></tr>
+                        <tr><th scope="row">Violation-type median</th><td>{{ '{:,.2f}'.format(prediction.type_mae) }} days</td></tr>
+                    </tbody>
+                </table></div>
+                {% if prediction.type_mae < prediction.overall_mae %}
+                <p><strong>The violation-type median had the lower historical error.</strong></p>
+                {% elif prediction.overall_mae < prediction.type_mae %}
+                <p><strong>The overall median had the lower historical error.</strong></p>
+                {% else %}
+                <p><strong>The two methods tied in this historical test.</strong></p>
+                {% endif %}
+                {% else %}
+                <p>The historical comparison is unavailable.</p>
+                {% endif %}
+            </div>
+            <div class="card report-prediction-card">
+                {% if estimates %}
+                <form class="case-form" method="get" action="{{ url_for('reports', _anchor='prediction-title') }}">
+                    <label for="prediction-type">Violation type</label>
+                    <select id="prediction-type" name="prediction_type" required>
+                        <option value="">Choose a training type</option>
+                        {% for code in estimates %}
+                        <option value="{{ code }}"{% if code == selected_type %} selected{% endif %}>{{ code }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="field-note">Types with fewer than {{ prediction.min_type_rows }} training records use the overall median.</p>
+                    <button class="button button-primary" type="submit">Show estimate</button>
+                </form>
+                {% endif %}
+                {% if selected_type %}
+                    {% set estimate = estimates.get(selected_type) %}
+                    {% if estimate and estimate.estimate_days is not none %}
+                    <p role="status"><strong>{{ estimate.type_code }}: {{ '{:,g}'.format(estimate.estimate_days) }} estimated days.</strong>
+                        {{ '{:,}'.format(estimate.support_rows) }} supporting training records.
+                        {% if estimate.estimate_method == 'TYPE' %}Violation-type median.
+                        {% else %}Overall median fallback. This type has {{ estimate.type_rows }} training records.{% endif %}</p>
+                    {% else %}
+                    <p role="status">A historical estimate is unavailable for the selected type.</p>
+                    {% endif %}
+                {% elif not estimates %}
+                <p>Historical type estimates are unavailable.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    <section class="report-section" aria-labelledby="questions-title">
+        <h2 id="questions-title">Questions Answered</h2>
+        <details class="card report-coverage">
+            <summary>1. Which properties have the most recorded building violations?</summary>
+            <p>The top ten buildings are ranked by their NYC Building Identification Number (BIN). Records without a linked BIN are excluded from this ranking.</p>
+            {% if top_properties %}
+            <div class="table-wrap"><table><thead><tr><th scope="col">BIN</th><th scope="col">Recorded address</th><th scope="col">Violations</th></tr></thead>
+            <tbody>{% for bin, number, street, count in top_properties %}
+                <tr><th scope="row">{{ bin }}</th><td>{{ ((number or '') ~ ' ' ~ (street or ''))|trim or 'Unavailable' }}</td><td>{{ '{:,}'.format(count) }}</td></tr>
+            {% endfor %}</tbody></table></div>
+            {% else %}<p>No linked buildings in the import.</p>{% endif %}
+        </details>
+        <details class="card report-coverage">
+            <summary>2. Which violation types are most frequent, and how do they change over time?</summary>
+            {% if types %}<p>The most frequent codes are {% for code, count in types[:3] %}{{ code }} ({{ '{:,}'.format(count) }}){{ ', ' if not loop.last else '.' }}{% endfor %} The chart shows the six leading codes.</p>{% endif %}
+            <p>The table shows each type’s count by recorded issue year. Missing year and type combinations have no records in this batch.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Year</th><th scope="col">Type code</th><th scope="col">Violations</th></tr></thead>
+            <tbody>{% for year, code, count in type_years %}
+                <tr><td>{{ '%04d'|format(year) }}</td><td>{{ code }}</td><td>{{ '{:,}'.format(count) }}</td></tr>
+            {% endfor %}</tbody></table></div>
+        </details>
+        <details class="card report-coverage">
+            <summary>3. Which source violations have the longest recorded issue-to-disposition time?</summary>
+            <p>Top ten by calendar days. {{ '{:,}'.format(missing_dispositions) }} imported records lack a disposition date. {{ '{:,}'.format(excluded_dispositions) }} more have a populated disposition date but fail the date checks. The ranking requires an issue date from 1900 onward and a disposition between the issue date and today. Very long spans may reflect errors in the recorded dates.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">NYC source ID</th><th scope="col">Issue date</th><th scope="col">Disposition date</th><th scope="col">Days</th></tr></thead>
+            <tbody>{% for source_id, issue, disposition, days in longest_durations %}
+                <tr><th scope="row">{{ source_id }}</th><td>{{ issue.date() }}</td><td>{{ disposition.date() }}</td><td>{{ '{:,}'.format(days) }}</td></tr>
+            {% else %}<tr><td colspan="4">No eligible date pairs.</td></tr>{% endfor %}</tbody></table></div>
+        </details>
+        <details class="card report-coverage">
+            <summary>4. Which SecondLook cases are open, overdue or awaiting an owner response?</summary>
+            <p>Open cases are all cases without a closing date. An owner response or correction is overdue once its deadline has passed.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Case</th><th scope="col">Current status</th><th scope="col">Deadline (database time)</th><th scope="col">Overdue</th></tr></thead>
+            <tbody>{% for case_id, status, deadline, overdue in open_cases %}
+                <tr><th scope="row"><a href="{{ url_for('case_detail', case_id=case_id) }}">#{{ case_id }}</a></th><td>{{ status|replace('_', ' ')|capitalize }}</td><td>{{ deadline.strftime('%Y-%m-%d %H:%M') if deadline else 'None' }}</td><td>{{ 'Yes' if overdue == 'Y' else 'No' }}</td></tr>
+            {% else %}<tr><td colspan="4">No open cases visible to your account.</td></tr>{% endfor %}</tbody></table></div>
+        </details>
+        <details class="card report-coverage">
+            <summary>5. How many reviewed cases end in a withdrawn finding versus verified correction?</summary>
+            <p><strong>{{ review_withdrawn }}</strong> withdrawn after a review decision and <strong>{{ review_corrected }}</strong> resolved after a confirmed review and a verified correction. Each closed case is counted once. Cases closed without an independent review are outside this comparison.</p>
+        </details>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

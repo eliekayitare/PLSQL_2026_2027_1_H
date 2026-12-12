@@ -1,0 +1,84 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if name == 'brand' %}<path d="M4 21V7l8-4 8 4v14M2 21h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/>
+    {% elif name == 'dashboard' %}<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>
+    {% elif name == 'cases' %}<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>
+    {% elif name == 'history' %}<path d="M3.4 10a9 9 0 1 1 1.7 7.5M3 5v5h5m4-3v5l3 2"/>
+    {% elif name == 'reports' %}<path d="M4 4v16h16M8 15v-3m4 3V8m4 7v-5"/>
+    {% elif name == 'logout' %}<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m4-4 4-4-4-4m-5 4h9"/>
+    {% elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+    {% elif name == 'clock' %}<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/>
+    {% elif name == 'check' %}<circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/>
+    {% else %}<circle cx="12" cy="12" r="8"/><path d="M12 8v4m0 4h.01"/>{% endif %}
+</svg>
+{%- endmacro %}
+{% macro brand() -%}
+{% include "logo.html" %}
+{%- endmacro %}
+{% macro navigation() -%}
+{% set in_cases = request.endpoint in ['case_list', 'case_detail', 'new_case', 'case_action'] %}
+{% set queue = request.args.get('queue', 'all') %}
+{% set rows = cases|default(none) %}
+{% set active_rows = rows|rejectattr('status', 'in', ['RESOLVED', 'WITHDRAWN'])|list if rows is not none else none %}
+<p class="nav-label">Cases</p>
+<a class="nav-link{% if in_cases and queue not in ['need-inspector', 'overdue'] %} is-active{% endif %}" href="{{ url_for('case_list') }}">{{ icon('cases') }} All cases <span class="nav-count">{{ rows|length if rows is not none else '—' }}</span></a>
+<a class="nav-link{% if in_cases and queue == 'need-inspector' %} is-active{% endif %}" href="{{ url_for('case_list', queue='need-inspector') }}">{{ icon('check') }} Need inspector <span class="nav-count">{{ rows|selectattr('status', 'equalto', 'OPEN')|list|length if rows is not none else '—' }}</span></a>
+<a class="nav-link{% if in_cases and queue == 'overdue' %} is-active{% endif %}" href="{{ url_for('case_list', queue='overdue') }}">{{ icon('clock') }} Overdue <span class="nav-count">{{ '—' if active_rows is none or active_rows else 0 }}</span></a>
+<p class="nav-label">Analytics</p>
+<a class="nav-link{% if request.endpoint == 'reports' %} is-active{% endif %}" href="{{ url_for('reports') }}"{% if request.endpoint == 'reports' %} aria-current="page"{% endif %}>{{ icon('reports') }} Reports</a>
+<a class="nav-link{% if request.endpoint == 'ask' %} is-active{% endif %}" href="{{ url_for('ask') }}"{% if request.endpoint == 'ask' %} aria-current="page"{% endif %}>{{ icon('info') }} Ask SecondLook AI</a>
+{%- endmacro %}
+{% macro date_or_dash(date, with_time=false) -%}
+{% if date %}<time datetime="{{ date.isoformat() }}">{{ date.strftime('%d %b %Y, %H:%M' if with_time else '%d %b %Y') }}</time>{% else %}<span aria-label="No date">—</span>{% endif %}
+{%- endmacro %}
+{% macro case_status(status) -%}
+{% set labels = {'OPEN': 'New case', 'ASSIGNED': 'Inspector assigned', 'AWAITING_OWNER': 'Waiting for owner',
+    'UNDER_REVIEW': 'Under review', 'CORRECTION_REQUIRED': 'Correction needed',
+    'VERIFICATION_PENDING': 'Checking the fix', 'RESOLVED': 'Resolved', 'WITHDRAWN': 'Finding withdrawn'} %}
+<span class="badge badge-{{ status|lower }}">{{ labels.get(status, status|replace('_', ' ')|title) }}</span>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SecondLook{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% block head %}{% endblock %}
+    <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+</head>
+<body class="{% if identity is defined %}app-shell{% else %}sign-in-shell{% endif %}">
+{% if identity is defined %}
+<a class="skip-link" href="#main-content">Skip to content</a>
+<aside class="sidebar"{% if creating %} inert{% endif %}>
+    <a class="brand" href="{{ url_for('case_list') }}" aria-label="SecondLook cases">{{ brand() }}</a>
+    <nav aria-label="Workspace">{{ navigation() }}</nav>
+</aside>
+<div class="workspace"{% if creating %} inert{% endif %}>
+    <header class="topbar">
+        <div class="topbar-start">
+            <details class="mobile-menu">
+                <summary aria-label="Navigation">{{ icon('menu') }}</summary>
+                <nav aria-label="Mobile workspace">{{ navigation() }}</nav>
+            </details>
+            <h1 id="page-title">{% block header_title %}Cases{% endblock %}</h1>
+        </div>
+        <div class="account-controls">
+            <div class="account-identity">
+                <span class="avatar" aria-hidden="true">{{ role_name.split()|map('first')|join }}</span>
+                <span><strong>{{ role_name }}</strong><small>Account {{ identity.user_id }}</small></span>
+            </div>
+            <form action="{{ url_for('logout') }}" method="post" data-pending-label="Signing out…">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button button-quiet" type="submit">{{ icon('logout') }} <span>Sign out</span></button>
+            </form>
+        </div>
+    </header>
+    <main id="main-content" class="content">{% block content %}{% endblock %}</main>
+</div>
+{% block modal %}{% endblock %}
+{% else %}
+{% block public_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

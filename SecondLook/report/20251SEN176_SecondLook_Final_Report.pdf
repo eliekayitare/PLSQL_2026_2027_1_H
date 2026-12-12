@@ -1,0 +1,245 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 5 /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2601 >>
+stream
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 54 793 Tm (INSY 8311 | Database Development with PL/SQL) Tj ET
+BT /F2 25 Tf 1 0 0 1 54 752 Tm (SecondLook) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 44 Tm (SecondLook | Final project report) Tj ET
+BT /F1 9 Tf 1 0 0 1 532 44 Tm (1) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 715 Tm (Building Violation Review and Resolution Management System) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 689 Tm (A building violation can lead to an inspection, an owner response, an independent) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 673 Tm (review, and a correction. SecondLook puts these steps in one case so the people involved) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 657 Tm (can see what happened, who acted, and what still needs to be done.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 631 Tm (The Flask website uses Oracle accounts for sign-in. Oracle PL/SQL controls who can view) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 615 Tm (a case and which actions they may take. The historical records come from the NYC) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 599 Tm (Department of Buildings BIS archive, dataset 3h2n-5cm9. SecondLook demonstration cases) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 583 Tm (link to those records. Their people, decisions, and corrections are simulated.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 552 Tm (Database design) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 529 Tm (The Oracle schema has 13 tables. Roles and users store application identities.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 513 Tm (Properties and violations store the historical records. A property can have many) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 497 Tm (violations. A violation keeps its original source ID and can be linked to a) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 481 Tm (demonstration case.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 455 Tm (Cases link to assignments, owner responses, evidence references, reviews, corrective) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 439 Tm (actions, and audit history. A staging table holds incoming source rows. A rejected-) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 423 Tm (records table records why rows were excluded. Foreign keys join related records and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 407 Tm (unique indexes limit active cases and assignments.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 376 Tm (Four roles) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 353 Tm (Supervisors open cases and assign staff. Inspectors record findings and verify) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 337 Tm (corrections on assigned cases. Property owners respond to their own cases, attach) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 321 Tm (evidence references, and report corrections. Review officers decide assigned disputes) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 305 Tm (independently.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2615 >>
+stream
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 54 793 Tm (INSY 8311 | Database Development with PL/SQL) Tj ET
+BT /F2 25 Tf 1 0 0 1 54 752 Tm (PL/SQL rules and data cleaning) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 44 Tm (SecondLook | Final project report) Tj ET
+BT /F1 9 Tf 1 0 0 1 532 44 Tm (2) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 710 Tm (Eight rules enforced by Oracle) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 687 Tm (1. The Oracle login must map to an active application user with the role required for) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 671 Tm (the action.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 645 Tm (2. A case must link to an imported violation. Only one active case may exist for that) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 629 Tm (violation.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 603 Tm (3. Only supervisors assign staff. Each case can have one active assignment per staff) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 587 Tm (role.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 561 Tm (4. Only the assigned inspector records or verifies findings for a case.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 535 Tm (5. Only the case owner can submit its response, evidence references, or correction.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 509 Tm (6. Review officers can act only on assigned disputes. The original inspector cannot) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 493 Tm (decide the dispute.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 467 Tm (7. Case actions follow allowed status changes. Findings, review decisions, and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 451 Tm (verification outcomes require reasons.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 425 Tm (8. A case closes when the review officer withdraws the finding or the inspector verifies) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 409 Tm (the correction.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 383 Tm (Four workflow triggers set a 14-day owner deadline, record the closure time, end active) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 367 Tm (assignments at closure, and timestamp correction activity. Audit rows separately record) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 351 Tm (the Oracle actor, action, and time. The case package uses custom errors for denied or) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 335 Tm (invalid actions.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 304 Tm (Import results) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 281 Tm (Oracle staged 25,000 rows, loaded 24,975, and logged 25 rejected rows. No rows remained) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 265 Tm (pending. SL_DOB_IMPORT validates source fields and dates, checks duplicate identifiers,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 249 Tm (and records rejection reasons. It uses BULK COLLECT and FORALL to process rows in) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 233 Tm (batches. Optional descriptions can be blank.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2494 >>
+stream
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 54 793 Tm (INSY 8311 | Database Development with PL/SQL) Tj ET
+BT /F2 25 Tf 1 0 0 1 54 752 Tm (Five reporting questions) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 44 Tm (SecondLook | Final project report) Tj ET
+BT /F1 9 Tf 1 0 0 1 532 44 Tm (3) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 710 Tm (1. Which properties have the most recorded building violations?) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 687 Tm (Building Identification Number \(BIN\) 1035393 led with 47 records. BIN 1024812 followed) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 671 Tm (with 44. The report groups by BIN so buildings with similar addresses stay separate.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 640 Tm (2. Which types are most frequent, and how do they change over time?) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 617 Tm (Type E led the sample with 205 records in 1987 and 14,291 in 1988. LANDMK led 1987 with) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 601 Tm (259 records.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 570 Tm (3. Which violations have the longest issue-to-disposition times?) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 547 Tm (Source IDs 23741, 796450, and 63749 had the longest recorded intervals: 44,588, 33,851,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 531 Tm (and 33,541 days. The ranking uses records that pass the date checks.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 500 Tm (4. Which cases are open, overdue, or awaiting an owner response?) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 477 Tm (In the saved supervisor check, cases 21 and 22 were assigned. No cases were overdue or) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 461 Tm (awaiting an owner response in that check. The live page uses current status and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 445 Tm (deadlines within the signed-in account's scope.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 414 Tm (5. How many reviewed cases ended in withdrawal or verified correction?) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 391 Tm (The same demonstration check showed zero withdrawn findings and one verified correction) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 375 Tm (after a confirmed review. These counts describe simulated SecondLook cases and can) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 359 Tm (change as users work on them.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 328 Tm (Ask SecondLook AI) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 305 Tm (The local Gemma model, run through Ollama, identifies one of five supported historical) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 289 Tm (topics. Flask builds the answer from approved read-only Oracle queries. The model has no) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 273 Tm (direct database access.) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 2656 >>
+stream
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 54 793 Tm (INSY 8311 | Database Development with PL/SQL) Tj ET
+BT /F2 25 Tf 1 0 0 1 54 752 Tm (Historical violation charts) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 44 Tm (SecondLook | Final project report) Tj ET
+BT /F1 9 Tf 1 0 0 1 532 44 Tm (4) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 710 Tm (Violations by type | six most frequent) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 687 Tm (E) Tj ET
+0.06 0.46 0.43 rg 150 685 310.000 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 687 Tm (15,057) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 667 Tm (C) Tj ET
+0.06 0.46 0.43 rg 150 665 93.224 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 667 Tm (4,528) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 647 Tm (LANDMK) Tj ET
+0.06 0.46 0.43 rg 150 645 31.850 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 647 Tm (1,547) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 627 Tm (LANDMRK) Tj ET
+0.06 0.46 0.43 rg 150 625 25.591 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 627 Tm (1,243) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 607 Tm (ES) Tj ET
+0.06 0.46 0.43 rg 150 605 10.006 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 607 Tm (486) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 587 Tm (PA) Tj ET
+0.06 0.46 0.43 rg 150 585 7.741 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 587 Tm (376) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 547 Tm (Violations by borough) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 524 Tm (Manhattan) Tj ET
+0.06 0.46 0.43 rg 150 522 310.000 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 524 Tm (14,069) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 504 Tm (Brooklyn) Tj ET
+0.06 0.46 0.43 rg 150 502 117.839 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 504 Tm (5,348) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 484 Tm (Queens) Tj ET
+0.06 0.46 0.43 rg 150 482 79.279 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 484 Tm (3,598) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 464 Tm (Bronx) Tj ET
+0.06 0.46 0.43 rg 150 462 42.724 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 464 Tm (1,939) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 444 Tm (Unknown) Tj ET
+0.06 0.46 0.43 rg 150 442 0.500 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 444 Tm (20) Tj ET
+BT /F1 10 Tf 1 0 0 1 54 424 Tm (Staten Island) Tj ET
+0.06 0.46 0.43 rg 150 422 0.500 9 re f
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 475 424 Tm (1) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 384 Tm (Three findings) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 361 Tm (Type E accounted for 15,057 records \(60.3% of the import\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 335 Tm (Manhattan accounted for 14,069 records \(56.3% of the import\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 309 Tm (The year 1988 accounted for 19,892 records \(79.6% of dated records\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 283 Tm (The figures describe the imported NYC sample.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 2532 >>
+stream
+0.10 0.12 0.14 rg
+BT /F1 10 Tf 1 0 0 1 54 793 Tm (INSY 8311 | Database Development with PL/SQL) Tj ET
+BT /F2 25 Tf 1 0 0 1 54 752 Tm (Prediction comparison) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 44 Tm (SecondLook | Final project report) Tj ET
+BT /F1 9 Tf 1 0 0 1 532 44 Tm (5) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 715 Tm (The proposal compared a moving average with a seasonal baseline for next-month violation) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 699 Tm (counts. Uneven monthly coverage led to a comparison of historical disposition times) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 683 Tm (instead.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 657 Tm (The estimate measures calendar days from issue to recorded NYC disposition. The analysis) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 641 Tm (excludes missing or reversed dates, issue dates before 1900, and dispositions after the) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 625 Tm (archive cutoff.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 594 Tm (1988 test) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 571 Tm (Both methods trained on 616 records issued and disposed before 1988. Both were tested on) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 555 Tm (the same 18,388 eligible records issued in 1988. The type median uses the overall median) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 539 Tm (when fewer than 20 training records support a type.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 513 Tm (Overall median: 1,466.89 days mean absolute error.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 487 Tm (Violation-type median: 1,437.82 days mean absolute error.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 461 Tm (Mean absolute error is the average miss in days. The type median reduced the 1988 error) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 445 Tm (by 29.07 days \(about 2%\). In a later check with 39 records, both methods used the) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 429 Tm (overall median and gave the same error.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 398 Tm (Limits) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 375 Tm (The evaluation uses records with known outcomes and assumes the recorded type and dates) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 359 Tm (reflect what was known at the time. The large historical errors limit the estimate to a) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 343 Tm (benchmark for NYC dispositions.) Tj ET
+BT /F2 13 Tf 1 0 0 1 54 312 Tm (Project evidence) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 289 Tm (See notebooks/SecondLook.ipynb for report figures and charts, docs/REPORTS_ANALYTICS.md) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 273 Tm (for the prediction query, and database/04_dob_import_package.sql and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 257 Tm (database/09_case_api.sql for PL/SQL.) Tj ET
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000286 00000 n 
+0000000422 00000 n 
+0000003075 00000 n 
+0000003211 00000 n 
+0000005878 00000 n 
+0000006015 00000 n 
+0000008562 00000 n 
+0000008700 00000 n 
+0000011409 00000 n 
+0000011547 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+14132
+%%EOF

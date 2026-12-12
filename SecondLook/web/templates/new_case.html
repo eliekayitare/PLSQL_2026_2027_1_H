@@ -1,0 +1,36 @@
+﻿<div class="case-modal-backdrop">
+<dialog open aria-modal="true" class="card case-form case-modal" id="new-case" aria-labelledby="new-case-title" aria-describedby="new-case-description">
+    <header class="modal-heading">
+        <div>
+            <h2 id="new-case-title">New Case</h2>
+            <p class="field-note" id="new-case-description">Link a demonstration case to an imported NYC violation.</p>
+        </div>
+        <a class="button button-quiet modal-close" aria-label="Close new case" href="{{ url_for('case_list') }}">&times;</a>
+    </header>
+    {% if owners %}
+    <form method="post" action="{{ url_for('new_case') }}" data-pending-label="Creating case…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="modal-fields">
+            {% if error %}<p class="notice modal-error" role="alert">{{ error }}</p>{% endif %}
+            <label for="source_record_id">NYC source record ID</label>
+            <input id="source_record_id" name="source_record_id" maxlength="60" value="{{ request.form.get('source_record_id', '') }}" required autofocus>
+            <label for="owner_id">Demo property owner</label>
+            <select id="owner_id" name="owner_id" required>
+                <option value="">Choose an owner</option>
+                {% for owner in owners %}<option value="{{ owner.user_id }}"{% if request.form.get('owner_id') == owner.user_id|string %} selected{% endif %}>{{ owner.full_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <footer class="modal-footer">
+            <a class="button button-outline" href="{{ url_for('case_list') }}">Cancel</a>
+            <button class="button button-primary" type="submit"><span>Create case</span></button>
+        </footer>
+    </form>
+    {% else %}
+    <div class="modal-fields">
+        {% if error %}<p class="notice modal-error" role="alert">{{ error }}</p>{% endif %}
+        <p>No active demonstration owners are available.</p>
+    </div>
+    <footer class="modal-footer"><a class="button button-outline" href="{{ url_for('case_list') }}">Cancel</a></footer>
+    {% endif %}
+</dialog>
+</div>

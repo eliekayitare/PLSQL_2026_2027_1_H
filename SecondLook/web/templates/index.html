@@ -1,11 +1,79 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SecondLook | Building Violation Management</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}"></head>
-<body><div class="shell"><aside class="sidebar"><div class="mark">◈</div><h1>SecondLook<span>.</span></h1><p>Building Violation Review & Resolution</p><nav><div class="selected">▦ &nbsp; Overview</div><div>▤ &nbsp; Cases <small>Coming soon</small></div><div>▣ &nbsp; Reviews <small>Coming soon</small></div><div>▥ &nbsp; Analytics</div><div>⚙ &nbsp; Settings <small>Coming soon</small></div></nav><div class="sidebar-bottom">ACADEMIC PROTOTYPE<br><small>NYC historical data + separately labeled demo cases</small></div></aside>
-<main><header><div><div class="eyebrow">DATABASE DEVELOPMENT WITH PL/SQL</div><h2>Overview dashboard</h2><p class="intro">Understand historical violations. Track review cases transparently.</p></div><div class="status">{{ '● Oracle connected' if connected else '○ Database not connected' }}</div></header>
-{% if warning %}<div class="warning">{{ warning }}</div>{% endif %}
-<section class="stats"><article><span>Imported historical violations</span><strong>{{ '{:,}'.format(violation_count) }}</strong><small>Verified source records only</small></article><article><span>SecondLook demonstration cases</span><strong>{{ '{:,}'.format(case_count) }}</strong><small>Separate from source data</small></article><article><span>Dataset</span><strong class="source">NYC DOB</strong><small>Historical BIS violations</small></article></section>
-<section class="panels"><article><div class="panelhead"><h3>Most recorded violation types</h3><span>Historical data</span></div>{% if types %}<div class="type-rows">{% for label, count in types %}<div class="type-row"><span>{{ label }}</span><div class="barbg"><div class="bar" style="width: {{ (100 * count / types[0][1])|round }}%"></div></div><b>{{ '{:,}'.format(count) }}</b></div>{% endfor %}</div>{% else %}<p class="empty">No verified records imported yet. The chart will populate after the real dataset is loaded.</p>{% endif %}</article>
-<article><div class="panelhead"><h3>Monthly violation counts</h3><span>Latest available months</span></div>{% if monthly %}<table><thead><tr><th>Month</th><th>Recorded violations</th></tr></thead><tbody>{% for month, count in monthly %}<tr><td>{{ month }}</td><td>{{ '{:,}'.format(count) }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="empty">No monthly data available until historical records are imported.</p>{% endif %}</article></section>
-<footer>SecondLook phase-one dashboard · Read-only · No case actions or authentication implemented yet</footer></main></div></body></html>
+﻿{% extends "base.html" %}
+{% block title %}Cases | SecondLook{% endblock %}
+{% block modal %}{% if creating %}{% include "new_case.html" %}{% endif %}{% endblock %}
+{% block content %}
+{% set closed_statuses = ['RESOLVED', 'WITHDRAWN'] %}
+{% set closed = cases|default([])|selectattr('status', 'in', closed_statuses)|list %}
+{% set active = cases|default([])|rejectattr('status', 'in', closed_statuses)|list %}
+{% set queue = request.args.get('queue', 'all') %}
+{% set selected_tab = request.args.get('tab', 'all') %}
+{% set query = request.args.get('case_id', '')|trim|replace('#', '') %}
+{% if not unavailable %}
+<section class="card case-metrics" aria-label="Case totals">
+    {% set metrics = [
+        ('cases', 'Active cases', active|length),
+        ('clock', 'Waiting for owner', active|selectattr('status', 'equalto', 'AWAITING_OWNER')|list|length),
+        ('history', 'Under review', active|selectattr('status', 'equalto', 'UNDER_REVIEW')|list|length),
+        ('clock', 'Overdue', '—' if active else 0)
+    ] %}
+    {% for glyph, label, value in metrics %}
+    <div class="case-metric{% if label == 'Overdue' %} is-overdue{% endif %}">
+        <h2>{{ icon(glyph) }} {{ label }}</h2>
+        <strong{% if value == '—' %} title="Overdue totals are unavailable in the case list"{% endif %}>{{ value }}</strong>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+<section class="card panel" aria-label="Demonstration cases">
+    {% if unavailable %}
+    <p class="notice" role="alert">Cases are unavailable. Refresh the page to try again.</p>
+    {% else %}
+    {% set scope = active if selected_tab == 'active' else closed if selected_tab == 'closed' else cases %}
+    {% if queue == 'need-inspector' %}{% set scope = scope|selectattr('status', 'equalto', 'OPEN')|list %}{% endif %}
+    {% if queue == 'overdue' %}{% set scope = [] %}{% endif %}
+    {% set matching_rows = namespace(items=[]) %}
+    {% for case in scope %}
+        {% if not query or case.case_id|string == query %}{% set matching_rows.items = matching_rows.items + [case] %}{% endif %}
+    {% endfor %}
+    <nav class="case-tabs" aria-label="Case status">
+        {% for key, label in [('all', 'All cases'), ('active', 'Active'), ('closed', 'Closed')] %}
+        <a href="{{ url_for('case_list', queue=queue, tab=key, case_id=query) }}"{% if selected_tab == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <div class="case-toolbar">
+        <form class="case-search" method="get" action="{{ url_for('case_list') }}">
+            <input type="hidden" name="queue" value="{{ queue }}">
+            <input type="hidden" name="tab" value="{{ selected_tab }}">
+            <input aria-label="Search by case ID" name="case_id" placeholder="Search by case ID" inputmode="numeric" value="{{ query }}">
+            <button type="submit" class="button button-quiet">Search</button>
+        </form>
+        {% if identity.role == 'SUPERVISOR' and not creating %}
+        <a class="button button-primary" aria-label="New Case" href="{{ url_for('case_list', new=1, _anchor='new-case') }}">
+            <span aria-hidden="true">+</span> New case
+        </a>
+        {% endif %}
+    </div>
+    {% if matching_rows.items %}
+    <div class="table-wrap" role="region" aria-label="Cases table" tabindex="0">
+        <table class="case-table">
+            <thead><tr><th scope="col">Case</th><th scope="col">NYC violation</th><th scope="col">Status</th><th scope="col">Opened</th><th scope="col">Deadline</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+            {% for case in matching_rows.items %}
+            <tr><th scope="row"><a class="text-link" href="{{ url_for('case_detail', case_id=case.case_id) }}">#{{ case.case_id }}</a></th>
+                <td>{{ case.source_record_id }}{% if case.violation_type_code %}<small class="cell-note">{{ case.violation_type_code }}</small>{% endif %}</td>
+                <td>{{ case_status(case.status) }}</td>
+                <td>{{ date_or_dash(case.opened_at) }}</td>
+                <td>{{ date_or_dash(case.response_deadline) }}</td>
+                <td><a class="text-link case-view-link" href="{{ url_for('case_detail', case_id=case.case_id) }}" aria-label="View case {{ case.case_id }}">View case</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif queue == 'overdue' and active %}<p class="empty-state">Overdue totals are unavailable in this case list. Open a case to check its recorded deadline.</p>
+    {% elif cases %}<p class="empty-state">No cases match these filters.</p>
+    {% else %}<p class="empty-state">No cases are available to this account.</p>{% endif %}
+    {% if cases|length == 100 %}<p class="panel-note">Counts and filters cover the 100 most recently opened cases.</p>{% endif %}
+    {% endif %}
+</section>
+{% endblock %}

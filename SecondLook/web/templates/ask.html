@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Ask SecondLook AI | SecondLook{% endblock %}
+{% block header_title %}Ask SecondLook AI{% endblock %}
+{% block content %}
+<section id="ask-workspace" aria-labelledby="page-title">
+    <header class="ask-intro"><p>Ask about the imported NYC DOB violations.</p></header>
+    <form class="card case-form ask-composer" method="post" action="{{ url_for('ask') }}" data-pending-label="Asking…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="question">Your question</label>
+        <input id="question" name="question" type="text" required maxlength="240"
+               value="{{ question|default('') }}" aria-describedby="question-example">
+        <p class="field-note" id="question-example">Try “Which borough has the most violations?”</p>
+        <button class="button button-primary" type="submit"><span>Ask</span></button>
+    </form>
+    {% if answer or message %}
+    <section class="card ask-answer" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        {% if message %}<p role="status">{{ message }}</p>{% else %}
+        <p>{{ answer }}</p>
+        {% if lines %}<ul>{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+        {% endif %}
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

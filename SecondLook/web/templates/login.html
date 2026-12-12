@@ -1,0 +1,50 @@
+﻿{% extends "base.html" %}
+{% block title %}Sign in | SecondLook{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap">
+{% endblock %}
+{% macro logo_icon(kind) -%}
+<span class="login-logo-icon {{ kind }}" aria-hidden="true">
+    <img src="{{ url_for('static', filename='secondlook_logo.png') }}" alt="">
+</span>
+{%- endmacro %}
+{% block public_content %}
+<main class="login-layout">
+    <aside class="login-brand" aria-labelledby="login-brand-title">
+        <div class="login-brand-copy">
+            <h2 id="login-brand-title">Every finding deserves a <span class="login-underline">second look.<svg viewBox="0 0 270 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11C64 0 158 1 268 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span></h2>
+            <p>Review building violations, respond to findings and track every correction to a documented, fair decision.</p>
+        </div>
+        {{ logo_icon('login-watermark') }}
+    </aside>
+    <div class="login-form-panel">
+        <section class="login-form-content" aria-labelledby="sign-in-title">
+            <div class="login-wordmark">
+                {{ logo_icon('login-mark') }}
+                <span>SECOND<span class="login-wordmark-accent">LOOK</span></span>
+            </div>
+            <h1 id="sign-in-title">Welcome Back</h1>
+            <p class="login-subtitle">Sign in to your account</p>
+            <form class="login-form" action="{{ url_for('login') }}" method="post" data-pending-label="Signing in…">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="visually-hidden" for="username">Username</label>
+                <div class="login-field">
+                    <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>
+                    <input id="username" name="username" placeholder="Username" autocomplete="username" autocapitalize="none" required>
+                </div>
+                <label class="visually-hidden" for="password">Password</label>
+                <div class="login-field">
+                    <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+                    <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+                    <button type="button" class="login-password-toggle" data-password-toggle aria-label="Show password" aria-controls="password" aria-pressed="false" hidden>
+                        <svg class="login-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="login-eye-slash" d="m4 4 16 16"/></svg>
+                    </button>
+                </div>
+                {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+                <button class="login-submit" type="submit"><span>Sign in</span></button>
+            </form>
+            <p class="login-note">Access is limited to active SecondLook accounts. Contact your supervisor if you can't sign in.</p>
+        </section>
+    </div>
+</main>
+{% endblock %}

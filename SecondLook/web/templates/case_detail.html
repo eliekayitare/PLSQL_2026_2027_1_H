@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Case #{{ case.case_id }} | SecondLook{% endblock %}
+{% block header_title %}Case #{{ case.case_id }}{% endblock %}
+{% set field_labels = {'reason': 'Reason', 'description': 'Correction description', 'evidence_type': 'Evidence type', 'file_reference': 'Reference', 'explanation': 'Explanation (optional)', 'days': 'Additional days', 'decision': 'Decision', 'staff_id': 'Officer'} %}
+{% block content %}
+<a class="text-link back-link" href="{{ url_for('case_list') }}">Back to cases</a>
+<div class="page-heading"><p>Demonstration case</p>{{ case_status(case.status) }}</div>
+{% for confirmation in get_flashed_messages() %}<p class="case-confirmation" role="status">{{ confirmation }}</p>{% endfor %}
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+<div class="case-summary">
+    <section class="card panel">
+        <header class="panel-heading"><h2>Violation Information</h2><p>Historical NYC DOB record</p></header>
+        <dl class="case-facts">
+            <dt>Source record ID</dt><dd>{{ case.source_record_id }}</dd>
+            <dt>Violation number</dt><dd>{{ case.violation_number or '—' }}</dd>
+            <dt>Property</dt><dd>{{ ([case.house_number, case.street]|select|join(' ')) or '—' }}{% if case.borough %} · Borough {{ case.borough }}{% endif %}{% if case.nyc_bin %} · BIN {{ case.nyc_bin }}{% endif %}</dd>
+            <dt>Violation type</dt><dd>{{ case.violation_type_code or '—' }}</dd>
+            <dt>Issue date</dt><dd>{{ date_or_dash(case.issue_date) }}</dd>
+            <dt>Description</dt><dd class="record-text">{{ case.description or '—' }}</dd>
+        </dl>
+    </section>
+    <section class="card panel">
+        <header class="panel-heading"><h2>Case Information</h2></header>
+        <dl class="case-facts">
+            <dt>Opened</dt><dd>{{ date_or_dash(case.opened_at) }}</dd>
+            <dt>Owner deadline</dt><dd>{{ date_or_dash(case.response_deadline, true) }}</dd>
+            <dt>Closed</dt><dd>{{ date_or_dash(case.closed_at) }}</dd>
+            <dt>Inspector</dt><dd>{{ case.inspector_name or 'Unassigned' }}</dd>
+            <dt>Review officer</dt><dd>{{ case.reviewer_name or 'Unassigned' }}</dd>
+        </dl>
+    </section>
+</div>
+<section class="card panel case-section">
+    <header class="panel-heading"><h2>Available Actions</h2></header>
+    {% for action in actions %}
+    {% set label, procedure, fields = action_specs[action] %}
+    <details class="case-action" {% if request.view_args.get('action') == action %}open{% endif %}>
+        <summary>{{ label }}</summary>
+        {% if action in choices and not choices[action] %}
+        <p class="empty-state">No eligible officers are available.</p>
+        {% else %}
+        <form class="case-form" action="{{ url_for('case_action', case_id=case.case_id, action=action) }}" method="post" data-pending-label="Saving…">
+            <input name="csrf_token" type="hidden" value="{{ csrf_token }}">
+            {% for field in fields %}
+                {% set field_id = action ~ '-' ~ field %}
+                {% set previous = request.form.get(field, '') if request.view_args.get('action') == action else '' %}
+                <label for="{{ field_id }}">{{ field_labels[field] }}</label>
+                {% if field in ['staff_id', 'decision'] %}
+                <select name="{{ field }}" id="{{ field_id }}" required>
+                    <option value="">Choose an option</option>
+                    {% if field == 'staff_id' %}
+                    {% for person in choices[action] %}<option value="{{ person.user_id }}"{% if previous == person.user_id|string %} selected{% endif %}>{{ person.full_name }}</option>{% endfor %}
+                    {% else %}
+                    {% for value, option_label in decisions[action] %}<option value="{{ value }}"{% if previous == value %} selected{% endif %}>{{ option_label }}</option>{% endfor %}
+                    {% endif %}
+                </select>
+                {% elif field == 'days' %}
+                <input id="{{ field_id }}" name="{{ field }}" type="number" min="1" max="30" value="{{ previous }}" required>
+                {% elif field in ['evidence_type', 'file_reference'] %}
+                <input id="{{ field_id }}" name="{{ field }}" maxlength="{{ limits[field] }}" value="{{ previous }}" required>
+                {% else %}
+                <textarea id="{{ field_id }}" name="{{ field }}" rows="3" maxlength="{{ limits[field] }}"{% if field != 'explanation' %} required{% endif %}>{{ previous }}</textarea>
+                {% endif %}
+            {% endfor %}
+            <button class="button button-primary" type="submit"><span>{{ label }}</span></button>
+        </form>
+        {% endif %}
+    </details>
+    {% else %}<p class="empty-state">No actions are available at this stage.</p>{% endfor %}
+</section>
+<section class="card panel case-section">
+    <header class="panel-heading"><h2>Submitted Evidence</h2></header>
+    {% if evidence %}
+    <ul class="case-records">
+        {% for item in evidence %}<li><strong>{{ item.evidence_type }}</strong> · {{ date_or_dash(item.submitted_at, true) }}
+        <p class="record-text">{{ item.file_reference }}</p>{% if item.explanation %}<p class="record-text">{{ item.explanation }}</p>{% endif %}</li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty-state">No evidence references have been submitted.</p>{% endif %}
+</section>
+<section class="card panel case-section">
+    <header class="panel-heading"><h2>Case History</h2></header>
+    {% if history %}
+    <ol class="case-records">
+        {% for event in history %}
+        <li><strong>{{ event.action_name|replace('_', ' ')|title }}</strong> · {{ date_or_dash(event.event_time, true) }}
+            {% if event.actor_user_id %}<small class="cell-note">Account {{ event.actor_user_id }}</small>{% endif %}
+            {% if event.old_value or event.new_value %}<p class="record-text">{% if event.old_value %}{{ event.old_value|replace('_', ' ') }} → {% endif %}{{ (event.new_value or '')|replace('_', ' ') }}</p>{% endif %}
+            {% if event.justification %}<p class="record-text">{{ event.justification }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}<p class="empty-state">No case events are available.</p>{% endif %}
+</section>
+{% endblock %}
